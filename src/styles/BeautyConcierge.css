@@ -965,3 +965,238 @@ font-family: 'Montserrat', sans-serif;
   background: #e5e5e5;
   flex-shrink: 0;
 }
+
+/* ─── Questionnaire & Other Option ───────────────────────────────────────── */
+.bc-questionnaire-card {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1.5px solid #111111;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: bc-fade-in 0.25s ease-out;
+}
+
+@keyframes bc-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bc-questionnaire-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bc-q-badge {
+  align-self: flex-start;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  background: #111111;
+  color: #ffffff;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.bc-q-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.4;
+}
+
+.bc-q-options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bc-q-opt-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #e5e5e5;
+  background: #ffffff;
+  color: #1a1a1a;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  font-family: 'Montserrat', sans-serif;
+}
+
+.bc-q-opt-btn:hover:not(:disabled) {
+  border-color: #111111;
+  background: #f8f8f8;
+  color: #000000;
+  transform: translateX(3px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.bc-q-opt-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f0f0f0;
+  color: #333333;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.bc-q-opt-label {
+  flex: 1;
+  line-height: 1.35;
+}
+
+/* 5th Option: Other */
+.bc-q-opt-btn.bc-q-opt-other {
+  border: 1.5px dashed #111111;
+  background: #fafafa;
+  color: #111111;
+  font-weight: 600;
+}
+
+.bc-q-opt-btn.bc-q-opt-other:hover:not(:disabled) {
+  background: #111111;
+  color: #ffffff;
+  border-style: solid;
+  border-color: #111111;
+}
+
+.bc-q-opt-btn.bc-q-opt-other:hover:not(:disabled) .bc-q-opt-num {
+  background: #ffffff;
+  color: #111111;
+}
+
+.bc-q-pencil-icon {
+  margin-right: 2px;
+}
+
+/* Other Custom Input Form */
+.bc-q-other-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0;
+  animation: bc-fade-in 0.2s ease-out;
+}
+
+.bc-q-other-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #111111;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bc-q-other-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bc-q-other-input {
+  flex: 1;
+  border: 1.5px solid #111111;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  outline: none;
+  background: #ffffff;
+  color: #111111;
+  font-family: 'Montserrat', sans-serif;
+  transition: border-color 0.2s;
+}
+
+.bc-q-other-input:focus {
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+
+.bc-q-other-submit {
+  border: 1.5px solid #111111;
+  background: #111111;
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Montserrat', sans-serif;
+  white-space: nowrap;
+}
+
+.bc-q-other-submit:hover:not(:disabled) {
+  background: #333333;
+  border-color: #333333;
+  transform: scale(1.02);
+}
+
+.bc-q-other-submit:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.bc-q-other-cancel {
+  border: 1px solid #e0e0e0;
+  background: #f5f5f5;
+  color: #666666;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.bc-q-other-cancel:hover {
+  background: #e8e8e8;
+  color: #111111;
+}
+
+.bc-q-other-hint {
+  font-size: 10.5px;
+  color: #888888;
+}
+
+/* Answered State */
+.bc-q-answered {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bc-q-check {
+  font-weight: 800;
+  font-size: 13px;
+  color: #16a34a;
+}
