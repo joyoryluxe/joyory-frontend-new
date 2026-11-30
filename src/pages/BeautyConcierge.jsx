@@ -62,6 +62,208 @@ function fmtTime(date) {
   return d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
 }
 
+/* ─── Extract Questionnaire from text or tags ───────────────────────────── */
+function extractQuestionnaireFromText(text) {
+  if (!text) return null;
+
+  // 1. Tag format: [QUESTIONNAIRE: Question? | Opt 1 | Opt 2 | Opt 3 | Opt 4]
+  const tagMatch = text.match(/\[QUESTIONNAIRE:\s*([^\]]+?)(?:\]|$)/i);
+  if (tagMatch) {
+    const parts = tagMatch[1].split("|").map((s) => s.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+      return {
+        question: parts.length > 2 ? parts[0] : "Select an option:",
+        options: (parts.length > 2 ? parts.slice(1) : parts).slice(0, 4),
+      };
+    }
+  }
+
+  // 2. Structured markdown numbered or bulleted options (e.g. 1-4)
+  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  const detected = [];
+  let detectedQuestion = "";
+
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i];
+    const m = line.match(/^(?:[1-4]\.|\([1-4]\)|[A-Da-d]\.|\([A-Da-d]\)|[-*•])\s+(.+)$/);
+    if (m) {
+      detected.unshift(m[1].replace(/^\*\*|\*\*$/g, "").trim());
+    } else if (detected.length >= 2 && line.includes("?")) {
+      detectedQuestion = line.replace(/^\*+|\*+$/g, "").trim();
+      break;
+    } else if (detected.length > 0) {
+      break;
+    }
+  }
+
+  if (detected.length >= 3 && detected.length <= 5) {
+    return {
+      question: detectedQuestion || "Select an option or write your custom answer:",
+      options: detected.slice(0, 4),
+    };
+  }
+
+  return null;
+}
+
+/* ─── Questionnaire Card Component with 4 Options + 5th "Other" Option ────── */
+function QuestionnaireCard({ questionnaire, onSelectOption, isLocked, disabled }) {
+  const selectedAnswer = questionnaire?.selectedAnswer || null;
+  const isCardLocked = Boolean(isLocked || questionnaire?.isLocked || selectedAnswer);
+
+  const [isOtherOpen, setIsOtherOpen] = useState(false);
+  const [otherText, setOtherText] = useState("");
+  const otherInputRef = useRef(null);
+
+  useEffect(() => {
+    if (isOtherOpen && otherInputRef.current) {
+      otherInputRef.current.focus();
+    }
+  }, [isOtherOpen]);
+
+  // If card becomes locked, close other input
+  useEffect(() => {
+    if (isCardLocked && isOtherOpen) {
+      setIsOtherOpen(false);
+    }
+  }, [isCardLocked, isOtherOpen]);
+
+  if (!questionnaire || !Array.isArray(questionnaire.options) || questionnaire.options.length === 0) {
+    return null;
+  }
+
+  const handlePresetSelect = (opt) => {
+    if (disabled || isCardLocked) return;
+    onSelectOption(opt);
+  };
+
+  const handleOpenOther = () => {
+    if (disabled || isCardLocked) return;
+    setIsOtherOpen(true);
+  };
+
+  const handleCancelOther = () => {
+    setIsOtherOpen(false);
+    setOtherText("");
+  };
+
+  const handleSubmitOther = (e) => {
+    e?.preventDefault();
+    const trimmed = otherText.trim();
+    if (!trimmed || disabled || isCardLocked) return;
+    setIsOtherOpen(false);
+    onSelectOption(`Other: ${trimmed}`);
+  };
+
+  const options = questionnaire.options.slice(0, 4);
+
+  return (
+    <div
+      className={`bc-questionnaire-card${isCardLocked ? " bc-q-card-locked" : ""}`}
+      id={`bc-q-card-${questionnaire.question?.slice(0, 15).replace(/\s+/g, "_") || "options"}`}
+    >
+      <div className="bc-questionnaire-header">
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <span className="bc-q-badge">Questionnaire</span>
+          {isCardLocked && (
+            <span className="bc-q-locked-indicator">
+              <span>🔒</span> Locked
+            </span>
+          )}
+        </div>
+        <span className="bc-q-title">{questionnaire.question || "Please select an option or specify your own:"}</span>
+      </div>
+
+      {selectedAnswer ? (
+        <div className="bc-q-answered bc-q-locked">
+          <span className="bc-q-lock-icon">🔒</span>
+          <span className="bc-q-answered-text">
+            Answered: <strong>{selectedAnswer}</strong>
+          </span>
+          <span className="bc-q-locked-badge">Locked</span>
+        </div>
+      ) : isCardLocked ? (
+        <div className="bc-q-expired bc-q-locked">
+          <span className="bc-q-lock-icon">🔒</span>
+          <span className="bc-q-expired-text">Previous question locked</span>
+          <span className="bc-q-locked-badge">Expired</span>
+        </div>
+      ) : isOtherOpen ? (
+        <form className="bc-q-other-form" onSubmit={handleSubmitOther}>
+          <div className="bc-q-other-title">
+            <span className="bc-q-other-icon">✏️</span>
+            <span>Specify your custom answer:</span>
+          </div>
+          <div className="bc-q-other-input-row">
+            <input
+              ref={otherInputRef}
+              type="text"
+              className="bc-q-other-input"
+              value={otherText}
+              onChange={(e) => setOtherText(e.target.value)}
+              placeholder="Type your answer here..."
+              maxLength={200}
+              autoFocus
+              id="bc-other-custom-input"
+            />
+            <button
+              type="submit"
+              className="bc-q-other-submit"
+              disabled={!otherText.trim()}
+              title="Submit answer"
+              id="bc-other-submit-btn"
+            >
+              Submit
+            </button>
+            <button
+              type="button"
+              className="bc-q-other-cancel"
+              onClick={handleCancelOther}
+              title="Cancel"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="bc-q-other-hint">
+            Press Enter or click Submit to send your custom response
+          </div>
+        </form>
+      ) : (
+        <div className="bc-q-options-grid">
+          {options.map((opt, idx) => (
+            <button
+              key={idx}
+              type="button"
+              className="bc-q-opt-btn"
+              onClick={() => handlePresetSelect(opt)}
+              disabled={disabled || isCardLocked}
+              id={`bc-q-opt-${idx + 1}`}
+            >
+              <span className="bc-q-opt-num">{idx + 1}</span>
+              <span className="bc-q-opt-label">{opt}</span>
+            </button>
+          ))}
+
+          {/* 5th Option: Other */}
+          <button
+            type="button"
+            className="bc-q-opt-btn bc-q-opt-other"
+            onClick={handleOpenOther}
+            disabled={disabled || isCardLocked}
+            title="Write your custom answer"
+            id="bc-q-opt-5-other"
+          >
+            <span className="bc-q-opt-num">5</span>
+            <span className="bc-q-opt-label">
+              <span className="bc-q-pencil-icon">✏️</span> Other (write your answer)
+            </span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ─── Product Card ───────────────────────────────────────────────────────── */
 function ProductCard({ product, onClick }) {
   const hasDiscount = product.discountedPrice && product.discountedPrice < product.price;
@@ -155,6 +357,7 @@ export default function BeautyConcierge() {
           from: m.role === "user" ? "user" : "bot",
           text: m.content,
           products: m.recommendedProducts || [],
+          questionnaire: m.questionnaire || (m.role !== "user" ? extractQuestionnaireFromText(m.content) : null),
           time: m.createdAt,
         }));
         setMessages(mapped);
@@ -235,6 +438,7 @@ export default function BeautyConcierge() {
           from: "bot",
           text: data.reply,
           products: data.recommendedProducts || [],
+          questionnaire: data.questionnaire || extractQuestionnaireFromText(data.reply),
           time: new Date(),
         };
         setMessages(prev => [...prev, botMsg]);
@@ -260,6 +464,27 @@ export default function BeautyConcierge() {
       setSending(false);
       setTimeout(() => textareaRef.current?.focus(), 100);
     }
+  }
+
+  /* ── Answer Questionnaire ── */
+  function handleAnswerQuestionnaire(msgId, answerText) {
+    setMessages((prev) =>
+      prev.map((m) => {
+        if (m.id === msgId) {
+          const q = m.questionnaire || extractQuestionnaireFromText(m.text) || {};
+          return {
+            ...m,
+            questionnaire: {
+              ...q,
+              selectedAnswer: answerText,
+              isLocked: true,
+            },
+          };
+        }
+        return m;
+      })
+    );
+    sendMessage(answerText);
   }
 
   /* ── Clear History ── */
@@ -427,14 +652,30 @@ export default function BeautyConcierge() {
                   </div>
                 ) : (
                   /* Message list */
-                  messages.map((msg) => (
-                    <MessageRow
-                      key={msg.id}
-                      msg={msg}
-                      onProductClick={onProductClick}
-                      onQuickSend={sendMessage}
-                    />
-                  ))
+                  (() => {
+                    const latestBotQuestionnaireIdx = messages.reduce((latest, m, idx) => {
+                      const hasQ = m.from === "bot" && (m.questionnaire || extractQuestionnaireFromText(m.text));
+                      return hasQ ? idx : latest;
+                    }, -1);
+
+                    return messages.map((msg, msgIdx) => {
+                      const hasSubsequentUserMsg = messages.some((m, idx) => idx > msgIdx && m.from === "user");
+                      const isNotLatest = msgIdx < latestBotQuestionnaireIdx;
+                      const isCardLocked = Boolean(msg.questionnaire?.selectedAnswer || msg.questionnaire?.isLocked || hasSubsequentUserMsg || isNotLatest);
+
+                      return (
+                        <MessageRow
+                          key={msg.id}
+                          msg={msg}
+                          isLocked={isCardLocked}
+                          onProductClick={onProductClick}
+                          onQuickSend={sendMessage}
+                          onAnswerQuestionnaire={(ans) => handleAnswerQuestionnaire(msg.id, ans)}
+                          disabled={sending}
+                        />
+                      );
+                    });
+                  })()
                 )}
                 <div ref={messagesEndRef} />
               </div>
@@ -586,7 +827,7 @@ export default function BeautyConcierge() {
 /* ══════════════════════════════════════════════════════════════════════════
    MESSAGE ROW
    ══════════════════════════════════════════════════════════════════════════ */
-function MessageRow({ msg, onProductClick, onQuickSend }) {
+function MessageRow({ msg, isLocked, onProductClick, onQuickSend, onAnswerQuestionnaire, disabled }) {
   if (msg.isTyping) {
     return (
       <div className="bc-msg-row">
@@ -633,7 +874,11 @@ function MessageRow({ msg, onProductClick, onQuickSend }) {
         {/* Bubble */}
         <div
           className={`bc-bubble ${msg.from}`}
-          dangerouslySetInnerHTML={{ __html: renderMarkdown(msg.text) }}
+          dangerouslySetInnerHTML={{
+            __html: renderMarkdown(
+              (msg.text || "").replace(/\[QUESTIONNAIRE:\s*[^\]]+(?:\].*)?$/is, "").trim()
+            ),
+          }}
         />
 
         {/* Timestamp */}
@@ -650,8 +895,18 @@ function MessageRow({ msg, onProductClick, onQuickSend }) {
           </div>
         )}
 
-        {/* Quick follow-up suggestions (for bot messages) */}
-        {msg.from === "bot" && !msg.products?.length && msg.text && (
+        {/* Questionnaire with 4 Options + 5th 'Other' Option */}
+        {msg.from === "bot" && (msg.questionnaire || extractQuestionnaireFromText(msg.text)) && (
+          <QuestionnaireCard
+            questionnaire={msg.questionnaire || extractQuestionnaireFromText(msg.text)}
+            onSelectOption={onAnswerQuestionnaire || onQuickSend}
+            isLocked={isLocked}
+            disabled={disabled}
+          />
+        )}
+
+        {/* Quick follow-up suggestions (for bot messages when no questionnaire) */}
+        {msg.from === "bot" && !msg.products?.length && !msg.questionnaire && !extractQuestionnaireFromText(msg.text) && msg.text && (
           <QuickReplies text={msg.text} onSend={onQuickSend} />
         )}
       </div>

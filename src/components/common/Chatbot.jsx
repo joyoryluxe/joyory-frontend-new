@@ -614,6 +614,220 @@ const ChatProductCard = ({ prod, selectedVariants, setSelectedVariants, addingTo
   );
 };
 
+/* ─── Extract Questionnaire for Chatbot ──────────────────────────────────── */
+function extractChatbotQuestionnaire(text) {
+  if (!text) return null;
+  const tagMatch = text.match(/\[QUESTIONNAIRE:\s*([^\]]+?)(?:\]|$)/i);
+  if (tagMatch) {
+    const parts = tagMatch[1].split("|").map((s) => s.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+      return {
+        question: parts.length > 2 ? parts[0] : "Select an option:",
+        options: (parts.length > 2 ? parts.slice(1) : parts).slice(0, 4),
+      };
+    }
+  }
+
+  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  const detected = [];
+  let detectedQuestion = "";
+
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i];
+    const m = line.match(/^(?:[1-4]\.|\([1-4]\)|[A-Da-d]\.|\([A-Da-d]\)|[-*•])\s+(.+)$/);
+    if (m) {
+      detected.unshift(m[1].replace(/^\*\*|\*\*$/g, "").trim());
+    } else if (detected.length >= 2 && line.includes("?")) {
+      detectedQuestion = line.replace(/^\*+|\*+$/g, "").trim();
+      break;
+    } else if (detected.length > 0) {
+      break;
+    }
+  }
+
+  if (detected.length >= 3 && detected.length <= 5) {
+    return {
+      question: detectedQuestion || "Select an option or write your custom answer:",
+      options: detected.slice(0, 4),
+    };
+  }
+
+  return null;
+}
+
+/* ─── Chatbot Questionnaire Card Component (4 Options + 5th 'Other') ──────── */
+function ChatbotQuestionnaireCard({ questionnaire, onSelectOption, isLocked, disabled }) {
+  const selectedAnswer = questionnaire?.selectedAnswer || null;
+  const isCardLocked = Boolean(isLocked || questionnaire?.isLocked || selectedAnswer);
+
+  const [isOtherOpen, setIsOtherOpen] = useState(false);
+  const [otherText, setOtherText] = useState("");
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (isOtherOpen && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isOtherOpen]);
+
+  useEffect(() => {
+    if (isCardLocked && isOtherOpen) {
+      setIsOtherOpen(false);
+    }
+  }, [isCardLocked, isOtherOpen]);
+
+  if (!questionnaire || !Array.isArray(questionnaire.options) || questionnaire.options.length === 0) {
+    return null;
+  }
+
+  const handleSelect = (opt) => {
+    if (disabled || isCardLocked) return;
+    onSelectOption(opt);
+  };
+
+  const handleOtherSubmit = (e) => {
+    e?.preventDefault();
+    const trimmed = otherText.trim();
+    if (!trimmed || disabled || isCardLocked) return;
+    setIsOtherOpen(false);
+    onSelectOption(`Other: ${trimmed}`);
+  };
+
+  const options = questionnaire.options.slice(0, 4);
+
+  return (
+    <div style={{
+      marginTop: 10, padding: "12px 14px", background: isCardLocked ? "#fcfcfc" : "#fff",
+      border: `1.5px solid ${isCardLocked ? "#e0e0e0" : "#ff007f"}`, borderRadius: 14,
+      boxShadow: isCardLocked ? "none" : "0 4px 14px rgba(0,0,0,0.06)", display: "flex", flexDirection: "column", gap: 10
+    }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <span style={{
+            alignSelf: "flex-start", fontSize: 9, fontWeight: 800, textTransform: "uppercase",
+            background: isCardLocked ? "#888" : "#ff007f", color: "#fff", padding: "2px 7px", borderRadius: 4, letterSpacing: "0.5px"
+          }}>
+            Questionnaire
+          </span>
+          {isCardLocked && (
+            <span style={{ fontSize: 10, fontWeight: 700, color: "#888", display: "inline-flex", alignItems: "center", gap: 3 }}>
+              🔒 Locked
+            </span>
+          )}
+        </div>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "#111" }}>
+          {questionnaire.question || "Please select an option or specify your own:"}
+        </span>
+      </div>
+
+      {selectedAnswer ? (
+        <div style={{
+          display: "flex", alignItems: "center", gap: 8, padding: "8px 12px",
+          borderRadius: 8, background: "#f0fdf4", border: "1px solid #bbf7d0", color: "#166534", fontSize: 12
+        }}>
+          <span style={{ fontWeight: 800 }}>🔒</span>
+          <span>Answered: <strong>{selectedAnswer}</strong></span>
+          <span style={{ marginLeft: "auto", fontSize: 10, fontWeight: 700, background: "rgba(0,0,0,0.07)", padding: "2px 6px", borderRadius: 4 }}>Locked</span>
+        </div>
+      ) : isCardLocked ? (
+        <div style={{
+          display: "flex", alignItems: "center", gap: 8, padding: "8px 12px",
+          borderRadius: 8, background: "#f8fafc", border: "1px solid #e2e8f0", color: "#64748b", fontSize: 12
+        }}>
+          <span>🔒</span>
+          <span>Previous question locked</span>
+          <span style={{ marginLeft: "auto", fontSize: 10, fontWeight: 700, background: "rgba(0,0,0,0.07)", padding: "2px 6px", borderRadius: 4 }}>Expired</span>
+        </div>
+      ) : isOtherOpen ? (
+        <form onSubmit={handleOtherSubmit} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: "#111", display: "flex", alignItems: "center", gap: 5 }}>
+            <span>✏️</span>
+            <span>Specify your custom answer:</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <input
+              ref={inputRef}
+              type="text"
+              value={otherText}
+              onChange={(e) => setOtherText(e.target.value)}
+              placeholder="Type your answer here..."
+              maxLength={200}
+              style={{
+                flex: 1, border: "1.5px solid #ff007f", borderRadius: 8, padding: "8px 12px",
+                fontSize: 12, outline: "none", color: "#111"
+              }}
+            />
+            <button
+              type="submit"
+              disabled={!otherText.trim()}
+              style={{
+                border: "none", background: "#ff007f", color: "#fff", padding: "8px 14px",
+                borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer"
+              }}
+            >
+              Submit
+            </button>
+            <button
+              type="button"
+              onClick={() => { setIsOtherOpen(false); setOtherText(""); }}
+              style={{
+                border: "1px solid #ddd", background: "#f5f5f5", color: "#555", padding: "8px 10px",
+                borderRadius: 8, fontSize: 12, cursor: "pointer"
+              }}
+            >
+              ✕
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          {options.map((opt, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => handleSelect(opt)}
+              disabled={disabled || isCardLocked}
+              style={{
+                display: "flex", alignItems: "center", gap: 8, padding: "8px 12px",
+                borderRadius: 9, border: "1.5px solid #eee", background: "#fff",
+                color: "#111", fontSize: 12, fontWeight: 500, textAlign: "left", cursor: isCardLocked ? "not-allowed" : "pointer"
+              }}
+            >
+              <span style={{
+                width: 18, height: 18, borderRadius: "50%", background: "#f5f5f5",
+                color: "#555", fontSize: 10, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center"
+              }}>
+                {idx + 1}
+              </span>
+              <span>{opt}</span>
+            </button>
+          ))}
+
+          {/* 5th Option: Other */}
+          <button
+            type="button"
+            onClick={() => setIsOtherOpen(true)}
+            disabled={disabled || isCardLocked}
+            style={{
+              display: "flex", alignItems: "center", gap: 8, padding: "8px 12px",
+              borderRadius: 9, border: "1.5px dashed #ff007f", background: "#fffafc",
+              color: "#ff007f", fontSize: 12, fontWeight: 600, textAlign: "left", cursor: isCardLocked ? "not-allowed" : "pointer"
+            }}
+          >
+            <span style={{
+              width: 18, height: 18, borderRadius: "50%", background: "#ffe6f0",
+              color: "#ff007f", fontSize: 10, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center"
+            }}>
+              5
+            </span>
+            <span>✏️ Other (write your answer)</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    CATEGORY SELECTION SCREEN
    ══════════════════════════════════════════════════════════════════════════ */
@@ -939,12 +1153,13 @@ const Chatbot = ({ onAddToCart }) => {
     setGeminiStage("waiting-question");
     setStage("gemini-ai");
   };
-  const handleGeminiQuestion = async () => {
-    if (!userQuestion.trim()) { toast.error("Please type your question first"); return; }
-    setMessages((prev) => [...prev, { from: "user", text: userQuestion }]);
+  const handleGeminiQuestion = async (customPrompt) => {
+    const q = (typeof customPrompt === "string" ? customPrompt : userQuestion).trim();
+    if (!q) { toast.error("Please type your question first"); return; }
+    setMessages((prev) => [...prev, { from: "user", text: q }]);
     setAiThinking(true);
     try {
-      const result = await model.generateContent(userQuestion);
+      const result = await model.generateContent(q);
       const response = await result.response;
       setMessages((prev) => [...prev, { from: "bot", text: response.text() + "\n\n💡 Ask more or go back to main menu." }]);
     } catch { setMessages((prev) => [...prev, { from: "bot", text: "Sorry, AI is unavailable. Please try again." }]); }
@@ -1225,14 +1440,46 @@ const Chatbot = ({ onAddToCart }) => {
           </div>
 
           <div className="chat-body" ref={messagesRef}>
-            {messages.map((m, i) => (
-              <div key={i} className={`msg ${m.from}`}>
-                <div className="bubble">
-                  {m.text && <div className="message-text" style={{ whiteSpace: "pre-line" }}>{m.text}</div>}
-                  {m.data?.trackingCard && <ProfessionalTrackingCard shipmentData={m.data.shipment} />}
-                </div>
-              </div>
-            ))}
+            {(() => {
+              const latestBotQuestionnaireIdx = messages.reduce((latest, m, idx) => {
+                const hasQ = m.from === "bot" && (m.questionnaire || extractChatbotQuestionnaire(m.text));
+                return hasQ ? idx : latest;
+              }, -1);
+
+              return messages.map((m, i) => {
+                const hasSubsequentUserMsg = messages.some((msg, idx) => idx > i && msg.from === "user");
+                const isNotLatest = i < latestBotQuestionnaireIdx;
+                const isCardLocked = Boolean(m.questionnaire?.selectedAnswer || m.questionnaire?.isLocked || hasSubsequentUserMsg || isNotLatest);
+
+                return (
+                  <div key={i} className={`msg ${m.from}`}>
+                    <div className="bubble">
+                      {m.text && <div className="message-text" style={{ whiteSpace: "pre-line" }}>{m.text.replace(/\[QUESTIONNAIRE:\s*[^\]]+(?:\].*)?$/is, "").trim()}</div>}
+                      {m.data?.trackingCard && <ProfessionalTrackingCard shipmentData={m.data.shipment} />}
+                      {m.from === "bot" && (m.questionnaire || extractChatbotQuestionnaire(m.text)) && (
+                        <ChatbotQuestionnaireCard
+                          questionnaire={m.questionnaire || extractChatbotQuestionnaire(m.text)}
+                          isLocked={isCardLocked}
+                          onSelectOption={(ans) => {
+                            setMessages((prev) =>
+                              prev.map((msgItem, itemIdx) => {
+                                if (itemIdx === i) {
+                                  const q = msgItem.questionnaire || extractChatbotQuestionnaire(msgItem.text) || {};
+                                  return { ...msgItem, questionnaire: { ...q, selectedAnswer: ans, isLocked: true } };
+                                }
+                                return msgItem;
+                              })
+                            );
+                            handleGeminiQuestion(ans);
+                          }}
+                          disabled={aiThinking}
+                        />
+                      )}
+                    </div>
+                  </div>
+                );
+              });
+            })()}
 
             {/* ── PRODUCTS SECTION ── */}
             {stage === "products" && (
