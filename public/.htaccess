@@ -22,6 +22,9 @@
   # 5. /categories/skin-serums-and-essences-serum -> /category/skin/skin-serums-and-essences
   RewriteRule ^/?categories/skin-serums-and-essences-serum/?$ https://joyory.com/category/skin/skin-serums-and-essences [R=301,L,NC]
 
+  # 6. /About-us -> /aboutus (Case-insensitive: /About-us and /about-us redirect directly to /aboutus)
+  RewriteRule ^/?(About-us|about-us)/?$ https://joyory.com/aboutus [R=301,L,NC]
+
   # ─── Static Files, Sitemaps & Robots ────────────────────────────────────────
   # If the requested file or directory exists locally, serve it directly
   RewriteCond %{REQUEST_FILENAME} -f [OR]

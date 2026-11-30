@@ -1,6 +1,6 @@
 import ProductCardCartButton from "../components/common/ProductCardCartButton";
 import React, { useState, useEffect, useCallback, useContext, useMemo } from 'react';
-import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Spinner } from 'react-bootstrap';
 import Loader from '../components/common/Loader';
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -10,15 +10,15 @@ import "swiper/css/pagination";
 import "swiper/css/navigation";
 import { FaHeart, FaRegHeart, FaChevronDown } from "react-icons/fa";
 import axios from "axios";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { UserContext } from "../context/UserContext";
 import { CartContext } from "../context/CartContext";
-import bagIcon from "../assets/bag.svg";
 import Header from "../components/common/Header";
 import SEOMeta from "../components/common/SEOMeta";
 import { getBlogBySlug } from "../data/blogSeoData";
 import "../styles/ForYou.css";
+import "../styles/Blog.css";
 import Footer from '../components/common/Footer';
 
 const API_BASE = 'https://beauty.joyory.com/api';
@@ -67,16 +67,6 @@ const getVariantName = (variant) => {
   return "Default";
 };
 
-const getVariantType = (variant) => {
-  if (!variant) return 'default';
-  if (variant.hex && isValidHexColor(variant.hex)) return 'color';
-  if (variant.shadeName) return 'shade';
-  if (variant.size) return 'size';
-  if (variant.ml) return 'ml';
-  if (variant.weight) return 'weight';
-  return 'default';
-};
-
 const getProductSlug = (product) => {
   if (!product) return null;
   if (product.slugs && Array.isArray(product.slugs) && product.slugs.length > 0) return product.slugs[0];
@@ -104,9 +94,8 @@ const formatPrice = (price) => {
 const BlogDetail = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
   const { user } = useContext(UserContext);
-  const { addToCart, openCart, syncCartFromBackend } = useContext(CartContext);
+  const { openCart, syncCartFromBackend } = useContext(CartContext);
 
   const [blog, setBlog] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -221,7 +210,8 @@ const BlogDetail = () => {
         localStorage.setItem(WISHLIST_CACHE_KEY, JSON.stringify(guestWishlist));
         await fetchWishlistData();
       }
-    } catch (error) {
+    } catch (_error) {
+      console.error("Wishlist error:", _error);
       toast.error("Wishlist update failed");
     } finally {
       setWishlistLoading(prev => ({ ...prev, [prod._id]: false }));
@@ -244,10 +234,48 @@ const BlogDetail = () => {
   const closeVariantOverlay = () => setShowVariantOverlay(null);
 
   const handleAddToCart = async (prod) => {
-    // Your existing handleAddToCart logic
     setAddingToCart(prev => ({ ...prev, [prod._id]: true }));
     try {
-      const payload = { productId: prod._id, quantity: 1 };
+      const variants = Array.isArray(prod.variants) ? prod.variants : [];
+      const hasVariants = variants.length > 0;
+      let payload;
+
+      if (hasVariants) {
+        const selectedVariant = selectedVariants[prod._id] || prod.variant || (variants.find((v) => v && parseInt(v.stock || 0) > 0) || variants[0]);
+        if (!selectedVariant || parseInt(selectedVariant.stock || 0) <= 0) {
+          toast.error("Please select an in-stock variant.");
+          return;
+        }
+
+        payload = {
+          productId: prod._id,
+          variants: [
+            {
+              variantSku: getSku(selectedVariant),
+              quantity: 1,
+            },
+          ],
+        };
+
+        const cache = JSON.parse(localStorage.getItem("cartVariantCache") || "{}");
+        cache[prod._id] = selectedVariant;
+        localStorage.setItem("cartVariantCache", JSON.stringify(cache));
+      } else {
+        if (parseInt(prod.stock || 0) <= 0) {
+          toast.error("Product is out of stock.");
+          return;
+        }
+
+        payload = {
+          productId: prod._id,
+          quantity: 1,
+        };
+
+        const cache = JSON.parse(localStorage.getItem("cartVariantCache") || "{}");
+        cache[prod._id] = prod.variant || {};
+        localStorage.setItem("cartVariantCache", JSON.stringify(cache));
+      }
+
       const response = await axios.post(`${CART_API_BASE}/add`, payload, { withCredentials: true });
       if (response.data.success) {
         toast.success("Product added to cart!");
@@ -255,6 +283,7 @@ const BlogDetail = () => {
         openCart();
       }
     } catch (err) {
+      console.error("Add to cart error:", err);
       toast.error("Failed to add to cart");
     } finally {
       setAddingToCart(prev => ({ ...prev, [prod._id]: false }));
@@ -444,14 +473,6 @@ const BlogDetail = () => {
                       ? (variant?.stock <= 0)
                       : (item.stock <= 0);
                     const showSelectVariantButton = hasVariants && !isVariantSelected;
-                    // const buttonDisabled = isAdding || outOfStock;
-                    const buttonText = isAdding
-                      ? "Adding..."
-                      : showSelectVariantButton
-                        ? "Select Variant"
-                        : outOfStock
-                          ? "Out of Stock"
-                          : "Add to Bag";
 
                     let imageUrl = item.image;
                     if (imageUrl && !imageUrl.startsWith("http") && !imageUrl.startsWith("data:")) {
@@ -594,13 +615,13 @@ const BlogDetail = () => {
                                 {/* Add to Cart Button */}
                                 <ProductCardCartButton
                                   item={item}
-                                  displayVariant={displayVariant}
-                                  showOutOfStock={showOutOfStock}
+                                  displayVariant={variant}
+                                  showOutOfStock={outOfStock}
                                   isCurrentVariantOutOfStock={outOfStock}
                                   showSelectVariantButton={showSelectVariantButton}
                                   isAdding={isAdding}
                                   handleAddToCart={handleAddToCart}
-                                  handleOutOfStockClick={handleOutOfStockClick}
+                                  handleOutOfStockClick={(prodName) => toast.info(`${prodName || "This product"} is currently out of stock`)}
                                   openVariantOverlay={openVariantOverlay}
                                   buttonClassName="w-100 btn-add-cart"
                                 />

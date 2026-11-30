@@ -16,6 +16,8 @@
 /products/category/skin-mask                /category/skin/skin-mask                    301
 /categories/eyes                            /category/makeup/eyes                       301
 /categories/skin-serums-and-essences-serum  /category/skin/skin-serums-and-essences     301
+/About-us                                   /aboutus                                    301
+/about-us                                   /aboutus                                    301
 
 # ─── React SPA Routing ───────────────────────────────────────────────────────
 /*                            /index.html                                           200

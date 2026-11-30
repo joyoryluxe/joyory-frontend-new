@@ -83,6 +83,9 @@ const SectionSlider = ({
     slidesPerView = 4,
     spaceBetween = 20,
     breakpoints = {},
+    autoplay = false,
+    speed,
+    loop = false,
 }) => {
     const swiperRef = useRef(null);
 
@@ -116,10 +119,17 @@ const SectionSlider = ({
         }
     });
 
+    const isAutoplayEnabled =
+        autoplay === true || (typeof autoplay === "object" && autoplay !== null);
+
     return (
         <div className="position-relative margintop-sss">
             <Swiper
                 ref={swiperRef}
+                modules={isAutoplayEnabled ? [Autoplay] : []}
+                autoplay={isAutoplayEnabled ? autoplay : false}
+                speed={speed}
+                loop={loop}
                 slidesPerView={1}
                 spaceBetween={spaceBetween}
                 breakpoints={finalBreakpoints}
@@ -1140,7 +1150,13 @@ export default function CategoryLandingPage() {
                                 </h2>
                             )}
                         </div>
-                        <SectionSlider slidesPerView={3} spaceBetween={10}>
+                        <SectionSlider
+                            slidesPerView={3}
+                            spaceBetween={10}
+                            autoplay={{ delay: 800, disableOnInteraction: false }}
+                            speed={800}
+                            loop={subCategories.length > 3}
+                        >
                             {subCategories.map((sub) => (
                                 <SwiperSlide key={sub._id}>
                                     {(() => {
@@ -1610,7 +1626,13 @@ export default function CategoryLandingPage() {
                                 {brandsTitle || "Top Brands"}
                             </h3>
                         </div>
-                        <SectionSlider slidesPerView={4} spaceBetween={15}>
+                        <SectionSlider
+                            slidesPerView={4}
+                            spaceBetween={15}
+                            autoplay={{ delay: 800, disableOnInteraction: false }}
+                            speed={800}
+                            loop={brands.length > 4}
+                        >
                             {brands.map((brand) => (
                                 <SwiperSlide key={brand._id}>
                                     <div

@@ -205,6 +205,8 @@ function App() {
               <Route path="/products/category/skin-mask" element={<Navigate to="/category/skin/skin-mask" replace />} />
               <Route path="/categories/eyes" element={<Navigate to="/category/makeup/eyes" replace />} />
               <Route path="/categories/skin-serums-and-essences-serum" element={<Navigate to="/category/skin/skin-serums-and-essences" replace />} />
+              <Route path="/About-us" element={<Navigate to="/aboutus" replace />} />
+              <Route path="/about-us" element={<Navigate to="/aboutus" replace />} />
 
               {/* Category & Product Routes */}
               <Route path="/category/*" element={<ProductPage />} />
@@ -235,7 +237,6 @@ function App() {
               {/* About Us Routes */}
               <Route path="/Aboutus" element={<Aboutus />} />
               <Route path="/aboutus" element={<Aboutus />} />
-              <Route path="/about-us" element={<Aboutus />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/privacy-policy" element={<Privacy />} />
               <Route path="/VideoSlider" element={<VideoSlider />} />
