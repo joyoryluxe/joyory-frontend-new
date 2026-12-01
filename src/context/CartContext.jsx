@@ -127,7 +127,7 @@ const CartProvider = ({ children }) => {
           bagMrp,
           bagDiscount: totalSavings,
           totalSavings,
-          shipping: payable >= 499 || payable === 0 ? 0 : 50,
+          shipping: 0,
           payable,
           grandTotal: payable,
         });
@@ -161,7 +161,7 @@ const CartProvider = ({ children }) => {
       const payable = Number(p.payable || data.grandTotal || normalized.reduce((acc, i) => acc + i.price * i.quantity, 0));
       const bagMrp = Number(p.bagMrp || normalized.reduce((acc, i) => acc + (i.originalPrice || i.price) * i.quantity, 0));
       const totalSavings = Number(p.totalSavings || Math.max(0, bagMrp - payable));
-      const shipping = Number(p.shippingCharge || (payable >= 499 || payable === 0 ? 0 : 50));
+      const shipping = Number(p.shippingCharge || 0);
 
       setCartItems(normalized);
       updateCartCount(normalized);

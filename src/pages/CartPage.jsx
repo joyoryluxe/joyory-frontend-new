@@ -1139,12 +1139,7 @@ const CartPage = () => {
 
     const bagDiscount = Math.max(0, bagMrp - subTotal);
 
-    let shipping = 0;
-    if (subTotal > 0 && subTotal < 499) {
-      shipping = cartData.shipping > 0 ? cartData.shipping : 70;
-    } else {
-      shipping = 0;
-    }
+    const shipping = 0;
 
     let couponDiscount = 0;
     if (cartData.couponDiscount > 0) {
@@ -1194,7 +1189,7 @@ const CartPage = () => {
       bagMrp: isAllSelected && cartData.bagMrp ? cartData.bagMrp : bagMrp,
       bagDiscount: isAllSelected && cartData.bagDiscount !== undefined ? cartData.bagDiscount : bagDiscount,
       subTotal,
-      shipping: isAllSelected ? cartData.shipping : shipping,
+      shipping: 0,
       couponDiscount: isAllSelected ? cartData.couponDiscount : couponDiscount,
       pointsDiscount: pointsDiscount,
       taxableAmount: isAllSelected ? cartData.taxableAmount : taxableAmount,
@@ -1205,7 +1200,7 @@ const CartPage = () => {
       totalSavings: isAllSelected ? cartData.totalSavings : totalSavings,
       savingsMessage: totalSavings > 0 ? `You will save ₹${totalSavings.toFixed(2)} on this order` : "",
       itemCount: selectedCartItems.reduce((sum, i) => sum + i.quantity, 0),
-      shippingMessage: shipping === 0 ? "Free shipping on your order!" : `Add ₹${(499 - subTotal).toFixed(0)} more for Free Shipping`,
+      shippingMessage: subTotal > 0 ? "Free shipping on your order!" : "",
     };
   }, [cartData, selectedCartItems, usePoints]);
 
@@ -2355,7 +2350,7 @@ const CartPage = () => {
                     <span className="page-title-main-name">-₹{summaryPricing.bagDiscount?.toFixed(2) || "0.00"}</span>
                   </div>
                 )}
-                <div className="d-flex justify-content-between mb-1 shipping-margin-left-right">
+                <div className="d-flex justify-content-between align-items-start mb-1 shipping-margin-left-right">
                   <div className="d-block">
                     <span className="page-title-main-name">Shipping :</span>
                     {summaryPricing.shippingMessage && (
@@ -2364,8 +2359,16 @@ const CartPage = () => {
                       </div>
                     )}
                   </div>
-                  <span className={summaryPricing.shipping === 0 ? "text-success" : ""}>
-                    {summaryPricing.shipping === 0 ? "Free" : `₹${summaryPricing.shipping?.toFixed(2) || "0.00"}`}
+                  <span className="d-inline-flex align-items-center gap-2 flex-shrink-0 shipping-price-group">
+                    {summaryPricing.itemCount > 0 ? (
+                      <>
+                        <span className="shipping-original-strike">₹70.00</span>
+                        <span className="shipping-free-zero">₹0.00</span>
+                        <span className="shipping-free-badge">FREE</span>
+                      </>
+                    ) : (
+                      <span className="shipping-free-zero">₹0.00</span>
+                    )}
                   </span>
                 </div>
                 {summaryPricing.couponDiscount > 0 && (
