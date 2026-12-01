@@ -318,19 +318,103 @@ export default function BeautyConcierge() {
   const [histLoading, setHistLoading] = useState(false);
   const [histLoaded, setHistLoaded] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [viewportBox, setViewportBox] = useState(null);
 
   /* ── refs ── */
   const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
   const textareaRef = useRef(null);
   const windowRef = useRef(null);
   const isLoggedIn = user && !user.guest;
 
   /* ── scroll to bottom ── */
-  const scrollBottom = useCallback(() => {
-    setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }), 60);
+  const scrollBottom = useCallback((instant = false) => {
+    setTimeout(() => {
+      if (messagesContainerRef.current) {
+        messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+      }
+      messagesEndRef.current?.scrollIntoView({ behavior: instant ? "auto" : "smooth", block: "end" });
+    }, 60);
   }, []);
 
   useEffect(() => { scrollBottom(); }, [messages, scrollBottom]);
+
+  /* ── mobile visualViewport & keyboard sync (fixes iOS Safari keyboard covering input bar) ── */
+  const syncMobileViewport = useCallback(() => {
+    if (!open || typeof window === "undefined") {
+      setViewportBox(null);
+      return;
+    }
+
+    const isMobile = window.innerWidth <= 640;
+    if (!isMobile) {
+      setViewportBox(null);
+      return;
+    }
+
+    const vv = window.visualViewport;
+    const width = Math.max(280, Math.round(vv ? vv.width : window.innerWidth));
+    const height = Math.max(220, Math.round(vv ? vv.height : window.innerHeight));
+    const top = Math.max(0, Math.round(vv ? vv.offsetTop : 0));
+    const left = Math.max(0, Math.round(vv ? vv.offsetLeft : 0));
+    const isKeyboardOpen = vv ? (window.innerHeight - vv.height > 120) : false;
+
+    setViewportBox((prev) => {
+      if (
+        prev &&
+        prev.width === width &&
+        prev.height === height &&
+        prev.top === top &&
+        prev.left === left &&
+        prev.isKeyboardOpen === isKeyboardOpen
+      ) {
+        return prev;
+      }
+      return { width, height, top, left, isKeyboardOpen };
+    });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) {
+      setViewportBox(null);
+      return;
+    }
+
+    let rafId = null;
+    const scheduleSync = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(syncMobileViewport);
+    };
+
+    syncMobileViewport();
+
+    const vv = window.visualViewport;
+    vv?.addEventListener("resize", scheduleSync);
+    vv?.addEventListener("scroll", scheduleSync);
+    window.addEventListener("resize", scheduleSync);
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    if (window.innerWidth <= 640) {
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+    }
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      vv?.removeEventListener("resize", scheduleSync);
+      vv?.removeEventListener("scroll", scheduleSync);
+      window.removeEventListener("resize", scheduleSync);
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [open, syncMobileViewport]);
+
+  useEffect(() => {
+    if (viewportBox?.isKeyboardOpen) {
+      scrollBottom(true);
+    }
+  }, [viewportBox?.isKeyboardOpen, viewportBox?.height, scrollBottom]);
 
   /* ── load history on open ── */
   useEffect(() => {
@@ -391,8 +475,10 @@ export default function BeautyConcierge() {
     setOpen(true);
     setClosing(false);
     setUnread(0);
-    // Focus textarea after animation
-    setTimeout(() => textareaRef.current?.focus(), 350);
+    // Only auto-focus on desktop so mobile doesn't pop keyboard unexpectedly on open
+    if (typeof window !== "undefined" && window.innerWidth > 640) {
+      setTimeout(() => textareaRef.current?.focus(), 350);
+    }
   }
 
   /* ── Close ── */
@@ -418,6 +504,9 @@ export default function BeautyConcierge() {
     const userMsg = { id: Date.now().toString(), from: "user", text: trimmed, time: new Date() };
     setMessages(prev => [...prev, userMsg]);
     setInputVal("");
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+    }
     setSending(true);
 
     // Add typing indicator
@@ -462,7 +551,9 @@ export default function BeautyConcierge() {
       ]);
     } finally {
       setSending(false);
-      setTimeout(() => textareaRef.current?.focus(), 100);
+      if (typeof window !== "undefined" && window.innerWidth > 640) {
+        setTimeout(() => textareaRef.current?.focus(), 100);
+      }
     }
   }
 
@@ -528,11 +619,20 @@ export default function BeautyConcierge() {
   /* ─────────────────────────────────────────────────────────────────────── */
   if (hideFab) return null;
 
+  const mobileWindowStyle = viewportBox ? {
+    top: `${viewportBox.top}px`,
+    left: `${viewportBox.left}px`,
+    right: "auto",
+    bottom: "auto",
+    width: `${viewportBox.width}px`,
+    height: `${viewportBox.height}px`,
+  } : undefined;
+
   return (
     <>
       {/* ── Floating Action Button ── */}
       <button
-        className="bc-fab"
+        className={`bc-fab${open ? " bc-fab-open" : ""}`}
         onClick={toggle}
         aria-label="Open Beauty Concierge"
         id="beauty-concierge-fab"
@@ -546,8 +646,9 @@ export default function BeautyConcierge() {
       {/* ── Chat Window ── */}
       {open && (
         <div
-          className={`bc-window${closing ? " bc-closing" : ""}`}
+          className={`bc-window${closing ? " bc-closing" : ""}${viewportBox?.isKeyboardOpen ? " bc-keyboard-open" : ""}`}
           ref={windowRef}
+          style={mobileWindowStyle}
           id="beauty-concierge-window"
         >
           {/* Header */}
@@ -616,7 +717,13 @@ export default function BeautyConcierge() {
           {/* ══ CHAT TAB ══════════════════════════════════════════════════ */}
           {activeTab === "chat" && (
             <>
-              <div className="bc-messages" role="log" aria-live="polite" id="bc-messages-area">
+              <div
+                className="bc-messages"
+                role="log"
+                aria-live="polite"
+                id="bc-messages-area"
+                ref={messagesContainerRef}
+              >
                 {histLoading ? (
                   /* Skeleton loading */
                   [1, 2, 3].map(i => (
@@ -696,10 +803,16 @@ export default function BeautyConcierge() {
                     value={inputVal}
                     onChange={handleInput}
                     onKeyDown={handleKeyDown}
+                    onFocus={() => {
+                      syncMobileViewport();
+                      setTimeout(() => { syncMobileViewport(); scrollBottom(true); }, 150);
+                      setTimeout(() => { syncMobileViewport(); scrollBottom(true); }, 350);
+                    }}
                     placeholder="Ask about skincare, makeup, routines…"
                     maxLength={1000}
                     rows={1}
                     disabled={sending}
+                    enterKeyHint="send"
                     id="bc-message-input"
                     aria-label="Type your message"
                   />
