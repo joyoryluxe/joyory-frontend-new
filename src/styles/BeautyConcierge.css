@@ -96,9 +96,16 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-font-family: 'Montserrat', sans-serif;
+  box-sizing: border-box;
+  font-family: 'Montserrat', sans-serif;
   transform-origin: bottom right;
   animation: bc-open 0.3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.bc-window *,
+.bc-window *::before,
+.bc-window *::after {
+  box-sizing: border-box;
 }
 
 .bc-window.bc-closing {
@@ -129,19 +136,120 @@ font-family: 'Montserrat', sans-serif;
   }
 }
 
-/* Mobile fullscreen */
-@media (max-width: 480px) {
+/* Mobile fullscreen & iPhone virtual keyboard support */
+@media (max-width: 640px) {
   .bc-window {
-    width: 100vw;
-    height: 100dvh;
-    bottom: 0;
+    top: 0;
+    left: 0;
     right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
     border-radius: 0;
+    border: none;
+    transform: none;
+    animation: none;
+    touch-action: manipulation;
+  }
+
+  .bc-header {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .bc-header-info {
+    min-width: 0;
+  }
+
+  .bc-header-name {
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bc-tabs {
+    padding: 6px 10px;
+    gap: 5px;
+  }
+
+  .bc-tab {
+    min-width: 0;
+    padding: 7px 6px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .bc-messages {
+    padding: 14px 12px;
+  }
+
+  .bc-welcome {
+    justify-content: flex-start;
+    padding: 16px 12px;
+    overflow-y: auto;
+  }
+
+  .bc-input-bar {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+
+  /* 16px minimum input font-size prevents iOS Safari forced auto-zoom on focus */
+  .bc-window input,
+  .bc-window textarea,
+  .bc-textarea {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .bc-window.bc-keyboard-open .bc-header {
+    padding: 8px 14px;
+  }
+
+  .bc-window.bc-keyboard-open .bc-tabs {
+    padding: 5px 10px;
+  }
+
+  .bc-window.bc-keyboard-open .bc-input-bar {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .bc-window.bc-keyboard-open .bc-welcome {
+    padding: 10px 12px;
+  }
+
+  .bc-window.bc-keyboard-open .bc-welcome-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+
+  .bc-window.bc-keyboard-open .bc-welcome h3 {
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  .bc-window.bc-keyboard-open .bc-welcome p {
+    font-size: 12px;
+    margin-bottom: 12px;
   }
 
   .bc-fab {
     bottom: 80px;
     right: 16px;
+  }
+
+  .bc-fab.bc-fab-open {
+    display: none;
+  }
+
+  .bc-window {
+    z-index: 10000;
   }
 }
 
@@ -294,7 +402,11 @@ font-family: 'Montserrat', sans-serif;
 /* ─── Messages Area ──────────────────────────────────────────────────────── */
 .bc-messages {
   flex: 1;
+  min-height: 0;
+  min-width: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 20px 18px;
   display: flex;
   flex-direction: column;
@@ -587,6 +699,7 @@ font-family: 'Montserrat', sans-serif;
 
 .bc-input-wrap {
   flex: 1;
+  min-width: 0;
   background: #ffffff;
   border: 1px solid #e5e5e5;
   border-radius: 20px;
@@ -603,6 +716,7 @@ font-family: 'Montserrat', sans-serif;
 
 .bc-textarea {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   color: #111111;
@@ -772,7 +886,10 @@ font-family: 'Montserrat', sans-serif;
 /* ─── History Tab ────────────────────────────────────────────────────────── */
 .bc-history-tab {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -816,7 +933,10 @@ font-family: 'Montserrat', sans-serif;
 /* ─── Discover Tab ───────────────────────────────────────────────────────── */
 .bc-discover-tab {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 16px;
   background: #ffffff;
 }
