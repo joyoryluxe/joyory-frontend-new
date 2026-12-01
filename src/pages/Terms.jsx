@@ -192,7 +192,7 @@ const Terms = () => {
       content: {
         paragraphs: [
           "Eligible Returns: Products may be returned or replaced only if: they are damaged/tampered with upon delivery, the wrong item/shade is delivered, an expired product is received, or there is a verified manufacturing defect.",
-          "Return Window: Customers must raise a return, replacement, or refund request within 7 days of delivery through the 'My Orders' section.",
+          "Return Window: Customers must raise a return, replacement, or refund request within 7 days of delivery by emailing our official support team at hello@joyory.com with your Order ID and supporting photos/video.",
           "Non-Returnable Products: For hygiene and safety reasons, beauty and personal care products are strictly non-returnable once opened, used, or their protective seals are broken. This includes skincare, haircare, personal hygiene products, cosmetics, makeup essentials, and gift vouchers.",
           "Refund Processing: Approved refunds are processed within 5–10 business days after the returned product reaches our warehouse and successfully passes our quality inspection checks. Final bank credit timelines vary depending on your bank and payment gateway."
         ]
