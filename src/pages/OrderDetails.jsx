@@ -6,42 +6,24 @@ import Loader from "../components/common/Loader";
 import "../styles/OrderDetails.css";
 import {
   FaCheckCircle, FaBox, FaTruck, FaTimesCircle, FaClock,
-  FaArrowLeft, FaShippingFast, FaInfoCircle, FaBan, FaExclamationTriangle,
-  FaCamera, FaTrash, FaUndo, FaExchangeAlt, FaDownload, FaExternalLinkAlt
+  FaArrowLeft, FaShippingFast, FaInfoCircle,
+  FaUndo, FaDownload, FaEnvelope, FaCopy, FaCheck, FaHeadset
 } from "react-icons/fa";
 import axios from "axios";
 
 /* ---------- constants ---------- */
 const SHIPMENT_API = "https://beauty.joyory.com/api/user/cart/shipment";
-const RETURN_API = "https://beauty.joyory.com/api/returns/request";
 const INVOICE_BASE_URL = "https://beauty.joyory.com/api/user/cart/invoice";
+const SUPPORT_EMAIL = "hello@joyory.com";
 
-/* ---------- backend rule map ---------- */
-const RETURN_REASON_RULES = {
-  DAMAGED: { imagesRequired: true },
-  WRONG_ITEM: { imagesRequired: true },
-  EXPIRED: { imagesRequired: true },
-  QUALITY_ISSUE: { imagesRequired: true },
-  SIZE_ISSUE: { imagesRequired: false },
-  NO_LONGER_NEEDED: { imagesRequired: false }
-};
-
-/* ---------- user-friendly reason options ---------- */
-const RETURN_REASON_OPTIONS = {
-  return: [
-    { value: "DAMAGED", label: "Defective / Damaged product" },
-    { value: "WRONG_ITEM", label: "Wrong item received" },
-    { value: "EXPIRED", label: "Expired product" },
-    { value: "QUALITY_ISSUE", label: "Quality issue" },
-    { value: "SIZE_ISSUE", label: "Size / Fit issue" },
-    { value: "NO_LONGER_NEEDED", label: "No longer needed / Change of mind" }
-  ],
-  replace: [
-    { value: "DAMAGED", label: "Defective / Damaged product" },
-    { value: "WRONG_ITEM", label: "Wrong item received" },
-    { value: "QUALITY_ISSUE", label: "Quality issue" },
-    { value: "SIZE_ISSUE", label: "Size / Fit issue" }
-  ]
+/* ---------- display labels for historical return reasons ---------- */
+const RETURN_REASON_LABELS = {
+  DAMAGED: "Defective / Damaged product",
+  WRONG_ITEM: "Wrong item received",
+  EXPIRED: "Expired product",
+  QUALITY_ISSUE: "Quality issue",
+  SIZE_ISSUE: "Size / Fit issue",
+  NO_LONGER_NEEDED: "No longer needed / Change of mind"
 };
 
 /* ---------- helpers ---------- */
@@ -75,9 +57,8 @@ const OrderDetails = () => {
   const [cancelReason, setCancelReason] = useState("");
   */
 
-  /* return / replace */
-  const [returnForms, setReturnForms] = useState({});
-  const [returning, setReturning] = useState(false);
+  /* support email copy feedback */
+  const [emailCopied, setEmailCopied] = useState(false);
 
   /* invoice download */
   const [downloadingInvoice, setDownloadingInvoice] = useState(false);
@@ -200,118 +181,22 @@ const OrderDetails = () => {
   };
   */
 
-  /* ---------- RETURN / REPLACE ---------- */
-  const openReturnForm = (idx, type) => {
-    const product = shipmentData.products[idx];
-    setReturnForms((prev) => ({
-      ...prev,
-      [idx]: {
-        type,
-        reason: "",
-        description: "",
-        images: [],
-        quantity: 1,
-        maxQuantity: product.qty
-      }
-    }));
-  };
-
-  const closeReturnForm = (idx) => {
-    setReturnForms((prev) => {
-      const copy = { ...prev };
-      delete copy[idx];
-      return copy;
-    });
-  };
-
-  const handleReturnQuantity = (idx, delta) => {
-    setReturnForms((prev) => {
-      const form = prev[idx];
-      if (!form) return prev;
-      let newQty = form.quantity + delta;
-      newQty = Math.max(1, Math.min(newQty, form.maxQuantity));
-      return { ...prev, [idx]: { ...form, quantity: newQty } };
-    });
-  };
-
-  const handleReturnImages = (idx, files) => {
-    if (!files || !files.length) return;
-    const form = returnForms[idx];
-    if (!form) return;
-    const total = form.images.length + files.length;
-    if (total > 5) return alert("Max 5 images allowed");
-    const newImgs = Array.from(files).map((file) =>
-      Object.assign(file, { preview: URL.createObjectURL(file) })
-    );
-    setReturnForms((prev) => ({
-      ...prev,
-      [idx]: { ...form, images: [...form.images, ...newImgs] }
-    }));
-  };
-
-  const removeReturnImage = (idx, i) => {
-    const form = returnForms[idx];
-    if (!form) return;
-    const copy = { ...form, images: form.images.filter((_, k) => k !== i) };
-    setReturnForms((prev) => ({ ...prev, [idx]: copy }));
-  };
-
-  const submitReturn = async (idx) => {
-    const form = returnForms[idx];
-    if (!form) return;
-    if (!form.reason) return alert("Please select a reason");
-
-    const rule = RETURN_REASON_RULES[form.reason];
-    if (rule?.imagesRequired && form.images.length === 0) {
-      return alert(`Images are required for reason: ${form.reason}`);
-    }
-
-    const product = shipmentData.products[idx];
-    if (!product) return;
-
-    const productId = product.productId || product._id;
-    let variantPayload = undefined;
-    if (product.variant && typeof product.variant === "object" && product.variant.sku) {
-      variantPayload = { sku: product.variant.sku };
-    }
-
-    const body = new FormData();
-    body.append("type", form.type);
-    body.append("reason", form.reason);
-    body.append("reasonDescription", form.description.trim());
-
-    const itemsPayload = [
-      {
-        productId,
-        quantity: form.quantity,
-        ...(variantPayload ? { variant: variantPayload } : {})
-      }
-    ];
-
-    body.append("items", JSON.stringify(itemsPayload));
-
-    form.images.forEach((file) => {
-      body.append(`images_${productId}`, file);
-    });
-
-    setReturning(true);
+  const handleCopySupportEmail = async () => {
     try {
-      const res = await axios.post(`${RETURN_API}/${shipmentId}`, body, {
-        withCredentials: true,
-        headers: { "Content-Type": "multipart/form-data" }
-      });
-      if (res.data?.success) {
-        alert(res.data.message || "Request submitted successfully");
-        closeReturnForm(idx);
-        fetchShipmentDetails();
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(SUPPORT_EMAIL);
       } else {
-        alert(res.data?.message || "Request failed");
+        const el = document.createElement("textarea");
+        el.value = SUPPORT_EMAIL;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand("copy");
+        el.remove();
       }
-    } catch (e) {
-      console.error("Return Error:", e);
-      alert(e.response?.data?.message || "Something went wrong");
-    } finally {
-      setReturning(false);
+      setEmailCopied(true);
+      setTimeout(() => setEmailCopied(false), 2500);
+    } catch (err) {
+      console.error("Failed to copy support email:", err);
     }
   };
 
@@ -487,6 +372,13 @@ const OrderDetails = () => {
   // Determine if return is active
   const isReturnActive = effectiveStatus.type === "return" || effectiveStatus.type === "replace";
 
+  const supportOrderRef = orderInfo.orderId || shipmentData.shipmentId || "";
+  const supportSubject = encodeURIComponent(`Order Support Query - ${supportOrderRef}`);
+  const supportBody = encodeURIComponent(
+    `Hello Joyory Support Team,\n\nI have a query regarding my order:\n- Order ID: ${orderInfo.orderId || "N/A"}\n- Shipment ID: ${shipmentData.shipmentId || "N/A"}\n- Product Name: \n- Issue / Query (Damaged / Wrong Product / Return / Replacement / Other): \n\nI have attached clear photos / unboxing video where applicable.\n\nThank you!`
+  );
+  const supportMailtoHref = `mailto:${SUPPORT_EMAIL}?subject=${supportSubject}&body=${supportBody}`;
+
   return (
     <div className="order-details-page">
       <Header />
@@ -644,10 +536,8 @@ const OrderDetails = () => {
 
               <div className="product-rows-list">
                 {shipmentData.products?.map((p, idx) => {
-                  const form = returnForms[idx];
                   const activeReturn = hasActiveReturn(p);
                   const returnInfo = getReturnForProduct(p);
-                  const canOpenReturn = shipmentData.shipmentStatus?.toLowerCase() === "delivered" && !activeReturn;
 
                   const variantDisplay = typeof p.variant === "object"
                     ? (p.variant?.shadeName || p.variant?.sku || "N/A")
@@ -672,19 +562,7 @@ const OrderDetails = () => {
                           <span>Qty: <strong>{p.qty}</strong></span>
                         </div>
 
-                        {/* Return / Replace Buttons */}
-                        {canOpenReturn && !form && (
-                          <div className="action-buttons-wrap">
-                            <button className="btn btn-premium-action btn-dark-p btn-sm" onClick={() => openReturnForm(idx, "return")}>
-                              <FaUndo /> Return
-                            </button>
-                            <button className="btn btn-premium-action btn-outline-p btn-sm" onClick={() => openReturnForm(idx, "replace")}>
-                              <FaExchangeAlt /> Replace
-                            </button>
-                          </div>
-                        )}
-
-                        {/* Active Return Banner */}
+                        {/* Active Return Banner (if any historical return exists) */}
                         {activeReturn && returnInfo && (
                           <div className="mt-2">
                             <span className="status-badge-pill warning py-1 px-3">
@@ -697,95 +575,6 @@ const OrderDetails = () => {
                             )}
                           </div>
                         )}
-
-                        {/* Return/Replace Form inside the product details context */}
-                        {form && (
-                          <div className="return-form-container mt-3">
-                            <div className="d-flex justify-content-between align-items-center mb-3">
-                              <h6 className="mb-0 text-capitalize fw-bold">{form.type} Request</h6>
-                              <button className="btn btn-link text-danger p-0" onClick={() => closeReturnForm(idx)}>
-                                <FaTimesCircle size={18} />
-                              </button>
-                            </div>
-
-                            <div className="mb-3">
-                              <label className="form-label fw-bold small">Quantity to {form.type}</label>
-                              <div className="qty-counter-wrap">
-                                <button className="qty-counter-btn" onClick={() => handleReturnQuantity(idx, -1)} disabled={form.quantity <= 1}>-</button>
-                                <span className="qty-counter-value">{form.quantity}</span>
-                                <button className="qty-counter-btn" onClick={() => handleReturnQuantity(idx, 1)} disabled={form.quantity >= form.maxQuantity}>+</button>
-                              </div>
-                            </div>
-
-                            <div className="mb-3">
-                              <label className="form-label fw-bold small">Reason for {form.type} <span className="text-danger">*</span></label>
-                              <select
-                                className="custom-select"
-                                value={form.reason}
-                                onChange={(e) => setReturnForms(prev => ({ ...prev, [idx]: { ...prev[idx], reason: e.target.value } }))}
-                              >
-                                <option value="">Select a reason</option>
-                                {RETURN_REASON_OPTIONS[form.type].map(opt => (
-                                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                ))}
-                              </select>
-                            </div>
-
-                            <div className="mb-3">
-                              <label className="form-label fw-bold small">Additional Comments</label>
-                              <textarea
-                                className="custom-textarea"
-                                rows="2"
-                                value={form.description}
-                                onChange={(e) => setReturnForms(prev => ({ ...prev, [idx]: { ...prev[idx], description: e.target.value } }))}
-                                placeholder="Please provide any additional details..."
-                              />
-                            </div>
-
-                            <div className="mb-3">
-                              <label className="form-label fw-bold small">
-                                Upload Images {RETURN_REASON_RULES[form.reason]?.imagesRequired && <span className="text-danger">*</span>}
-                              </label>
-                              <div
-                                className="od-upload-area"
-                                onClick={() => document.getElementById(`ret-img-${idx}`).click()}
-                              >
-                                <FaCamera size={24} className="text-muted mb-2" />
-                                <p className="mb-0 fw-semibold">Click to upload product image</p>
-                                <small className="text-muted d-block mt-1">Required for damaged or quality issues (Max 5)</small>
-                              </div>
-                              <input id={`ret-img-${idx}`} type="file" multiple accept="image/*" className="d-none" onChange={(e) => handleReturnImages(idx, e.target.files)} />
-
-                              {form.images?.length > 0 && (
-                                <div className="od-preview-grid">
-                                  {form.images.map((img, i) => (
-                                    <div key={i} className="od-preview-img-wrap">
-                                      <img src={img.preview} alt="preview" />
-                                      <button className="btn-remove-preview" onClick={() => removeReturnImage(idx, i)}>
-                                        <FaTrash size={8} />
-                                      </button>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-
-                            <button
-                              className="btn btn-premium-action btn-dark-p w-100 justify-content-center btn-sm mt-2"
-                              disabled={returning || !form.reason || (RETURN_REASON_RULES[form.reason]?.imagesRequired && form.images.length === 0)}
-                              onClick={() => submitReturn(idx)}
-                            >
-                              {returning ? (
-                                <>
-                                  <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                  Submitting...
-                                </>
-                              ) : (
-                                `Submit ${form.type.toUpperCase()}`
-                              )}
-                            </button>
-                          </div>
-                        )}
                       </div>
 
                       <div className="product-price-wrap">
@@ -795,6 +584,59 @@ const OrderDetails = () => {
                     </div>
                   );
                 })}
+              </div>
+
+              {/* Official Support & Return/Replacement Guidance */}
+              <div className="od-support-box mt-4" id="od-email-support-guide">
+                <div className="od-support-header">
+                  <div className="od-support-icon-wrap">
+                    <FaHeadset size={18} />
+                  </div>
+                  <div>
+                    <h6 className="od-support-title mb-1">Need Help? Returns, Replacements &amp; Order Queries</h6>
+                    <p className="od-support-subtitle mb-0">
+                      For any return, replacement, damaged or wrong product, or order-related query, simply email our official customer support team and we will guide you through the next steps.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="od-support-email-bar">
+                  <div className="od-support-email-info">
+                    <FaEnvelope className="text-dark flex-shrink-0" />
+                    <span>Official Support Email:</span>
+                    <a href={supportMailtoHref} className="od-support-email-link">
+                      {SUPPORT_EMAIL}
+                    </a>
+                  </div>
+                  <div className="od-support-actions">
+                    <a href={supportMailtoHref} className="btn btn-premium-action btn-dark-p btn-sm text-decoration-none">
+                      <FaEnvelope /> Email Us
+                    </a>
+                    <button
+                      type="button"
+                      className="btn btn-premium-action btn-outline-p btn-sm"
+                      onClick={handleCopySupportEmail}
+                    >
+                      {emailCopied ? <><FaCheck className="text-success" /> Copied</> : <><FaCopy /> Copy Email</>}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="od-support-steps">
+                  <div className="od-support-steps-heading">What to include in your email for faster assistance:</div>
+                  <ol className="od-support-steps-list mb-0">
+                    <li>
+                      <strong>Order &amp; Product Details:</strong> Mention your Order ID{" "}
+                      <strong>{orderInfo.orderId || shipmentData.shipmentId}</strong> and the product name(s).
+                    </li>
+                    <li>
+                      <strong>Describe Your Query:</strong> Let us know if you received a damaged/leaked item, wrong product/shade, missing item, or need any order support.
+                    </li>
+                    <li>
+                      <strong>Attach Photos / Unboxing Video:</strong> For damaged, wrong, or defective items, please email within <strong>24–48 hours of delivery</strong> with clear photos or an unboxing video, and keep the original packaging &amp; seals intact.
+                    </li>
+                  </ol>
+                </div>
               </div>
 
               {/* Other Items Section (Different Shipment) */}
@@ -871,7 +713,7 @@ const OrderDetails = () => {
                       <div className="border-top pt-2 mt-2">
                         {ret.items.map((item, i) => (
                           <div key={i} className="small text-muted mb-2">
-                            <strong>Reason:</strong> {RETURN_REASON_OPTIONS.return.find(r => r.value === item.reason)?.label || item.reason}
+                            <strong>Reason:</strong> {RETURN_REASON_LABELS[item.reason] || item.reason}
                             {item.reasonDescription && <span className="text-muted"> - {item.reasonDescription}</span>}
                             <div className="mt-1">
                               <strong>Condition:</strong> {item.condition} | <strong>Qty:</strong> {item.quantity}
