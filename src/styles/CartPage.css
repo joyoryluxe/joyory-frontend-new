@@ -899,6 +899,29 @@
     font-weight: 500;
 }
 
+.shipping-original-strike {
+    color: #8c8c8c;
+    text-decoration: line-through;
+    font-weight: 400;
+}
+
+.shipping-free-zero {
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+.shipping-free-badge {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #c8e6c9;
+    border-radius: 999px;
+    font-size: 11px !important;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    line-height: 1.3;
+    padding: 2px 7px;
+}
+
 /* --- Reward Points Widget Styles --- */
 .reward-points-card {
     /* background: linear-gradient(135deg, #ffffff 0%, #f0f7fc 50%, #e6f3fc74 100%); */
@@ -1344,6 +1367,11 @@
 
     .shipping-margin-left-right span {
         font-size: 12px !important;
+    }
+
+    .shipping-free-badge {
+        font-size: 10px !important;
+        padding: 1px 6px !important;
     }
 
     /* 7. Mobile Coupon Ticket Layout refinements */
