@@ -341,9 +341,9 @@ const Footer = () => {
         <div className="main-second-footer">
           <div className="social-media">
 
-            <Link to="https://www.instagram.com/joyory_luxe/"><img src={instagram} alt="Image Not Found" /></Link>
-            <Link to="https://www.facebook.com/61578381750346/?locale=en_GB"><img src={facebook} alt="Image Not Found" /></Link>
-            <Link to="https://www.linkedin.com/company/joyory-luxe-pvt-ltd"><img src={linkedin} alt="Image Not Found" /></Link>
+            <Link to="https://www.instagram.com/joyory_luxe/" target="_blank"><img src={instagram} alt="Image Not Found" /></Link>
+            <Link to="https://www.facebook.com/61578381750346/?locale=en_GB" target="_blank"  ><img src={facebook} alt="Image Not Found" /></Link>
+            <Link to="https://www.linkedin.com/company/joyory-luxe-pvt-ltd" target="_blank"><img src={linkedin} alt="Image Not Found" /></Link>
 
           </div>
 
