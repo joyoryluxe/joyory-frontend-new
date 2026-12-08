@@ -18,6 +18,8 @@ import Loader from "../../common/Loader";
 import "react-toastify/dist/ReactToastify.css";
 import bagIcon from "../../../assets/bag.svg";
 import { FaHeart, FaRegHeart, FaChevronDown, FaTimes, FaCheck } from "react-icons/fa";
+import SliderNavButtons from "../../common/SliderNavButtons";
+import useSwiperNav from "../../../hooks/useSwiperNav";
 
 // Wishlist cache key
 const WISHLIST_CACHE_KEY = "guestWishlist";
@@ -82,6 +84,7 @@ const Foryou = () => {
   const location = useLocation();
   const { addToCart, openCart, syncCartFromBackend } = useContext(CartContext);
   const { user } = useContext(UserContext);
+  const { swiperInstance, navState, swiperNavProps } = useSwiperNav();
 
   // Helper to get product slug safely
   const getProductSlug = useCallback((product) => {
@@ -779,9 +782,18 @@ const Foryou = () => {
     <div className="container-fluid my-4 position-relative margin-left-rights">
       {/* <ToastContainer position="top-right" autoClose={3000} /> */}
 
-      <h2 className="text-start foryou-heading ms-lg-3 ps-lg-4 ms-1 mt-3 mb-2 mb-lg-4 spacing fw-normal">
-        Recommended For You
-      </h2>
+      <div className="d-flex align-items-center justify-content-between gap-2 ms-lg-3 ps-lg-4 me-lg-3 pe-lg-4 ms-1 mt-3 mb-2 mb-lg-4">
+        <h2 className="mb-0 text-start foryou-heading spacing fw-normal">
+          Recommended For You
+        </h2>
+        {memoizedProducts.length > 0 && (
+          <SliderNavButtons
+            swiperInstance={swiperInstance}
+            navState={navState}
+            label="Recommended For You"
+          />
+        )}
+      </div>
 
       {loading && (
         <div className="text-center">
@@ -801,11 +813,8 @@ const Foryou = () => {
       {memoizedProducts.length > 0 ? (
         <div className="mobile-responsive-code position-relative">
           <Swiper
-            modules={[Autoplay, Navigation]}
-            navigation={{
-              nextEl: '.swiper-button-next',
-              prevEl: '.swiper-button-prev',
-            }}
+            modules={[Autoplay]}
+            {...swiperNavProps}
             breakpoints={{
               300: { slidesPerView: 2, spaceBetween: 10 },
               576: { slidesPerView: 2.5, spaceBetween: 15 },
