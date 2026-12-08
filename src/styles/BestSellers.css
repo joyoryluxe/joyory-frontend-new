@@ -221,6 +221,12 @@
 .mobile-sheet-container{
     display: none;
 }
+
+/* Best Sellers Header */
+.best-sellers-header {
+    gap: 12px;
+}
+
 /* Mobile bottom sheet variant overlay drawer */
 @media (max-width: 767px) {
     /* Hide the default desktop inline overlay on mobile */
