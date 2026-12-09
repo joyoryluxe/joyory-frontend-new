@@ -996,7 +996,7 @@ export default function BrandPage() {
             >
               <img
                 src={img}
-                alt={prod.name}
+                alt={`${pageTitle ? `${pageTitle} ` : ""}${prod.name}${prod.size ? ` ${prod.size}` : ""}`}
                 className="foryou-img img-fluid"
                 style={{
                   opacity: showOutOfStock ? 0.6 : 1,
@@ -1372,7 +1372,7 @@ export default function BrandPage() {
   /* ── render ─────────────────────────────────────────────────────────────── */
   return (
     <>
-      <SEOMeta type="brand" slug={brandSlug} />
+      <SEOMeta type="brand" slug={brandSlug} page={activePage} />
       {/* {loading && allProducts.length === 0 && (
         <div
           className="d-flex flex-column align-items-center justify-content-center bg-white"
@@ -1573,7 +1573,8 @@ export default function BrandPage() {
                   >
                     <img
                       src={imgUrl}
-                      alt={pageTitle || `Banner ${index + 1}`}
+                      alt={`${pageTitle || "Brand"} science-backed solutions for skin and hair at Joyory`}
+                      loading="eager"
                       className="w-100 h-100"
                       style={{ Height: "100%", objectFit: "cover" }}
                       onError={(e) => {
@@ -1593,7 +1594,7 @@ export default function BrandPage() {
       {/* Trending Category Pills */}
       {trendingCategories.length > 0 && (
         <div className="container-lg mt-4">
-          <h2 className="text-center" style={{ marginBottom: "30px", textAlign: "center" }}>Top Categories</h2>
+          <h2 className="text-center" style={{ marginBottom: "30px", textAlign: "center" }}>Shop {pageTitle} by Category</h2>
           <div
             className="d-flex overflow-auto py-2 align-items-center cat-wrap"
             style={{
@@ -1628,9 +1629,31 @@ export default function BrandPage() {
       )}
 
       <div className="padding-left-rightss brand-page-responsive-code">
-        {/* <h2 className="mb-4 d-none d-lg-block page-title-main-name">
-          {pageTitle}
-        </h2> */}
+        <nav aria-label="breadcrumb" className="mb-2">
+          <ol className="breadcrumb mb-1" style={{ fontSize: "13px", background: "transparent", padding: 0 }}>
+            <li className="breadcrumb-item">
+              <a href="/" className="text-decoration-none text-muted">Home</a>
+            </li>
+            <li className="breadcrumb-item text-muted">Brands</li>
+            <li className="breadcrumb-item active text-dark" aria-current="page">
+              {pageTitle}
+            </li>
+          </ol>
+        </nav>
+
+        <h1 className="mb-2 page-title-main-name" style={{ fontSize: "1.5rem", fontWeight: 600 }}>
+          {pageTitle} Products Online
+        </h1>
+
+        {brandSlug === "the-derma-co" && (
+          <p className="text-muted mb-3" style={{ fontSize: "14px", lineHeight: 1.6 }}>
+            Shop The Derma Co at Joyory for science-backed skin and hair care. Browse face washes, serums,{" "}
+            <a href="https://joyory.com/category/skin/skin-sun-care/skin-sun-care-sunscreen" className="text-decoration-underline text-dark">
+              sunscreens
+            </a>
+            , moisturizers and more from The Derma Co. Every product is 100% authentic.
+          </p>
+        )}
 
         <div className="row">
           {/* Desktop Sidebar – exact same filter as ProductPage */}
@@ -2013,6 +2036,146 @@ export default function BrandPage() {
             )}
           </div>
         </div>
+
+        {brandSlug === "the-derma-co" && (
+          <section className="mt-5 mb-4 pt-4 border-top" style={{ fontSize: "14px", lineHeight: 1.7 }}>
+            <h2 className="mb-3" style={{ fontSize: "1.25rem", fontWeight: 600 }}>
+              About The Derma Co at Joyory
+            </h2>
+            <p className="text-muted mb-2">
+              The Derma Co is a skincare and haircare brand known for formulas built around active ingredients such as salicylic acid, niacinamide, kojic acid, vitamin C and retinol. At Joyory you can shop The Derma Co{" "}
+              <a href="https://joyory.com/category/skin/skin-cleansers-and-exfoliators/skin-cleansers-and-exfoliators-face-washes-and-cleansers" className="text-decoration-underline text-dark">
+                face washes
+              </a>
+              ,{" "}
+              <a href="https://joyory.com/category/skin/skin-serums-and-essences/skin-serums-and-essences-serum" className="text-decoration-underline text-dark">
+                serums
+              </a>
+              , sunscreens,{" "}
+              <a href="https://joyory.com/category/skin/skin-moisturizer/skin-moisturizer-face-moisturizer" className="text-decoration-underline text-dark">
+                moisturizers
+              </a>
+              {" "}and{" "}
+              <a href="https://joyory.com/Products/category/hair-care" className="text-decoration-underline text-dark">
+                hair care
+              </a>
+              {" "}in one place, and use the filters to find what suits your routine. Every product on Joyory is 100% authentic.
+            </p>
+            <p className="text-muted mb-4">
+              New to active ingredients? Start with one product at a time and do a patch test first. For persistent skin concerns, check with a dermatologist.
+            </p>
+
+            <h2 className="mb-3" style={{ fontSize: "1.25rem", fontWeight: 600 }}>
+              The Derma Co FAQs
+            </h2>
+            <div className="d-flex flex-column gap-3">
+              <div>
+                <h3 style={{ fontSize: "1rem", fontWeight: 600 }}>What is The Derma Co known for?</h3>
+                <p className="text-muted mb-0">
+                  The Derma Co is known for science-backed skin and hair care products built around active ingredients.
+                </p>
+              </div>
+              <div>
+                <h3 style={{ fontSize: "1rem", fontWeight: 600 }}>Which The Derma Co products can I buy on Joyory?</h3>
+                <p className="text-muted mb-0">
+                  You can browse the full range on this page and filter by category, for example face wash, serums, sunscreen and moisturizers.
+                </p>
+              </div>
+              <div>
+                <h3 style={{ fontSize: "1rem", fontWeight: 600 }}>Are The Derma Co products on Joyory authentic?</h3>
+                <p className="text-muted mb-0">
+                  Joyory states that all its products are 100% authentic.
+                </p>
+              </div>
+              <div>
+                <h3 style={{ fontSize: "1rem", fontWeight: 600 }}>How do I choose the right The Derma Co product?</h3>
+                <p className="text-muted mb-0">
+                  Match the active ingredient to your concern, introduce one product at a time and patch test first. For ongoing concerns, ask a dermatologist.
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "BreadcrumbList",
+                  itemListElement: [
+                    { "@type": "ListItem", position: 1, name: "Home", item: "https://joyory.com/" },
+                    { "@type": "ListItem", position: 2, name: "Brands", item: "https://joyory.com/" },
+                    { "@type": "ListItem", position: 3, name: pageTitle || brandSlug, item: `https://joyory.com/brand/${brandSlug}` }
+                  ]
+                },
+                {
+                  "@type": "CollectionPage",
+                  "@id": `https://joyory.com/brand/${brandSlug}#webpage`,
+                  url: `https://joyory.com/brand/${brandSlug}`,
+                  name: `${pageTitle || brandSlug} Products Online`,
+                  description:
+                    brandSlug === "the-derma-co"
+                      ? "Shop 102+ authentic The Derma Co products online at Joyory. Serums, sunscreen, face wash & more with best prices and free shipping above ₹499."
+                      : `Shop authentic ${pageTitle || brandSlug} products online at Joyory.`,
+                  isPartOf: { "@type": "WebSite", name: "Joyory", url: "https://joyory.com/" },
+                  about: { "@type": "Brand", name: pageTitle || brandSlug },
+                  mainEntity: {
+                    "@type": "ItemList",
+                    itemListElement: (allProducts || []).slice(0, 30).map((p, idx) => ({
+                      "@type": "ListItem",
+                      position: idx + 1,
+                      url: `https://joyory.com/product/${p.slug || p._id}`
+                    }))
+                  }
+                },
+                ...(brandSlug === "the-derma-co"
+                  ? [
+                      {
+                        "@type": "FAQPage",
+                        mainEntity: [
+                          {
+                            "@type": "Question",
+                            name: "What is The Derma Co known for?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "The Derma Co is known for science-backed skin and hair care products built around active ingredients."
+                            }
+                          },
+                          {
+                            "@type": "Question",
+                            name: "Which The Derma Co products can I buy on Joyory?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "You can browse the full range on this page and filter by category, for example face wash, serums, sunscreen and moisturizers."
+                            }
+                          },
+                          {
+                            "@type": "Question",
+                            name: "Are The Derma Co products on Joyory authentic?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "Joyory states that all its products are 100% authentic."
+                            }
+                          },
+                          {
+                            "@type": "Question",
+                            name: "How do I choose the right The Derma Co product?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "Match the active ingredient to your concern, introduce one product at a time and patch test first. For ongoing concerns, ask a dermatologist."
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  : [])
+              ]
+            })
+          }}
+        />
       </div>
 
       {/* ===================== MOBILE BOTTOM SHEET DRAWER ===================== */}
