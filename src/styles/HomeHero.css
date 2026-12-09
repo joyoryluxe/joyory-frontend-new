@@ -1,3 +1,24 @@
+/* Fallback sized to Instrument Serif's width, so the headline wraps the
+   same way before and after the web font arrives (no layout shift). */
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif");
+  font-style: normal;
+  size-adjust: 85%;
+  ascent-override: 99%;
+  descent-override: 31%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Liberation Serif Italic");
+  font-style: italic;
+  size-adjust: 85%;
+  ascent-override: 99%;
+  descent-override: 31%;
+  line-gap-override: 0%;
+}
+
 /* Homepage top: hero and the "Not sure where to start?" row.
    Palette: Joyory logo blue on glazed white. Animations use transform/opacity only. */
 
@@ -9,7 +30,7 @@
   --jh-blue-dark: #183d5f;
   --jh-glaze: #f2f5f8;
   --jh-line: #dce4eb;
-  --jh-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --jh-serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
   --jh-sans: "Montserrat", system-ui, sans-serif;
   --jh-gutter: clamp(12px, 3.9vw, 56px);
   --jh-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
