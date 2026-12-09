@@ -223,130 +223,6 @@
   animation: jh-fade 0.5s ease both;
 }
 
-/* ---------- Not sure where to start? ---------- */
-
-.jh-start {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  padding: 48px var(--jh-gutter) 56px;
-}
-
-.jh-start__title {
-  margin: 0;
-  font-family: var(--jh-sans);
-  font-weight: 400;
-  font-size: 32px; /* same as Top Categories, Best Sellers, etc. */
-  line-height: 1.2;
-  color: var(--jh-ink);
-}
-
-.jh-tools {
-  display: flex;
-  gap: 20px;
-}
-
-.jh-tool {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 24px;
-  border-radius: 18px;
-  background: var(--jh-glaze);
-  color: inherit;
-  text-decoration: none;
-  transition: background-color 0.25s ease, transform 0.25s var(--jh-ease), box-shadow 0.25s ease;
-}
-
-.jh-tool:hover {
-  color: inherit;
-  background: #eaf0f5;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(31, 78, 121, 0.08);
-}
-
-.jh-tool__art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 96px;
-  height: 96px;
-  border-radius: 14px;
-  background: #fff;
-  flex-shrink: 0;
-}
-
-.jh-tool__art svg {
-  width: 52px;
-  height: 52px;
-}
-
-.jh-tool__art--shade {
-  align-items: flex-end;
-  gap: 5px;
-}
-
-.jh-tool__art--shade i {
-  width: 12px;
-  border-radius: 6px 6px 0 0;
-}
-
-.jh-tool__art--skin {
-  flex-wrap: wrap;
-  align-content: center;
-  gap: 6px;
-  padding: 14px;
-}
-
-.jh-tool__art--skin i {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-}
-
-.jh-tool__body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-}
-
-.jh-tool__name {
-  font-family: var(--jh-sans);
-  font-weight: 600;
-  font-size: 18px;
-  line-height: 1.3;
-  color: var(--jh-ink);
-}
-
-.jh-tool__desc {
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--jh-body);
-}
-
-.jh-tool__cta {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--jh-blue);
-}
-
-.jh-tool__chevron {
-  display: none;
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: var(--jh-blue);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 /* ---------- Motion ---------- */
 
 .jh-reveal {
@@ -445,18 +321,6 @@
     box-shadow: 0 8px 20px rgba(20, 23, 26, 0.08);
   }
 
-  .jh-tools {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .jh-tool__cta {
-    display: none;
-  }
-
-  .jh-tool__chevron {
-    display: block;
-  }
 }
 
 /* ---------- Phone ---------- */
@@ -539,60 +403,363 @@
     font-size: 13px;
   }
 
-  .jh-start {
-    padding: 28px 16px 32px;
+}
+
+/* ---------- Not sure where to start? (tester cards) ----------
+   Each card is a tester: the front asks the shopper's question, the back
+   shows what the tool gives. Desktop flips on hover/focus; touch and
+   narrower screens get a swipe row showing both sides, no flip. The button
+   fills with a colour sweep on hover (desktop) or press (touch). */
+
+.jh-start {
+  --jh-peach: #f4dcc8;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 48px var(--jh-gutter) 56px;
+}
+
+.jh-start__title {
+  margin: 0;
+  font-family: var(--jh-sans);
+  font-weight: 400;
+  font-size: 32px; /* same as Top Categories, Best Sellers, etc. */
+  line-height: 1.2;
+  color: var(--jh-ink);
+}
+
+.jh-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.jh-tool {
+  position: relative;
+  display: block;
+  height: 300px;
+  border-radius: 20px;
+  color: inherit;
+  text-decoration: none;
+  perspective: 1200px;
+}
+
+.jh-tool:hover {
+  color: inherit;
+}
+
+.jh-tool__inner {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--jh-ease);
+}
+
+.jh-tool__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border-radius: 20px;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.jh-tool__front {
+  background: var(--jh-glaze);
+}
+
+.jh-tool__back {
+  justify-content: space-between;
+  background: var(--jh-blue);
+  color: #fff;
+  transform: rotateY(180deg);
+}
+
+.jh-tool__kicker {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--jh-muted);
+}
+
+.jh-tool__back .jh-tool__kicker {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.jh-tool__q {
+  margin-top: 8px;
+  max-width: 16ch;
+  font-size: 24px;
+  text-wrap: balance;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--jh-ink);
+}
+
+.jh-tool__desc {
+  max-width: 22ch;
+  font-size: 20px;
+  line-height: 1.35;
+  color: #fff;
+}
+
+/* Button with the colour sweep */
+.jh-tool__cta {
+  position: relative;
+  isolation: isolate;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--jh-blue);
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.jh-tool__cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--jh-peach);
+  transform: translateX(-101%);
+  transition: transform 0.45s var(--jh-ease);
+}
+
+.jh-tool__cta svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s var(--jh-ease);
+}
+
+.jh-tool__cta:hover::before {
+  transform: none;
+}
+
+.jh-tool__cta:hover svg {
+  transform: translateX(3px);
+}
+
+/* Art: rises from the bottom edge of the front, like the hero spectrum */
+.jh-tool__art {
+  display: flex;
+  align-items: flex-end;
+  margin: auto 0 -28px;
+  height: 136px;
+}
+
+.jh-art-shade {
+  gap: 10px;
+}
+
+.jh-art-shade i {
+  width: 28px;
+  height: calc(var(--h) * 1.25);
+  border-radius: 14px 14px 0 0;
+  background: var(--c);
+}
+
+.jh-art-shade i.is-match {
+  outline: 2px solid var(--jh-blue);
+  outline-offset: 3px;
+}
+
+.jh-art-lips {
+  gap: 18px;
+}
+
+.jh-art-lips i {
+  display: flex;
+  flex-direction: column;
+  width: 32px;
+}
+
+.jh-art-lips i::before {
+  content: "";
+  height: calc(var(--h) * 1.5);
+  border-radius: 3px 3px 0 0;
+  background: var(--c);
+  clip-path: polygon(0 24%, 100% 0, 100% 100%, 0 100%);
+}
+
+.jh-art-lips i::after {
+  content: "";
+  height: 52px;
+  margin: 0 -4px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, #3c434b, #22272d);
+}
+
+.jh-art-cream {
+  position: relative;
+  width: 240px;
+}
+
+.jh-art-cream i {
+  position: absolute;
+  bottom: 28px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0 18%, #f6ece3 46%, #e7d5c5 100%);
+  box-shadow: 0 6px 14px rgba(20, 23, 26, 0.08);
+}
+
+/* Desktop with a mouse: flip */
+@media (hover: hover) and (min-width: 1025px) {
+  .jh-tool:hover .jh-tool__inner,
+  .jh-tool:focus-visible .jh-tool__inner {
+    transform: rotateY(180deg);
+  }
+}
+
+/* Touch and narrower screens: swipe row, both sides in one card, no flip */
+@media (max-width: 1024px), (hover: none) {
+  .jh-tools {
+    display: flex;
+    gap: 12px;
+    margin: 0 calc(-1 * var(--jh-gutter));
+    padding: 0 var(--jh-gutter) 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--jh-gutter);
+    scrollbar-width: none;
+  }
+
+  .jh-tools::-webkit-scrollbar {
+    display: none;
+  }
+
+  .jh-tool {
+    flex: 0 0 min(80%, 320px);
+    height: auto;
+    perspective: none;
+    background: var(--jh-glaze);
+    scroll-snap-align: start;
+  }
+
+  .jh-tool__inner {
+    display: flex;
+    flex-direction: column;
+    transform: none !important;
+  }
+
+  .jh-tool__face {
+    position: static;
+    padding: 20px;
+    border-radius: 0;
+    background: transparent;
+    -webkit-backface-visibility: visible;
+    backface-visibility: visible;
+  }
+
+  .jh-tool__front {
+    padding-bottom: 0;
+  }
+
+  .jh-tool__back {
+    flex: 1;
     gap: 16px;
+    padding-top: 16px;
+    color: inherit;
+    transform: none;
+  }
+
+  .jh-tool__back .jh-tool__kicker {
+    display: none;
+  }
+
+  .jh-tool__q {
+    font-size: 20px;
+  }
+
+  .jh-tool__desc {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--jh-body);
+  }
+
+  .jh-tool__art {
+    height: 88px;
+    margin: 20px 0 0;
+    border-bottom: 1px solid var(--jh-line);
+  }
+
+  .jh-art-shade i {
+    width: 18px;
+    height: calc(var(--h) * 0.72);
+  }
+
+  .jh-art-lips i {
+    width: 26px;
+  }
+
+  .jh-art-lips i::before {
+    height: var(--h);
+  }
+
+  .jh-art-lips i::after {
+    height: 30px;
+  }
+
+  .jh-art-cream {
+    width: 170px;
+  }
+
+  .jh-art-cream i {
+    bottom: 8px;
+    width: calc(var(--s) * 0.8);
+    height: calc(var(--s) * 0.8);
+  }
+
+  .jh-tool__cta {
+    background: var(--jh-blue);
+    color: #fff;
+  }
+
+  .jh-tool:active .jh-tool__cta,
+  .jh-tool:focus-visible .jh-tool__cta {
+    color: var(--jh-blue);
+  }
+
+  .jh-tool:active .jh-tool__cta::before,
+  .jh-tool:focus-visible .jh-tool__cta::before {
+    transform: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .jh-start {
+    gap: 16px;
+    padding: 28px 16px 32px;
   }
 
   .jh-start__title {
     font-size: 24px;
   }
+}
 
-  .jh-tools {
-    gap: 10px;
-  }
-
-  .jh-tool {
-    gap: 14px;
-    padding: 14px;
-    border-radius: 16px;
-  }
-
-  .jh-tool__art {
-    width: 64px;
-    height: 64px;
-    border-radius: 12px;
-  }
-
-  .jh-tool__art svg {
-    width: 36px;
-    height: 36px;
-  }
-
-  .jh-tool__art--shade {
-    gap: 3px;
-  }
-
-  .jh-tool__art--shade i {
-    width: 8px;
-  }
-
-  .jh-tool__art--skin {
-    gap: 4px;
-    padding: 12px;
-  }
-
-  .jh-tool__art--skin i {
-    width: 18px;
-    height: 18px;
-  }
-
-  .jh-tool__name {
-    font-size: 16px;
-  }
-
-  .jh-tool__desc {
-    font-size: 12px;
-    line-height: 1.45;
+@media (prefers-reduced-motion: reduce) {
+  .jh-tool__inner,
+  .jh-tool__cta,
+  .jh-tool__cta::before,
+  .jh-tool__cta svg {
+    transition: none;
   }
 }
