@@ -1,0 +1,234 @@
+/* Section placeholders + image fade-in for the homepage.
+   Heights below were measured from the loaded homepage at 393-1440px wide,
+   so a placeholder fills the same space its section will. */
+
+.sk {
+  --sk-bg: #eef2f6;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 clamp(12px, 3.3vw, 48px);
+}
+
+.sk-heading {
+  flex: 0 0 auto;
+  width: min(220px, 50%);
+  height: 26px;
+  border-radius: 6px;
+}
+
+.sk-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: clamp(10px, 1.7vw, 24px);
+}
+
+.sk-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sk-media {
+  flex: 1;
+  min-height: 0;
+  border-radius: 12px;
+}
+
+.sk-line {
+  flex: 0 0 12px;
+  width: 80%;
+  border-radius: 6px;
+}
+
+.sk-line + .sk-line {
+  width: 55%;
+}
+
+/* Show as many cards as the real carousel does at each width. */
+@media (max-width: 575.98px) {
+  .sk-card:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .sk-card:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* Shimmer: one light band sliding across (transform only). */
+.sk-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--sk-bg, #eef2f6);
+}
+
+.sk-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes sk-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- Sizes per section ----------
+   --jy-h is the section's loaded height, measured on the live homepage at
+   393-1440px. The placeholder (.sk-size--*) uses it as its height; the loaded
+   section (.jy-size--*) uses it, minus 8px, as a minimum height, because its
+   images have no height until they download. Together they stop the page
+   jumping as sections and images arrive. */
+
+/* Top Categories: placeholder is the body under the heading. */
+.sk-size--tc {
+  --jy-h: calc(34vw + 55px);
+}
+.jy-size--tc {
+  --jy-h: calc(34vw + 90px);
+}
+@media (min-width: 768px) {
+  .sk-size--tc {
+    --jy-h: calc(14vw + 128px);
+  }
+  .jy-size--tc {
+    --jy-h: calc(14vw + 178px);
+  }
+}
+
+/* Recommended For You / Best Sellers: body under the heading. */
+.sk-size--products {
+  --jy-h: calc(44vw + 176px);
+}
+@media (min-width: 576px) {
+  .sk-size--products {
+    --jy-h: calc(30vw + 213px);
+  }
+}
+@media (min-width: 768px) {
+  .sk-size--products {
+    --jy-h: calc(30vw + 258px);
+  }
+}
+@media (min-width: 992px) {
+  .sk-size--products {
+    --jy-h: calc(24vw + 235px);
+  }
+}
+
+/* Shop By Skin Types: body under the heading. */
+.sk-size--skin,
+.jy-size--skin {
+  --jy-h: calc(18vw + 76px);
+}
+@media (min-width: 576px) {
+  .sk-size--skin,
+  .jy-size--skin {
+    --jy-h: calc(18vw + 44px);
+  }
+}
+@media (min-width: 768px) {
+  .sk-size--skin,
+  .jy-size--skin {
+    --jy-h: calc(22vw + 23px);
+  }
+}
+
+/* Offers / Product Promotions: whole section. */
+.sk-size--offers,
+.jy-size--offers {
+  --jy-h: calc(15vw + 120px);
+}
+
+/* Virtual try-on and shade finder banners: whole section. */
+.sk-size--vto,
+.sk-size--banner,
+.jy-size--vto,
+.jy-size--banner {
+  --jy-h: 52vw;
+}
+@media (min-width: 768px) {
+  .sk-size--vto,
+  .jy-size--vto {
+    --jy-h: 32vw;
+  }
+  .sk-size--banner,
+  .jy-size--banner {
+    --jy-h: 30.5vw;
+  }
+}
+
+/* Feature banners near the end of the page: whole section. */
+.sk-size--build,
+.jy-size--build {
+  --jy-h: calc(30vw + 150px);
+}
+@media (min-width: 576px) {
+  .sk-size--build,
+  .jy-size--build {
+    --jy-h: calc(29vw + 80px);
+  }
+}
+
+/* Top banner slider (admin Media). Loaded section is styled by class. */
+.sk-size--hero,
+.hero-slider {
+  --jy-h: 59vw;
+}
+@media (min-width: 1024px) {
+  .sk-size--hero,
+  .hero-slider {
+    --jy-h: 634px;
+  }
+}
+
+.sk[class*="sk-size--"] {
+  height: var(--jy-h);
+}
+
+[class*="jy-size--"],
+.hero-slider {
+  min-height: calc(var(--jy-h) - 8px);
+}
+
+/* ---------- Image fade-in (see utils/imageFadeIn.js) ---------- */
+
+/* While loading: a soft tinted box instead of a white gap. */
+.jy-fade img[data-img-pending] {
+  background-color: #eef2f6;
+}
+
+/* On load: the photo sharpens in from a light blur. */
+.jy-fade img.jy-img-in {
+  animation: jy-img-in 0.5s ease-out both;
+}
+
+@keyframes jy-img-in {
+  from {
+    opacity: 0.35;
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-shimmer::after,
+  .jy-fade img.jy-img-in {
+    animation: none;
+  }
+}

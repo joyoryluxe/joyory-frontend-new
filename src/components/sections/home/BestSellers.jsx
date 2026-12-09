@@ -1,6 +1,7 @@
 import ProductCardCartButton from "../../common/ProductCardCartButton";
 import React, { useEffect, useState, useCallback, useContext } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
+import SectionSkeleton from "../../common/SectionSkeleton";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
 import { useNavigate, useLocation } from "react-router-dom";
 import "swiper/css";
@@ -8,7 +9,6 @@ import "swiper/css/pagination";
 import "swiper/css/navigation";
 import "../../../styles/BestSellers.css";
 import "../../../App.css";
-import Loader from "../../common/Loader";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
@@ -650,7 +650,7 @@ const BestSellers = () => {
 
     // ===================== RENDER =====================
     return (
-        <div className="container-fluid my-4 position-relative margin-left-rights pb-0 mb-0">
+        <div className="container-fluid my-4 position-relative margin-left-rights pb-0 mb-0 jy-fade">
             {/* <ToastContainer position="top-right" autoClose={3000} /> */}
 
             {/* ===================== OUT OF STOCK POPUP ===================== */}
@@ -773,9 +773,7 @@ const BestSellers = () => {
             </div>
 
             {loading && (
-                <div className="text-center">
-                    <Loader text="Loading best sellers..." height={120} />
-                </div>
+                <SectionSkeleton size="products" cards={4} lines={2} label="Loading best sellers" />
             )}
 
             {error && (

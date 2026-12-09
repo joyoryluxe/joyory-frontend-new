@@ -2,6 +2,7 @@ import ProductCardCartButton from "../../common/ProductCardCartButton";
 import React, { useEffect, useState, useContext, useMemo, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
+import SectionSkeleton from "../../common/SectionSkeleton";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
@@ -14,7 +15,6 @@ import { CartContext } from "../../../context/CartContext";
 import tick from "../../../assets/tick.svg";
 import { UserContext } from "../../../context/UserContext.jsx";
 import { ToastContainer, toast } from "react-toastify";
-import Loader from "../../common/Loader";
 import "react-toastify/dist/ReactToastify.css";
 import bagIcon from "../../../assets/bag.svg";
 import { FaHeart, FaRegHeart, FaChevronDown, FaTimes, FaCheck } from "react-icons/fa";
@@ -60,7 +60,8 @@ const groupVariantsByType = (variants) => {
 
 const Foryou = () => {
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(false);
+  // Starts true: products are fetched on mount, so show the placeholder at once.
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedVariants, setSelectedVariants] = useState({});
   const [tempSelectedVariants, setTempSelectedVariants] = useState({});
@@ -779,7 +780,7 @@ const Foryou = () => {
   const memoizedProducts = useMemo(() => products, [products]);
 
   return (
-    <div className="container-fluid my-4 position-relative margin-left-rights">
+    <div className="container-fluid my-4 position-relative margin-left-rights jy-fade">
       {/* <ToastContainer position="top-right" autoClose={3000} /> */}
 
       <div className="d-flex align-items-center justify-content-between gap-2 ms-lg-3 ps-lg-4 me-lg-3 pe-lg-4 ms-1 mt-3 mb-2 mb-lg-4">
@@ -796,9 +797,7 @@ const Foryou = () => {
       </div>
 
       {loading && (
-        <div className="text-center">
-          <Loader text="Loading recommendations..." height={120} />
-        </div>
+        <SectionSkeleton size="products" cards={4} lines={2} label="Loading recommendations" />
       )}
 
       {error && (

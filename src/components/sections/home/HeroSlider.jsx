@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import SectionSkeleton from "../../common/SectionSkeleton";
 import axios from "axios";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
@@ -62,9 +63,7 @@ export default function HeroSlider() {
 
   if (loading) {
     return (
-      <div className="hero-slider d-flex justify-content-center align-items-center" style={{ height: "500px" }}>
-        <Loader text="Loading hero slider..." height={100} />
-      </div>
+      <SectionSkeleton size="hero" variant="banner" label="Loading banners" />
     );
   }
 

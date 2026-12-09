@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import { Swiper, SwiperSlide } from "swiper/react";
+import SectionSkeleton from "../../common/SectionSkeleton";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
@@ -62,16 +63,15 @@ export default function Skintypes() {
     <div className="container-fluid mt-lg-5">
       <h2 className="mb-3 text-left ms-lg-0 ps-lg-5 mt-3 mb-2 mb-lg-4 mt-lg-5 skintype-heading spacing fw-normal">Shop By Skin Types</h2>
 
-      {loading && <p className="text-center">Loading skin types...</p>}
+      {loading && <SectionSkeleton size="skin" cards={3} label="Loading skin types" />}
       {error && <p className="text-center text-danger">{error}</p>}
 
       {!loading && !error && skinTypes.length > 0 ? (
-        <div className="mobile-responsive-code mb-5">
+        <div className="mobile-responsive-code mb-5 jy-fade jy-size--skin">
           <Swiper
             modules={[Autoplay, Pagination, Navigation]}
             pagination={{ clickable: true }}
             navigation={true}
-            autoplay={{ delay: 2500, disableOnInteraction: false }}
             speed={800}
             spaceBetween={15}
             breakpoints={{

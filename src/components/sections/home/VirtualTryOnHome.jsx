@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Swiper, SwiperSlide } from "swiper/react";
+import SectionSkeleton from "../../common/SectionSkeleton";
+import { calmAutoplay, pauseAutoplayOffscreen } from "../../../utils/swiperMotion";
 import { Autoplay, Pagination, Navigation, EffectFade } from "swiper/modules";
 import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -132,11 +134,7 @@ const Virtualtryonhome = () => {
   // 🔥 SHOW LOADING WHILE FETCHING (Same as BannerSlider)
   if (loading) {
     return (
-      <div className="px-0 Virtualtryonhome-container-width">
-        <div className="banner-loading" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "200px" }}>
-          <Loader text="Loading virtual try on..." height={100} />
-        </div>
-      </div>
+      <SectionSkeleton size="vto" variant="banner" label="Loading virtual try-on" />
     );
   }
 
@@ -147,7 +145,7 @@ const Virtualtryonhome = () => {
   }
 
   return (
-    <div className="px-lg-5 px-4 container-lg-fluid">
+    <div className="px-lg-5 px-4 container-lg-fluid jy-fade jy-size--vto">
       <div className="position-relative banner-container">
         <Swiper
           modules={[Autoplay, Pagination, Navigation, EffectFade]}
@@ -162,11 +160,8 @@ const Virtualtryonhome = () => {
             nextEl: '.swiper-button-next',
             prevEl: '.swiper-button-prev',
           }}
-          autoplay={{
-            delay: 4000,
-            disableOnInteraction: false,
-            pauseOnMouseEnter: true
-          }}
+          autoplay={calmAutoplay()}
+          onSwiper={pauseAutoplayOffscreen}
           speed={800}
           loop={banners.length > 1}
           spaceBetween={0}
