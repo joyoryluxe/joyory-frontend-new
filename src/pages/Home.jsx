@@ -1,5 +1,5 @@
 // src/component/Home.jsx
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect } from "react";
 import { UserContext } from "../context/UserContext";
 import Header from "../components/common/Header";
 import Footer from "../components/common/Footer";
@@ -25,9 +25,6 @@ import SEOMeta from "../components/common/SEOMeta";
 function Home() {
   const { user, guestLogin, loading: authLoading } = useContext(UserContext);
 
-  // Local loading state for the entire homepage
-  const [pageLoading, setPageLoading] = useState(true);
-
   // Guest login handling
   useEffect(() => {
     if (!user && !authLoading) {
@@ -40,18 +37,9 @@ function Home() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
-  // Simulate / wait for critical data to load before hiding loader
-  useEffect(() => {
-    // You can add real data fetching here if needed
-    const timer = setTimeout(() => {
-      setPageLoading(false);
-    }, 1200); // Adjust timing if needed (minimum pleasant loader time)
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  // Show loader while auth is loading OR page is initializing
-  if (authLoading || pageLoading) {
+  // Show loader only while the (local, near-instant) auth check runs.
+  // Each section shows its own loading state, so the page appears at once.
+  if (authLoading) {
     return (
       <div
         className="fullscreen-loader page-title-main-name"
