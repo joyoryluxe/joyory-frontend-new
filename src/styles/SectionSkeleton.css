@@ -190,7 +190,7 @@
 @media (min-width: 1024px) {
   .sk-size--hero,
   .hero-slider {
-    --jy-h: 634px;
+    --jy-h: 584px; /* 560px image + 24px top spacing */
   }
 }
 

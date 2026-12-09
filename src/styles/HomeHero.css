@@ -346,6 +346,12 @@
   stroke-linejoin: round;
 }
 
+/* The admin banner slider now sits below Top Categories. Its image had a
+   50px top margin (index.css) that only made sense under the header. */
+.hero-slider .hero-slider-image-responsive {
+  margin-top: 0 !important;
+}
+
 /* ---------- Motion ---------- */
 
 .jh-reveal {

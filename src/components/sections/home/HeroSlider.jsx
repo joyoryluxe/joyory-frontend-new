@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import SectionSkeleton from "../../common/SectionSkeleton";
+import { calmAutoplay, pauseAutoplayOffscreen } from "../../../utils/swiperMotion";
 import axios from "axios";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination, Navigation, EffectFade } from "swiper/modules";
@@ -79,7 +80,8 @@ export default function HeroSlider() {
         fadeEffect={{ crossFade: true }}
         onSlideChange={handleSlideChange}
         loop
-        autoplay={{ delay: 5000, disableOnInteraction: false }}
+        autoplay={calmAutoplay()}
+        onSwiper={pauseAutoplayOffscreen}
         pagination={{
           clickable: true,
           bulletClass: 'custom-swiper-bullet',
