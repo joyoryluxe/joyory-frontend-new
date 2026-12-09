@@ -1,4 +1,4 @@
-/* Homepage top: hero, live offers strip, "Not sure where to start?" row.
+/* Homepage top: hero and the "Not sure where to start?" row.
    Palette: Joyory logo blue on glazed white. Animations use transform/opacity only. */
 
 .jh {
@@ -133,8 +133,7 @@
 
 .jh-btn:focus-visible,
 .jh-link:focus-visible,
-.jh-tool:focus-visible,
-.jh-offer:focus-visible {
+.jh-tool:focus-visible {
   outline: 2px solid var(--jh-blue);
   outline-offset: 3px;
 }
@@ -222,70 +221,6 @@
   font-weight: 600;
   color: var(--jh-ink);
   animation: jh-fade 0.5s ease both;
-}
-
-/* ---------- Offers strip (live) ---------- */
-
-.jh-offers {
-  height: 52px;
-  border-top: 1px solid var(--jh-line);
-  border-bottom: 1px solid var(--jh-line);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-}
-
-.jh-offers__track {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  width: max-content;
-  animation: jh-marquee var(--jh-marquee, 40s) linear infinite;
-}
-
-.jh-offers:hover .jh-offers__track,
-.jh-offers:focus-within .jh-offers__track {
-  animation-play-state: paused;
-}
-
-.jh-offer {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 28px;
-  white-space: nowrap;
-  text-decoration: none;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  position: relative;
-}
-
-.jh-offer::after {
-  content: "";
-  position: absolute;
-  right: -2.5px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--jh-blue);
-}
-
-.jh-offer__deal {
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: var(--jh-blue);
-}
-
-.jh-offer__who {
-  color: var(--jh-ink);
-}
-
-.jh-offer:hover .jh-offer__who {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 /* ---------- Not sure where to start? ---------- */
@@ -447,12 +382,6 @@
   }
 }
 
-@keyframes jh-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .jh-reveal,
   .jh-swatch,
@@ -467,27 +396,13 @@
   .jh-tool {
     transition: none;
   }
-
-  .jh-offers {
-    overflow-x: auto;
-    mask-image: none;
-    -webkit-mask-image: none;
-  }
-
-  .jh-offers__track {
-    animation: none;
-  }
-
-  .jh-offer[aria-hidden="true"] {
-    display: none;
-  }
 }
 
-/* Above 1024px the header's category row and green offer bar hang ~84px below its
-   85px box and float over the page, so leave room for them. */
+/* Above 1024px the header's category row (48px) hangs below its 85px box and
+   floats over the page, so leave room for it. */
 @media (min-width: 1025px) {
   .jh-hero {
-    padding-top: 112px;
+    padding-top: 72px;
   }
 }
 
@@ -624,15 +539,6 @@
 
   .jh-match__label {
     font-size: 13px;
-  }
-
-  .jh-offers {
-    height: 44px;
-  }
-
-  .jh-offer {
-    padding: 0 18px;
-    font-size: 11px;
   }
 
   .jh-start {

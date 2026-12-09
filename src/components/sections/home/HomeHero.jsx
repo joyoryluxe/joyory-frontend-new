@@ -1,4 +1,4 @@
-// Top of the homepage: hero, live offers strip and the "Not sure where to start?" row.
+// Top of the homepage: hero and the "Not sure where to start?" row.
 // Design source: Paper file "Friendly yonder", page "Top of page v2 · Joyory-led", option A.
 // No images in the hero on purpose: the headline paints instantly, and the skin-tone
 // swatches are plain CSS shapes, so the first screen costs no image download.
@@ -7,8 +7,6 @@ import { Link, useNavigate } from "react-router-dom";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "../../../styles/HomeHero.css";
-
-const PROMOTIONS_URL = "https://beauty.joyory.com/api/user/promotions/active";
 
 // Ten tones, light to deep. Heights are a share of the spectrum's height.
 const SWATCHES = [
@@ -44,40 +42,6 @@ const SHADE_FINDER_ID = "foundation-shade-finder";
 const TRY_ON_PATH = "/Mainvirtualtryon";
 const SKIN_TYPES_ANCHOR = "shop-by-skin-type";
 
-function promotionPath({ scope, targetSlug, slug, _id }) {
-  if (scope === "category" && targetSlug) return `/Products/category/${targetSlug}`;
-  if (scope === "brand" && targetSlug) return `/brand/${targetSlug}`;
-  if (scope === "product" && targetSlug) return `/product/${targetSlug}`;
-  return `/promotion/${slug || _id}`;
-}
-
-// "The Derma Co - BUY 2 GET 2" -> { offer: "BUY 2 GET 2", who: "The Derma Co" }
-function splitTitle(title = "") {
-  const parts = title.split(/\s*-\s+/);
-  if (parts.length < 2) return { offer: title.trim(), who: "" };
-  return { offer: parts.slice(1).join(" - ").trim(), who: parts[0].trim() };
-}
-
-function useActivePromotions() {
-  const [state, setState] = useState({ loading: true, items: [] });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch(PROMOTIONS_URL, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => {
-        const items = Array.isArray(data) ? data.filter((p) => p?.title) : [];
-        setState({ loading: false, items });
-      })
-      .catch((err) => {
-        if (err.name !== "AbortError") setState({ loading: false, items: [] });
-      });
-    return () => controller.abort();
-  }, []);
-
-  return state;
-}
-
 function useRotatingMatch(rootRef) {
   const [stop, setStop] = useState(0);
 
@@ -108,44 +72,6 @@ function useRotatingMatch(rootRef) {
   }, [rootRef]);
 
   return MATCH_STOPS[stop];
-}
-
-function OfferItems({ items, hidden }) {
-  return items.map((promo) => {
-    const { offer, who } = splitTitle(promo.title);
-    return (
-      <Link
-        key={`${hidden ? "b" : "a"}-${promo._id || promo.slug}`}
-        to={promotionPath(promo)}
-        className="jh-offer"
-        aria-hidden={hidden || undefined}
-        tabIndex={hidden ? -1 : undefined}
-      >
-        <span className="jh-offer__deal">{offer}</span>
-        {who && <span className="jh-offer__who">{who}</span>}
-      </Link>
-    );
-  });
-}
-
-function OffersStrip() {
-  const { loading, items } = useActivePromotions();
-
-  // Keep the space while loading so nothing below jumps; hide when no offers run.
-  if (loading) return <div className="jh-offers" aria-hidden="true" />;
-  if (!items.length) return null;
-
-  // Roughly constant reading speed whatever the number of offers.
-  const duration = `${Math.max(24, items.length * 5)}s`;
-
-  return (
-    <nav className="jh-offers" aria-label="Current offers">
-      <div className="jh-offers__track" style={{ "--jh-marquee": duration }}>
-        <OfferItems items={items} />
-        <OfferItems items={items} hidden />
-      </div>
-    </nav>
-  );
 }
 
 function ShadeIcon() {
@@ -261,8 +187,6 @@ export default function HomeHero() {
           </div>
         </div>
       </section>
-
-      <OffersStrip />
 
       <section className="jh-start" aria-labelledby="jh-start-title">
         <h2 id="jh-start-title" className="jh-start__title">

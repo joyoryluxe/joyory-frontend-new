@@ -3,6 +3,7 @@ import { FaTimes, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { User, Package, LogOut, LogIn, UserPlus } from "lucide-react";
 import "../../styles/Header.css";
+import "../../styles/HeaderRefresh.css";
 import "../../App.css";
 import logo from "../../assets/logo.png";
 import Cart from "../../assets/Cart.svg";
@@ -47,27 +48,32 @@ const safeString = (val) => {
   return String(val);
 };
 
-const TopAnnouncementBar = ({ isScrolled, isHomePage }) => {
-  if (!isHomePage || isScrolled) return null;
+// Homepage-only bar above the header. It sits in normal page flow and simply
+// scrolls away, so nothing jumps when the visitor starts scrolling.
+const ANNOUNCEMENTS = [
+  "100% genuine, sourced directly from the brands",
+  "Get Joy Points equal to what you spend on this order",
+  "Up to 20% cashback on successful payment, added to your wallet · T&C apply",
+];
 
-  const items = [
-    "* Get Joy Points equal to what you spend on this order.",
-    "* Upto 20% Cashback on successful payment. Added to your wallet.",
-    "* Terms and Conditions are applied"
-  ];
-  const repeated = [...items, ...items, ...items, ...items];
+const TopAnnouncementBar = ({ isHomePage }) => {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (!isHomePage) return undefined;
+    const timer = setInterval(() => {
+      if (!document.hidden) setIndex((i) => (i + 1) % ANNOUNCEMENTS.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [isHomePage]);
+
+  if (!isHomePage) return null;
 
   return (
-    <div className={`top-announcement-container ${isScrolled ? "is-scrolled" : ""}`} style={isScrolled ? { display: "none" } : {}}>
-      <div className={`top-announcement-bar ${isScrolled ? "is-scrolled" : ""}`} style={isScrolled ? { display: "none" } : {}}>
-        <div className="top-announcement-track">
-          {repeated.map((text, idx) => (
-            <div key={idx} className="top-announcement-item">
-              <span>{text}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+    <div className="jy-topbar" role="region" aria-label="Announcements">
+      <p key={index} className="jy-topbar__text" aria-live="polite">
+        {ANNOUNCEMENTS[index]}
+      </p>
     </div>
   );
 };
@@ -203,29 +209,6 @@ const Header = ({ hideCategories = false }) => {
   const _location = location;
   const isHomePage = location.pathname === "/";
   const { user, logoutUser } = useContext(UserContext);
-
-  // ---------- scroll state ----------
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = (e) => {
-      const target = e?.target;
-      const targetScroll = (target && target !== document && target !== window && target.scrollTop) ? target.scrollTop : 0;
-      const windowScroll = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-      const currentScroll = Math.max(windowScroll, targetScroll);
-      setIsScrolled(currentScroll > 10);
-    };
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, true);
-    window.addEventListener("touchmove", handleScroll, true);
-    document.addEventListener("scroll", handleScroll, true);
-    return () => {
-      window.removeEventListener("scroll", handleScroll, true);
-      window.removeEventListener("touchmove", handleScroll, true);
-      document.removeEventListener("scroll", handleScroll, true);
-    };
-  }, []);
 
   // ---------- responsive ----------
   // const [isMobile, setIsMobile] = useState(window.innerWidth <= 800);
@@ -783,6 +766,7 @@ const Header = ({ hideCategories = false }) => {
   if (isMobile) {
     return (
       <>
+        <TopAnnouncementBar isHomePage={isHomePage} />
         {/* Animated Mobile Search Bar Overlay */}
         <div
           style={{
@@ -1187,7 +1171,6 @@ const Header = ({ hideCategories = false }) => {
           searchInputRef={searchInputRef}
           onSearchClick={() => setShowMobileSearch(true)}
         />
-        <TopAnnouncementBar isScrolled={isScrolled} isHomePage={isHomePage} />
       </>
     );
   }
@@ -1195,6 +1178,7 @@ const Header = ({ hideCategories = false }) => {
   // ---------- DESKTOP VIEW (>800px) ----------
   return (
     <>
+      <TopAnnouncementBar isHomePage={isHomePage} />
       <header className="header d-block header-container ">
         <div className="d-flex justify-content-between margin-padding-header align-items-center">
           {/* Logo */}
@@ -1706,8 +1690,6 @@ const Header = ({ hideCategories = false }) => {
         {/* Desktop Categories */}
         {!hideCategories && <HeaderCategories />}
 
-        {/* Continuous Top Announcement Bar */}
-        <TopAnnouncementBar isScrolled={isScrolled} isHomePage={isHomePage} />
       </header>
     </>
   );

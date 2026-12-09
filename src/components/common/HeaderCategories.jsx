@@ -763,6 +763,7 @@ const HeaderCategories = () => {
             <div
               key={item.label}
               className={`category-wrapper static-item ${item.hasDropdown ? 'has-dropdown' : ''}`}
+              data-menu={item.label}
               onMouseEnter={() => item.hasDropdown ? handleStaticItemEnter(item.label) : null}
               onMouseLeave={handleMouseLeave}
             >
