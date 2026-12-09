@@ -437,6 +437,10 @@ const SEOMeta = ({ type = "home", slug = "", page = "" }) => {
           description = "Shop lipsticks, lip gloss, lip liners, lip balms, lip oils & lip stains from top brands like Pilgrim, Dot & Key, Swiss Beauty. Prices from ₹229. Shop now.";
           canonical = "https://joyory.com/category/makeup/lips";
         }
+      } else if (type === "brand" && cleanSlug === "the-derma-co") {
+        title = "Buy The Derma Co Products Online | 100% Authentic | Joyory";
+        description = "Shop 102+ authentic The Derma Co products online at Joyory. Serums, sunscreen, face wash & more with best prices and free shipping above ₹499.";
+        canonical = "https://joyory.com/brand/the-derma-co";
       }
 
       // Handle Paginated Canonical & Title (Document 1 requirements)
