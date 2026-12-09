@@ -4,8 +4,6 @@
 // swatches are plain CSS shapes, so the first screen costs no image download.
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import "@fontsource/instrument-serif/latin-400.css";
-import "@fontsource/instrument-serif/latin-400-italic.css";
 import "../../../styles/HomeHero.css";
 
 // Ten tones, light to deep. Heights are a share of the spectrum's height.

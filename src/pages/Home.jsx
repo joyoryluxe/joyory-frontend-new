@@ -9,7 +9,6 @@ import Allsaleproduct from "./AllSaleProduct";
 import BestSellers from "../components/sections/home/BestSellers";
 import Foryou from "../components/sections/home/ForYou";
 import BrandsSlider from "../components/sections/home/BrandsSlider";
-import HeroSlider from "../components/sections/home/HeroSlider";
 import HomeHero from "../components/sections/home/HomeHero";
 import OffersSlider from "../components/sections/home/OffersSlider";
 import Chatbot from "../components/common/Chatbot";
@@ -59,8 +58,6 @@ function Home() {
 
       <HomeHero />
       <TopCategories />
-      {/* Admin-managed campaign banners (Media in admin), now below the fold */}
-      <HeroSlider />
       <OffersSlider />
       <Virtualtryonhome type="Mainvirtualtryon" />
       <Foryou />

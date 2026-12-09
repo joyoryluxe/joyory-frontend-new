@@ -182,24 +182,16 @@
   }
 }
 
-/* Top banner slider (admin Media). Loaded section is styled by class. */
-.sk-size--hero,
-.hero-slider {
-  --jy-h: 59vw;
-}
-@media (min-width: 1024px) {
-  .sk-size--hero,
-  .hero-slider {
-    --jy-h: 584px; /* 560px image + 24px top spacing */
-  }
+/* Hero-shaped placeholder (Home, during the brief auth check). */
+.sk-size--hero {
+  --jy-h: clamp(500px, 62vh, 640px);
 }
 
 .sk[class*="sk-size--"] {
   height: var(--jy-h);
 }
 
-[class*="jy-size--"],
-.hero-slider {
+[class*="jy-size--"] {
   min-height: calc(var(--jy-h) - 8px);
 }
 
