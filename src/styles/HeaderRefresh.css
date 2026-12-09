@@ -1,0 +1,129 @@
+/* Header refresh: Joyory blue on white (matches the homepage design in Paper).
+   Styling only; the header's size and rows are unchanged so no page shifts. */
+
+/* ---------- Announcement bar (homepage, above the header) ---------- */
+
+.jy-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  background: #1f4e79;
+  color: #fff;
+  overflow: hidden;
+}
+
+.jy-topbar__text {
+  margin: 0;
+  font-family: "Montserrat", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: jy-topbar-in 0.6s ease both;
+}
+
+@keyframes jy-topbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .jy-topbar {
+    height: 32px;
+  }
+
+  .jy-topbar__text {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jy-topbar__text {
+    animation: none;
+  }
+}
+
+/* ---------- Main row ---------- */
+
+.header.header-container {
+  border-bottom-color: #dce4eb;
+}
+
+.header-container .search-box-expandable {
+  height: 42px;
+  background: #f2f5f8;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0 6px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.header-container .search-box-expandable:focus-within {
+  background: #fff;
+  border-color: #1f4e79;
+}
+
+.header-container .search-box-expandable input {
+  font-size: 14px !important;
+  color: #14171a;
+}
+
+.header-container .placeholder-colorchnage::placeholder {
+  color: #59636d;
+}
+
+/* ---------- Category row ---------- */
+
+.header-categories {
+  border-bottom: 1px solid #dce4eb;
+}
+
+.header-categories .category-outer-wrapper {
+  justify-content: center !important;
+  gap: 4px;
+}
+
+.header-categories .category-wrapper {
+  padding: 13px 18px;
+}
+
+.header-categories .category-name {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #14171a;
+  transition: color 0.2s ease;
+}
+
+.header-categories .category-name:hover {
+  color: #1f4e79;
+}
+
+.header-categories [data-menu="Offers"] .category-name,
+.header-categories [data-menu="AI Beauty Features"] .category-name {
+  color: #1f4e79;
+}
+
+.header-categories [data-menu="AI Beauty Features"] .category-name::before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 7px;
+  vertical-align: -1px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}

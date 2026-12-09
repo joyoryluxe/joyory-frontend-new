@@ -1,0 +1,600 @@
+/* Homepage top: hero and the "Not sure where to start?" row.
+   Palette: Joyory logo blue on glazed white. Animations use transform/opacity only. */
+
+.jh {
+  --jh-ink: #14171a;
+  --jh-body: #3c454e;
+  --jh-muted: #59636d;
+  --jh-blue: #1f4e79;
+  --jh-blue-dark: #183d5f;
+  --jh-glaze: #f2f5f8;
+  --jh-line: #dce4eb;
+  --jh-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --jh-sans: "Montserrat", system-ui, sans-serif;
+  --jh-gutter: clamp(12px, 3.9vw, 56px);
+  --jh-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  background: #fff;
+  color: var(--jh-ink);
+  font-family: var(--jh-sans);
+}
+
+.jh *,
+.jh *::before,
+.jh *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Hero ---------- */
+
+.jh-hero {
+  padding: 48px var(--jh-gutter) 24px;
+}
+
+.jh-panel {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: clamp(520px, 62vh, 640px);
+  background: var(--jh-glaze);
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.jh-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  flex: 0 0 auto;
+  width: min(46%, 620px);
+  padding: 48px 0 48px clamp(32px, 5.5vw, 80px);
+  position: relative;
+  z-index: 1;
+}
+
+.jh-title {
+  margin: 0;
+  font-family: var(--jh-serif);
+  font-weight: 400;
+  font-size: clamp(56px, 7.2vw, 104px);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  color: var(--jh-ink);
+  text-wrap: balance;
+}
+
+.jh-title em {
+  display: block;
+  font-family: inherit; /* App.css sets Montserrat on every element */
+  font-style: italic;
+  color: var(--jh-blue);
+}
+
+.jh-sub {
+  margin: 0;
+  max-width: 460px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--jh-body);
+}
+
+.jh-ctas {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding-top: 8px;
+}
+
+.jh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 32px;
+  border-radius: 999px;
+  background: var(--jh-blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s var(--jh-ease);
+}
+
+.jh-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.jh-btn:hover {
+  background: var(--jh-blue-dark);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.jh-link {
+  color: var(--jh-ink);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: color 0.2s ease;
+}
+
+.jh-link:hover {
+  color: var(--jh-blue);
+}
+
+.jh-btn:focus-visible,
+.jh-link:focus-visible,
+.jh-tool:focus-visible {
+  outline: 2px solid var(--jh-blue);
+  outline-offset: 3px;
+}
+
+/* Skin-tone spectrum */
+
+.jh-spectrum {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 clamp(24px, 4.8vw, 70px) 0 20px;
+  height: auto;
+  min-height: 100%;
+}
+
+.jh-swatch {
+  position: relative;
+  flex: 0 1 52px;
+  height: calc(var(--h) * 0.74);
+  animation: jh-grow 0.9s var(--jh-ease) both;
+  animation-delay: calc(var(--i) * 45ms + 150ms);
+  transform-origin: bottom;
+}
+
+.jh-swatch i {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px 999px 0 0;
+  background: var(--c);
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: translate 0.6s var(--jh-ease), outline-color 0.4s ease;
+}
+
+.jh-swatch.is-match i {
+  translate: 0 -12px;
+  outline-color: var(--jh-blue);
+}
+
+/* Frosted card: blurs the swatches behind it so the text stays readable. */
+.jh-match {
+  position: absolute;
+  top: 72px;
+  right: clamp(16px, 3.9vw, 56px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 250px;
+  padding: 16px 20px 16px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.74);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 18px 40px rgba(20, 23, 26, 0.1);
+  animation: jh-rise 0.8s var(--jh-ease) 0.7s both;
+}
+
+.jh-match__dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background-color 0.6s ease;
+}
+
+.jh-match__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jh-match__kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--jh-blue);
+}
+
+.jh-match__label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--jh-ink);
+  animation: jh-fade 0.5s ease both;
+}
+
+/* ---------- Not sure where to start? ---------- */
+
+.jh-start {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 48px var(--jh-gutter) 56px;
+}
+
+.jh-start__title {
+  margin: 0;
+  font-family: var(--jh-serif);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1.1;
+  color: var(--jh-ink);
+}
+
+.jh-tools {
+  display: flex;
+  gap: 20px;
+}
+
+.jh-tool {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--jh-glaze);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.25s ease, transform 0.25s var(--jh-ease), box-shadow 0.25s ease;
+}
+
+.jh-tool:hover {
+  color: inherit;
+  background: #eaf0f5;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(31, 78, 121, 0.08);
+}
+
+.jh-tool__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.jh-tool__art svg {
+  width: 52px;
+  height: 52px;
+}
+
+.jh-tool__art--shade {
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.jh-tool__art--shade i {
+  width: 12px;
+  border-radius: 6px 6px 0 0;
+}
+
+.jh-tool__art--skin {
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 6px;
+  padding: 14px;
+}
+
+.jh-tool__art--skin i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.jh-tool__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.jh-tool__name {
+  font-family: var(--jh-serif);
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--jh-ink);
+}
+
+.jh-tool__desc {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--jh-body);
+}
+
+.jh-tool__cta {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--jh-blue);
+}
+
+.jh-tool__chevron {
+  display: none;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--jh-blue);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Motion ---------- */
+
+.jh-reveal {
+  animation: jh-rise 0.8s var(--jh-ease) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes jh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes jh-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes jh-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jh-reveal,
+  .jh-swatch,
+  .jh-match,
+  .jh-match__label {
+    animation: none;
+  }
+
+  .jh-swatch i,
+  .jh-match__dot,
+  .jh-btn,
+  .jh-tool {
+    transition: none;
+  }
+}
+
+/* Above 1024px the header's category row (48px) hangs below its 85px box and
+   floats over the page, so leave room for it. */
+@media (min-width: 1025px) {
+  .jh-hero {
+    padding-top: 72px;
+  }
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 991.98px) {
+  .jh-panel {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .jh-copy {
+    width: 100%;
+    padding: 40px 40px 28px;
+    gap: 18px;
+  }
+
+  .jh-title em {
+    display: inline;
+  }
+
+  .jh-hero {
+    padding-top: 24px;
+  }
+
+  /* Card sits above the swatches instead of covering them. */
+  .jh-spectrum {
+    height: 300px;
+    min-height: 0;
+    flex: 0 0 auto;
+    padding: 84px 40px 0;
+  }
+
+  .jh-swatch {
+    height: var(--h);
+  }
+
+  .jh-match {
+    top: 0;
+    left: 40px;
+    right: auto;
+    box-shadow: 0 8px 20px rgba(20, 23, 26, 0.08);
+  }
+
+  .jh-tools {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .jh-tool__cta {
+    display: none;
+  }
+
+  .jh-tool__chevron {
+    display: block;
+  }
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 575.98px) {
+  .jh-hero {
+    padding: 12px 12px 16px;
+  }
+
+  .jh-panel {
+    border-radius: 18px;
+  }
+
+  .jh-copy {
+    padding: 26px 24px 22px;
+    gap: 14px;
+  }
+
+  .jh-title {
+    font-size: 54px;
+    line-height: 0.98;
+  }
+
+  .jh-sub {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .jh-ctas {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-top: 4px;
+  }
+
+  .jh-btn {
+    height: 52px;
+  }
+
+  .jh-link {
+    align-self: center;
+  }
+
+  .jh-hero {
+    padding-top: 12px;
+  }
+
+  .jh-spectrum {
+    height: 172px;
+    gap: 6px;
+    padding: 58px 20px 0;
+  }
+
+  .jh-swatch {
+    flex: 1 1 0;
+  }
+
+  .jh-swatch.is-match i {
+    translate: 0 -8px;
+  }
+
+  .jh-match {
+    left: 24px;
+    min-width: 0;
+    gap: 10px;
+    padding: 10px 14px 10px 10px;
+    border-radius: 14px;
+  }
+
+  .jh-match__dot {
+    width: 30px;
+    height: 30px;
+  }
+
+  .jh-match__kicker {
+    font-size: 9px;
+  }
+
+  .jh-match__label {
+    font-size: 13px;
+  }
+
+  .jh-start {
+    padding: 28px 16px 32px;
+    gap: 16px;
+  }
+
+  .jh-start__title {
+    font-size: 32px;
+  }
+
+  .jh-tools {
+    gap: 10px;
+  }
+
+  .jh-tool {
+    gap: 14px;
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .jh-tool__art {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+  }
+
+  .jh-tool__art svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .jh-tool__art--shade {
+    gap: 3px;
+  }
+
+  .jh-tool__art--shade i {
+    width: 8px;
+  }
+
+  .jh-tool__art--skin {
+    gap: 4px;
+    padding: 12px;
+  }
+
+  .jh-tool__art--skin i {
+    width: 18px;
+    height: 18px;
+  }
+
+  .jh-tool__name {
+    font-size: 22px;
+  }
+
+  .jh-tool__desc {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+}

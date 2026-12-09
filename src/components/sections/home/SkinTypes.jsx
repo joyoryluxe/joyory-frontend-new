@@ -60,7 +60,7 @@ export default function Skintypes() {
   };
 
   return (
-    <div className="container-fluid mt-lg-5">
+    <div id="shop-by-skin-type" className="container-fluid mt-lg-5">
       <h2 className="mb-3 text-left ms-lg-0 ps-lg-5 mt-3 mb-2 mb-lg-4 mt-lg-5 skintype-heading spacing fw-normal">Shop By Skin Types</h2>
 
       {loading && <SectionSkeleton size="skin" cards={3} label="Loading skin types" />}
