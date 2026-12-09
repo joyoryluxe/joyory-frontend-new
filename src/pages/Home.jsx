@@ -19,7 +19,7 @@ import Virtualtryonhome from "../components/sections/home/VirtualTryOnHome";
 import BannerSlider from "../components/sections/home/BannerSlider";
 import Build from "../components/sections/home/Build";
 import Certificate from "../components/sections/home/Certificate";
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import SectionSkeleton from "../components/common/SectionSkeleton";
 import SEOMeta from "../components/common/SEOMeta";
 
 function Home() {
@@ -37,28 +37,17 @@ function Home() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
-  // Show loader only while the (local, near-instant) auth check runs.
-  // Each section shows its own loading state, so the page appears at once.
+  // The auth check reads local storage, so this lasts a moment at most.
+  // Show the header and a hero-shaped placeholder (matching the boot
+  // skeleton in index.html) instead of a full-screen loader.
   if (authLoading) {
     return (
-      <div
-        className="fullscreen-loader page-title-main-name"
-        style={{
-          minHeight: "100vh",
-          width: "100%",
-        }}
-      >
-        <div className="text-center">
-          <DotLottieReact className="loader-responsive"
-            src="https://lottie.host/73673e65-df58-41a5-87e7-b837c5d00fe8/dJVGVbJuYJ.lottie"
-            loop
-            autoplay
-          />
-          <p className="text-black mb-0 width-loader-content">
-            Please wait while we prepare the best products for you...
-          </p>
+      <>
+        <Header />
+        <div style={{ padding: "24px clamp(12px, 3.9vw, 56px)" }}>
+          <SectionSkeleton size="hero" variant="banner" label="Loading the homepage" />
         </div>
-      </div>
+      </>
     );
   }
 
