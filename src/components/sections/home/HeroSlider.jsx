@@ -2,12 +2,13 @@ import React, { useRef, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Pagination, Navigation } from "swiper/modules";
+import { Autoplay, Pagination, Navigation, EffectFade } from "swiper/modules";
 
 // Import Swiper styles
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
+import "swiper/css/effect-fade";
 import Loader from "../../common/Loader";
 import "../../../styles/HeroSlider.css";
 
@@ -74,18 +75,19 @@ export default function HeroSlider() {
     <section className="hero-slider bg-white">
       <Swiper
         ref={swiperRef}
-        modules={[Autoplay, Pagination, Navigation]}
+        modules={[Autoplay, Pagination, Navigation, EffectFade]}
+        effect="fade"
+        fadeEffect={{ crossFade: true }}
         onSlideChange={handleSlideChange}
         loop
         autoplay={{ delay: 5000, disableOnInteraction: false }}
-        spaceBetween={10}
         pagination={{
           clickable: true,
           bulletClass: 'custom-swiper-bullet',
           bulletActiveClass: 'custom-swiper-bullet-active',
         }}
         navigation
-        speed={800}
+        speed={900}
         className="mt-lg-4 margin-setup"
       >
         {slides.map((item, index) => (
@@ -102,6 +104,8 @@ export default function HeroSlider() {
                   src={item.url}
                   alt={item.title || "Joyory"}
                   className="slide-media hero-slider-image-responsive"
+                  loading="lazy"
+                  decoding="async"
                 />
               ) : (
                 <video
@@ -110,7 +114,7 @@ export default function HeroSlider() {
                   muted
                   playsInline
                   loop
-                  preload="auto"
+                  preload="metadata"
                 />
               )}
             </div>

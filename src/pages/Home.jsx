@@ -9,7 +9,8 @@ import Allsaleproduct from "./AllSaleProduct";
 import BestSellers from "../components/sections/home/BestSellers";
 import Foryou from "../components/sections/home/ForYou";
 import BrandsSlider from "../components/sections/home/BrandsSlider";
-import Hero from "../components/sections/home/HeroSlider";
+import HeroSlider from "../components/sections/home/HeroSlider";
+import HomeHero from "../components/sections/home/HomeHero";
 import OffersSlider from "../components/sections/home/OffersSlider";
 import Chatbot from "../components/common/Chatbot";
 import SkinTypes from "../components/sections/home/SkinTypes";
@@ -79,8 +80,10 @@ function Home() {
       <h1 style={{ display: "none" }}>Joyory - India's Premium Beauty & Cosmetics Store</h1>
       <Header />
 
-      <Hero />
+      <HomeHero />
       <TopCategories />
+      {/* Admin-managed campaign banners (Media in admin), now below the fold */}
+      <HeroSlider />
       <OffersSlider />
       <Virtualtryonhome type="Mainvirtualtryon" />
       <Foryou />
