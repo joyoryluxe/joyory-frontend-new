@@ -74,12 +74,21 @@ function useRotatingMatch(rootRef) {
 
 // Art for the tester cards. Pure CSS shapes, no images.
 const SHADE_ART = [0, 2, 3, 4, 5, 7, 9].map((i) => SWATCHES[i]);
-const LIPSTICKS = [
-  { color: "#B23A48", height: 46 },
-  { color: "#C9736B", height: 54 },
-  { color: "#8E3B46", height: 50 },
-  { color: "#D9967F", height: 42 },
+// Real lipsticks from the Joyory catalogue (Cloudinary). Cropped to the
+// bullet and sleeve, sized by Cloudinary; the white background is blended
+// away with mix-blend-mode in CSS. --y staggers them like the shade art.
+const LIPSTICK_CROP =
+  "https://res.cloudinary.com/dekngswix/image/upload/c_crop,x_0.36,y_0.044,w_0.128,h_0.6/h_352,q_auto,f_auto/v1796796344/products/variants/";
+const LIPSTICK_PHOTOS = [
+  { id: "z1pghxbdmfc492t40z0v", y: 36 },
+  { id: "bv7hg61sqjqn1vkrg7sh", y: 16 },
+  { id: "g24yycgnlb2ejuhd2xje", y: 0 },
+  { id: "arcerfb4pe0zhzg8jdqd", y: 12 },
+  { id: "uu2vvfhwzxa57oasfrzh", y: 32 },
 ];
+const LIP_SWATCHES = ["#9E1B32", "#8A5A4A", "#B5175F", "#9C5B6B"];
+const SHADE_CHIPS = [1, 3, 4, 6, 8].map((i) => SWATCHES[i].color);
+const CREAM_SWATCHES = ["#FFFFFF", "#F6ECE3", "#EBDCCD"];
 const CREAMS = [
   { x: "0px", size: 96 },
   { x: "76px", size: 72 },
@@ -103,8 +112,48 @@ function ShadeArt() {
 function LipsArt() {
   return (
     <span className="jh-tool__art jh-art-lips" aria-hidden="true">
-      {LIPSTICKS.map((l) => (
-        <i key={l.color} style={{ "--c": l.color, "--h": `${l.height}px` }} />
+      {LIPSTICK_PHOTOS.map((l) => (
+        <img
+          key={l.id}
+          src={`${LIPSTICK_CROP}${l.id}.jpg`}
+          alt=""
+          width="34"
+          height="176"
+          loading="lazy"
+          decoding="async"
+          style={{ "--y": `${l.y}px` }}
+        />
+      ))}
+    </span>
+  );
+}
+
+// Back-of-card "specimens": what each tool gives you.
+function ShadeSpecimen() {
+  return (
+    <span className="jh-spec jh-spec--shade" aria-hidden="true">
+      {SHADE_CHIPS.map((c, i) => (
+        <i key={c} className={i === 2 ? "is-match" : undefined} style={{ "--c": c }} />
+      ))}
+    </span>
+  );
+}
+
+function LipSpecimen() {
+  return (
+    <span className="jh-spec jh-spec--lips" aria-hidden="true">
+      {LIP_SWATCHES.map((c) => (
+        <i key={c} style={{ "--c": c }} />
+      ))}
+    </span>
+  );
+}
+
+function CreamSpecimen() {
+  return (
+    <span className="jh-spec jh-spec--cream" aria-hidden="true">
+      {CREAM_SWATCHES.map((c) => (
+        <i key={c} style={{ "--c": c }} />
       ))}
     </span>
   );
@@ -129,7 +178,7 @@ function Arrow() {
 }
 
 // Front: the shopper's question. Back: what the tool does, and the button.
-function ToolCard({ kicker, question, desc, cta, art }) {
+function ToolCard({ no, kicker, question, desc, cta, art, specimen }) {
   return (
     <span className="jh-tool__inner">
       <span className="jh-tool__face jh-tool__front">
@@ -138,8 +187,12 @@ function ToolCard({ kicker, question, desc, cta, art }) {
         {art}
       </span>
       <span className="jh-tool__face jh-tool__back">
-        <span className="jh-tool__kicker" aria-hidden="true">{kicker}</span>
+        <span className="jh-tool__top" aria-hidden="true">
+          <span className="jh-tool__kicker">{kicker}</span>
+          <span className="jh-tool__no">{no}</span>
+        </span>
         <span className="jh-tool__desc">{desc}</span>
+        {specimen}
         <span className="jh-tool__cta">
           {cta}
           <Arrow />
@@ -224,29 +277,35 @@ export default function HomeHero() {
         <div className="jh-tools">
           <a href={`/ai-beauty-lab#${SHADE_FINDER_ID}`} className="jh-tool" onClick={openShadeFinder}>
             <ToolCard
+              no="01"
               kicker="Shade finder"
               question="Which foundation shade is mine?"
               desc="Match foundation and concealer to your skin tone"
               cta="Find my shade"
               art={<ShadeArt />}
+              specimen={<ShadeSpecimen />}
             />
           </a>
           <Link to={TRY_ON_PATH} className="jh-tool">
             <ToolCard
+              no="02"
               kicker="Virtual try-on"
               question="Will this lipstick suit me?"
               desc="See lipstick and makeup on your face with your camera"
               cta="Try it on"
               art={<LipsArt />}
+              specimen={<LipSpecimen />}
             />
           </Link>
           <a href={`#${SKIN_TYPES_ANCHOR}`} className="jh-tool" onClick={scrollToSkinTypes}>
             <ToolCard
+              no="03"
               kicker="Skin type"
               question="What actually works for my skin?"
               desc="Start with products picked for your skin type"
               cta="Shop by skin type"
               art={<CreamArt />}
+              specimen={<CreamSpecimen />}
             />
           </a>
         </div>

@@ -472,11 +472,50 @@
   background: var(--jh-glaze);
 }
 
+/* The back is designed like a cosmetic carton: a tonal blue finish, a fine
+   champagne frame inset from the edge, an edition number, a specimen of
+   what the tool gives, and a one-off foil sheen as the card lands. */
 .jh-tool__back {
+  --jh-champagne: #ecd9c3;
+  isolation: isolate;
   justify-content: space-between;
-  background: var(--jh-blue);
+  gap: 16px;
+  background: linear-gradient(150deg, #285c8d 0%, #1f4e79 46%, #173c5d 100%);
   color: #fff;
   transform: rotateY(180deg);
+}
+
+.jh-tool__back::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  z-index: -1;
+  border: 1px solid rgba(236, 217, 195, 0.42);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.jh-tool__back::after {
+  content: "";
+  position: absolute;
+  inset: -10% -60%;
+  z-index: 1;
+  background: linear-gradient(105deg, transparent 44%, rgba(255, 255, 255, 0.16) 50%, transparent 56%);
+  transform: translateX(-60%);
+  pointer-events: none;
+}
+
+.jh-tool__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.jh-tool__no {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--jh-champagne);
 }
 
 .jh-tool__kicker {
@@ -486,7 +525,53 @@
 }
 
 .jh-tool__back .jh-tool__kicker {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--jh-champagne);
+}
+
+/* Specimens */
+.jh-spec {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+}
+
+.jh-spec--shade i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.38), transparent 46%),
+    var(--c);
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.18);
+}
+
+.jh-spec--shade i.is-match {
+  outline: 1px solid var(--jh-champagne);
+  outline-offset: 3px;
+}
+
+.jh-spec--lips {
+  gap: 6px;
+}
+
+.jh-spec--lips i {
+  width: 52px;
+  height: 18px;
+  border-radius: 12px 4px 12px 4px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.26), transparent 42%, rgba(0, 0, 0, 0.14)),
+    var(--c);
+  transform: rotate(-14deg);
+}
+
+.jh-spec--cream i {
+  width: 48px;
+  height: 22px;
+  border-radius: 14px 6px 14px 6px;
+  background: linear-gradient(180deg, var(--c), #e2cfbd);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transform: rotate(-8deg);
 }
 
 .jh-tool__q {
@@ -580,29 +665,16 @@
 }
 
 .jh-art-lips {
-  gap: 18px;
+  gap: 12px;
+  height: 176px;
 }
 
-.jh-art-lips i {
-  display: flex;
-  flex-direction: column;
-  width: 32px;
-}
-
-.jh-art-lips i::before {
-  content: "";
-  height: calc(var(--h) * 1.5);
-  border-radius: 3px 3px 0 0;
-  background: var(--c);
-  clip-path: polygon(0 24%, 100% 0, 100% 100%, 0 100%);
-}
-
-.jh-art-lips i::after {
-  content: "";
-  height: 52px;
-  margin: 0 -4px;
-  border-radius: 3px 3px 0 0;
-  background: linear-gradient(90deg, #3c434b, #22272d);
+.jh-art-lips img {
+  display: block;
+  width: auto;
+  height: 176px;
+  mix-blend-mode: multiply;
+  transform: translateY(var(--y));
 }
 
 .jh-art-cream {
@@ -627,6 +699,12 @@
   .jh-tool:focus-visible .jh-tool__inner {
     transform: rotateY(180deg);
   }
+
+  .jh-tool:hover .jh-tool__back::after,
+  .jh-tool:focus-visible .jh-tool__back::after {
+    transform: translateX(60%);
+    transition: transform 1.2s var(--jh-ease) 0.35s;
+  }
 }
 
 /* Touch and narrower screens: swipe row, both sides in one card, no flip */
@@ -649,6 +727,7 @@
   .jh-tool {
     flex: 0 0 min(80%, 320px);
     height: auto;
+    overflow: hidden;
     perspective: none;
     background: var(--jh-glaze);
     scroll-snap-align: start;
@@ -671,18 +750,38 @@
 
   .jh-tool__front {
     padding-bottom: 0;
+    background: var(--jh-glaze); /* solid backdrop for the photo blend */
   }
 
   .jh-tool__back {
+    position: relative;
     flex: 1;
-    gap: 16px;
-    padding-top: 16px;
-    color: inherit;
+    gap: 14px;
+    margin: 0 8px 8px;
+    padding: 20px;
+    border-radius: 12px;
+    background: linear-gradient(150deg, #285c8d 0%, #1f4e79 46%, #173c5d 100%);
+    color: #fff;
     transform: none;
+  }
+
+  .jh-tool__back::before {
+    inset: 8px;
+    border-radius: 6px;
+  }
+
+  .jh-tool__back::after {
+    display: none;
   }
 
   .jh-tool__back .jh-tool__kicker {
     display: none;
+  }
+
+  .jh-tool__top {
+    position: absolute;
+    top: 20px;
+    right: 20px;
   }
 
   .jh-tool__q {
@@ -690,15 +789,16 @@
   }
 
   .jh-tool__desc {
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--jh-body);
+    max-width: 18ch;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #fff;
   }
 
   .jh-tool__art {
     height: 88px;
     margin: 20px 0 0;
-    border-bottom: 1px solid var(--jh-line);
+    overflow: hidden;
   }
 
   .jh-art-shade i {
@@ -706,16 +806,13 @@
     height: calc(var(--h) * 0.72);
   }
 
-  .jh-art-lips i {
-    width: 26px;
+  .jh-art-lips,
+  .jh-art-lips img {
+    height: 112px;
   }
 
-  .jh-art-lips i::before {
-    height: var(--h);
-  }
-
-  .jh-art-lips i::after {
-    height: 30px;
+  .jh-art-lips img {
+    transform: translateY(calc(var(--y) * 0.5 + 12px));
   }
 
   .jh-art-cream {
@@ -728,15 +825,7 @@
     height: calc(var(--s) * 0.8);
   }
 
-  .jh-tool__cta {
-    background: var(--jh-blue);
-    color: #fff;
-  }
 
-  .jh-tool:active .jh-tool__cta,
-  .jh-tool:focus-visible .jh-tool__cta {
-    color: var(--jh-blue);
-  }
 
   .jh-tool:active .jh-tool__cta::before,
   .jh-tool:focus-visible .jh-tool__cta::before {
@@ -759,7 +848,8 @@
   .jh-tool__inner,
   .jh-tool__cta,
   .jh-tool__cta::before,
-  .jh-tool__cta svg {
-    transition: none;
+  .jh-tool__cta svg,
+  .jh-tool__back::after {
+    transition: none !important;
   }
 }
