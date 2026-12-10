@@ -39,6 +39,7 @@ const prefersReducedMotion = () =>
 const SHADE_FINDER_ID = "foundation-shade-finder";
 const TRY_ON_PATH = "/Mainvirtualtryon";
 const SKIN_TYPES_ANCHOR = "shop-by-skin-type";
+const BESTSELLERS_ANCHOR = "home-bestsellers";
 
 // Scroll a section into view below the sticky header. On this site <body> is
 // the scroll container (overflow-x: hidden in App.css), which mobile browsers,
@@ -243,6 +244,11 @@ export default function HomeHero() {
     scrollToSection(SKIN_TYPES_ANCHOR);
   };
 
+  const scrollToBestsellers = (e) => {
+    e.preventDefault();
+    scrollToSection(BESTSELLERS_ANCHOR);
+  };
+
   return (
     <div className="jh">
       <section className="jh-hero" ref={heroRef} aria-labelledby="jh-hero-title">
@@ -262,9 +268,9 @@ export default function HomeHero() {
                 </svg>
                 Find my shade
               </a>
-              <Link to="/bestsellers" className="jh-link">
+              <a href={`#${BESTSELLERS_ANCHOR}`} className="jh-link" onClick={scrollToBestsellers}>
                 Shop bestsellers
-              </Link>
+              </a>
             </div>
           </div>
 

@@ -650,7 +650,7 @@ const BestSellers = () => {
 
     // ===================== RENDER =====================
     return (
-        <div className="container-fluid my-4 position-relative margin-left-rights pb-0 mb-0 jy-fade">
+        <div id="home-bestsellers" className="container-fluid my-4 position-relative margin-left-rights pb-0 mb-0 jy-fade">
             {/* <ToastContainer position="top-right" autoClose={3000} /> */}
 
             {/* ===================== OUT OF STOCK POPUP ===================== */}
