@@ -620,7 +620,6 @@ body {
 
 .cat-banner__swiper {
     width: 100%;
-    border-radius: 16px;
     overflow: hidden;
 }
 
@@ -644,19 +643,11 @@ body {
     .cat-banner {
         padding: 16px 16px 0;
     }
-
-    .cat-banner__swiper {
-        border-radius: 12px;
-    }
 }
 
 @media (max-width: 767px) {
     .cat-banner {
         padding: 12px 12px 0;
-    }
-
-    .cat-banner__swiper {
-        border-radius: 10px;
     }
 
     /* Arrows cover most of a small banner; swipe and the dots do the job */
