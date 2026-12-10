@@ -416,6 +416,10 @@ const STATIC_MENU_ITEMS = [
 const HeaderCategories = () => {
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
+  // "loading" until the first answer, so the menu never says "No brands"
+  // just because the request hasn't finished yet.
+  const [brandsStatus, setBrandsStatus] = useState("loading");
+  const categoriesBarRef = useRef(null);
   const [activeCategoryId, setActiveCategoryId] = useState(null);
   const [activeStaticItem, setActiveStaticItem] = useState(null);
   const navigate = useNavigate();
@@ -443,12 +447,15 @@ const HeaderCategories = () => {
   };
 
   const fetchBrands = async () => {
+    setBrandsStatus("loading");
     try {
       const res = await axiosInstance.get("/api/user/brands");
       setBrands(Array.isArray(res.data) ? res.data : []);
+      setBrandsStatus("ready");
     } catch (err) {
       console.error("Brands fetch failed", err);
       setBrands([]);
+      setBrandsStatus("error");
     }
   };
 
@@ -557,6 +564,28 @@ const HeaderCategories = () => {
                   {/* <span className="brand-name">{brand.name}</span> */}
                 </div>
               ))}
+            </div>
+          ) : brandsStatus === "loading" ? (
+            <div className="brands-grid" role="status" aria-label="Loading brands">
+              {Array.from({ length: 8 }, (_, i) => (
+                <div key={i} className="brand-item brand-item--loading" aria-hidden="true">
+                  <div className="brand-image-wrapper" />
+                </div>
+              ))}
+            </div>
+          ) : brandsStatus === "error" ? (
+            <div className="no-brands">
+              Brands couldn't load.{" "}
+              <button
+                type="button"
+                className="brands-retry"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  fetchBrands();
+                }}
+              >
+                Try again
+              </button>
             </div>
           ) : (
             <div className="no-brands">No brands available</div>
@@ -671,9 +700,22 @@ const HeaderCategories = () => {
   return (
     <>
       {/* 🔥 NEW: FULL PAGE OVERLAY WHEN DROPDOWN IS OPEN */}
-      {isDropdownOpen && <div className="mega-menu-overlay" onMouseEnter={handleMouseLeave}></div>}
+      {isDropdownOpen && (
+        <div
+          className="mega-menu-overlay"
+          onMouseEnter={handleMouseLeave}
+          // Start the dim layer exactly under the category bar, wherever the
+          // header currently is (the announcement bar shifts it on the home page).
+          ref={(el) => {
+            if (el && categoriesBarRef.current) {
+              el.style.top = `${Math.round(categoriesBarRef.current.getBoundingClientRect().bottom)}px`;
+            }
+          }}
+        ></div>
+      )}
 
       <div
+        ref={categoriesBarRef}
         className="header-categories w-100 page-title-main-name"
         onMouseLeave={() => {
           handleMouseLeave();

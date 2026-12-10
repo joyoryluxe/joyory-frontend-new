@@ -127,3 +127,43 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+
+/* ---------- Brands menu: loading and retry states ---------- */
+
+.brand-item--loading {
+  cursor: default;
+  pointer-events: none;
+}
+
+.brand-item--loading .brand-image-wrapper {
+  margin-bottom: 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e9eef3 25%, #f5f8fa 50%, #e9eef3 75%);
+  background-size: 300% 100%;
+  animation: jy-brands-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes jy-brands-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.brands-retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1f4e79;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-item--loading .brand-image-wrapper {
+    animation: none;
+  }
+}
