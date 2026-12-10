@@ -296,7 +296,7 @@ export default function HomeHero() {
           Not sure where to start?
         </h2>
         <div className="jh-tools">
-          <a href={`/ai-beauty-lab#${SHADE_FINDER_ID}`} className="jh-tool" onClick={openShadeFinder}>
+          <Link to="/shadefinder" className="jh-tool">
             <ToolCard
               no="01"
               kicker="Shade finder"
@@ -306,7 +306,7 @@ export default function HomeHero() {
               art={<ShadeArt />}
               specimen={<ShadeSpecimen />}
             />
-          </a>
+          </Link>
           <Link to={TRY_ON_PATH} className="jh-tool">
             <ToolCard
               no="02"
