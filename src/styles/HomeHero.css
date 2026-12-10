@@ -857,12 +857,14 @@
 
 /* Where "Shop for your skin" lands: just below the sticky header
    (68px on phones; header + category row, 131px, on desktop). */
-#shop-by-skin-type {
+#shop-by-skin-type,
+#home-bestsellers {
   scroll-margin-top: 76px;
 }
 
 @media (min-width: 1025px) {
-  #shop-by-skin-type {
+  #shop-by-skin-type,
+  #home-bestsellers {
     scroll-margin-top: 140px;
   }
 }
