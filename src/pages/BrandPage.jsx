@@ -630,9 +630,15 @@ export default function BrandPage() {
       }
       setPageNotFound(false);
 
-      if (data.titleMessage) setPageTitle(data.titleMessage);
-      else if (data.brand?.name) setPageTitle(data.brand.name);
+      // Brand name first: titleMessage is only a result count ("64 products found").
+      // products/all has no top-level brand, but filters.brands lists it by slug.
+      const listedBrand = brandSlug
+        ? (data.filters?.brands || data.brands || []).find((b) => b?.slug === brandSlug || b?._id === brandSlug)
+        : null;
+      if (data.brand?.name) setPageTitle(data.brand.name);
+      else if (listedBrand?.name) setPageTitle(listedBrand.name);
       else if (data.category?.name) setPageTitle(data.category.name);
+      else if (data.titleMessage) setPageTitle(data.titleMessage);
 
       if (clearProducts) {
         let banners = [];
@@ -1594,7 +1600,6 @@ export default function BrandPage() {
       {/* Trending Category Pills */}
       {trendingCategories.length > 0 && (
         <div className="container-lg mt-4">
-          <h2 className="text-center" style={{ marginBottom: "30px", textAlign: "center" }}>Shop {pageTitle} by Category</h2>
           <div
             className="d-flex overflow-auto py-2 align-items-center cat-wrap"
             style={{
@@ -1629,19 +1634,8 @@ export default function BrandPage() {
       )}
 
       <div className="padding-left-rightss brand-page-responsive-code">
-        <nav aria-label="breadcrumb" className="mb-2">
-          <ol className="breadcrumb mb-1" style={{ fontSize: "13px", background: "transparent", padding: 0 }}>
-            <li className="breadcrumb-item">
-              <a href="/" className="text-decoration-none text-muted">Home</a>
-            </li>
-            <li className="breadcrumb-item text-muted">Brands</li>
-            <li className="breadcrumb-item active text-dark" aria-current="page">
-              {pageTitle}
-            </li>
-          </ol>
-        </nav>
-
-        <h1 className="mb-2 page-title-main-name" style={{ fontSize: "1.5rem", fontWeight: 600 }}>
+        {/* Visually hidden: the page needs one H1 for SEO, the design doesn't show it */}
+        <h1 className="visually-hidden">
           {pageTitle} Products Online
         </h1>
 
