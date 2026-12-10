@@ -607,3 +607,65 @@ body {
         letter-spacing: -0.1px;
     }
 }
+/* ===== Category hero banner =====
+   Images come from the admin panel (category.bannerImage), so their size is
+   unknown: show the whole image at full width with its natural ratio.
+   Scoped here because the homepage .slide-media rules aren't loaded on this route. */
+.cat-banner {
+    /* The desktop category row hangs ~47px below the 85px sticky header and
+       overlaps the next element: clear it plus a 24px gap. Side padding lines
+       up with the page title and tiles below. */
+    padding: 71px 53px 0;
+}
+
+.cat-banner__swiper {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.cat-banner__slide {
+    position: relative;
+    width: 100%;
+}
+
+.cat-banner__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+}
+
+.cat-banner .swiper-pagination {
+    bottom: 10px;
+}
+
+@media (max-width: 1024px) {
+    .cat-banner {
+        padding: 16px 16px 0;
+    }
+
+    .cat-banner__swiper {
+        border-radius: 12px;
+    }
+}
+
+@media (max-width: 767px) {
+    .cat-banner {
+        padding: 12px 12px 0;
+    }
+
+    .cat-banner__swiper {
+        border-radius: 10px;
+    }
+
+    /* Arrows cover most of a small banner; swipe and the dots do the job */
+    .cat-banner .swiper-button-prev,
+    .cat-banner .swiper-button-next {
+        display: none;
+    }
+
+    .cat-banner .swiper-pagination {
+        bottom: 4px;
+    }
+}
