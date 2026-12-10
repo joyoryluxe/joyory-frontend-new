@@ -1,6 +1,7 @@
 // src/components/TopCategories.jsx
 import React, { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
+import SectionSkeleton from "../../common/SectionSkeleton";
 import { Autoplay, Pagination, Navigation } from "swiper/modules"; // Added Navigation
 import { useNavigate, useLocation } from "react-router-dom";
 import "swiper/css";
@@ -87,11 +88,11 @@ const TopCategories = () => {
 
   return (
     // <div className="top-categories-wrapper container responsive-container  my-4">
-    <div className="top-categories-wrapper container-fluid  bg-white mb-4">
+    <div className="top-categories-wrapper container-fluid  bg-white mb-4 jy-fade jy-size--tc">
       <h2 className="top-categories-title mb-1 text-left ms-lg-3 ms-2 ps-lg-4 mb-2 m-lg-4  fw-normal">Top Categories</h2>
 
       {loading ? (
-        <p className="text-center text-muted page-title-main-name">Loading categories...</p>
+        <SectionSkeleton size="tc" cards={4} label="Loading categories" />
       ) : categories.length === 0 ? (
         <p className="text-center text-muted page-title-main-name">No categories found.</p>
       ) : categories.length < 3 ? (
@@ -136,7 +137,6 @@ const TopCategories = () => {
             modules={[Autoplay, Pagination, Navigation]} // Added Navigation
             pagination={{ clickable: true }}
             navigation={true} // Enable arrows
-            autoplay={{ delay: 800, disableOnInteraction: false }}
             speed={800}
 
             breakpoints={{

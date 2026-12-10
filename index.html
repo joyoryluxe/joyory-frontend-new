@@ -74,6 +74,52 @@
     </script>
     <!-- End Meta Pixel SDK -->
 
+    <link rel="preload" href="/logo.png" as="image" fetchpriority="high" />
+    <!-- Boot skeleton: drawn instantly from the HTML while the app's JavaScript
+         downloads, then replaced when React mounts into #root. Shapes follow the
+         real header and homepage hero so the swap feels seamless. -->
+    <style>
+      .boot{min-height:100vh;background:#fff;font-family:Montserrat,system-ui,sans-serif}
+      .boot-s{background:linear-gradient(90deg,#e9eef3 25%,#f5f8fa 50%,#e9eef3 75%);background-size:300% 100%;animation:boot-sh 1.4s ease-in-out infinite;border-radius:8px}
+      @keyframes boot-sh{from{background-position:100% 0}to{background-position:0 0}}
+      .boot-top{display:none;height:36px;background:#31779b}
+      .boot--home .boot-top{display:block}
+      .boot-head{height:85px;display:flex;align-items:center;gap:16px;padding:0 60px;border-bottom:1px solid #dce4eb}
+      .boot-logo{width:98px;height:52px;background:url(/logo.png) center/contain no-repeat}
+      .boot-search{margin-left:auto;width:350px;height:37px;border-radius:999px}
+      .boot-ic{width:24px;height:24px;border-radius:50%}
+      .boot-menu{display:none}
+      .boot-cats{height:50px;display:flex;align-items:center;justify-content:center;gap:40px;border-bottom:1px solid #dce4eb}
+      .boot-cats i{display:block;width:72px;height:10px}
+      .boot-hero{padding:24px clamp(12px,3.9vw,56px) 24px}
+      .boot-panel{display:flex;flex-direction:column;justify-content:center;gap:18px;min-height:clamp(520px,62vh,640px);padding:48px clamp(32px,5.5vw,80px);background:#f2f5f8;border-radius:24px}
+      .boot-panel i{display:block}
+      .boot-t{height:56px;width:min(360px,28%)}
+      .boot-t2{height:56px;width:min(520px,38%)}
+      .boot-l{height:14px;width:min(460px,35%)}
+      .boot-l2{height:14px;width:min(360px,27%)}
+      .boot-b{height:54px;width:218px;border-radius:999px;margin-top:12px}
+      .boot-page{height:60vh;margin:24px clamp(12px,3.9vw,56px);border-radius:16px}
+      .boot--home .boot-page{display:none}
+      .boot:not(.boot--home) .boot-hero{display:none}
+      @media (max-width:1024px){
+        .boot-head{height:68px;padding:0 16px;justify-content:space-between}
+        .boot-menu{display:block;width:24px;height:18px}
+        .boot-head{position:relative}
+        .boot-logo{position:absolute;left:50%;transform:translateX(-50%);width:79px;height:42px}
+        .boot-search,.boot-cats{display:none}
+        .boot-ic{margin-left:auto}
+        .boot-top{height:32px}
+        .boot-hero{padding-top:12px}
+        .boot-panel{justify-content:flex-start;min-height:500px;padding:26px 24px;gap:14px}
+        .boot-t,.boot-t2{height:38px;width:68%}
+        .boot-t2{width:92%}
+        .boot-l{width:95%}.boot-l2{width:75%}
+        .boot-b{width:100%;height:52px}
+      }
+      @media (prefers-reduced-motion:reduce){.boot-s{animation:none}}
+    </style>
+
 </head>
 
 <body>
@@ -83,7 +129,27 @@
             src="https://www.facebook.com/tr?id=4459501427632457&ev=PageView&noscript=1" />
     </noscript>
 
-    <div id="root"></div>
+    <div id="root">
+        <div class="boot" aria-busy="true" aria-label="Loading Joyory">
+            <script>if (location.pathname === "/") document.currentScript.parentNode.classList.add("boot--home");</script>
+            <div class="boot-top"></div>
+            <div class="boot-head">
+                <i class="boot-menu boot-s"></i>
+                <div class="boot-logo"></div>
+                <i class="boot-search boot-s"></i>
+                <i class="boot-ic boot-s"></i>
+            </div>
+            <div class="boot-cats"><i class="boot-s"></i><i class="boot-s"></i><i class="boot-s"></i><i class="boot-s"></i><i class="boot-s"></i><i class="boot-s"></i><i class="boot-s"></i><i class="boot-s"></i></div>
+            <div class="boot-hero">
+                <div class="boot-panel">
+                    <i class="boot-t boot-s"></i><i class="boot-t2 boot-s"></i>
+                    <i class="boot-l boot-s"></i><i class="boot-l2 boot-s"></i>
+                    <i class="boot-b boot-s"></i>
+                </div>
+            </div>
+            <div class="boot-page boot-s"></div>
+        </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
 
 </body>
