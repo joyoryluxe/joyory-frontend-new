@@ -40,6 +40,30 @@ const SHADE_FINDER_ID = "foundation-shade-finder";
 const TRY_ON_PATH = "/Mainvirtualtryon";
 const SKIN_TYPES_ANCHOR = "shop-by-skin-type";
 
+// Scroll a section into view below the sticky header. On this site <body> is
+// the scroll container (overflow-x: hidden in App.css), which mobile browsers,
+// iOS Safari especially, handle badly with scrollIntoView. So scroll window,
+// <html> and <body> (only the real scroller moves), like ScrollToTop does,
+// and correct once afterwards in case sections above were still loading.
+// The gap under the header comes from scroll-margin-top in HomeHero.css.
+function scrollToSection(id) {
+  const scrollOnce = (behavior) => {
+    const target = document.getElementById(id);
+    if (!target) return null;
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    const delta = target.getBoundingClientRect().top - margin;
+    if (Math.abs(delta) < 4) return 0;
+    window.scrollTo({ top: window.scrollY + delta, behavior });
+    for (const el of [document.documentElement, document.body]) {
+      if (el.scrollHeight > el.clientHeight) el.scrollTo({ top: el.scrollTop + delta, behavior });
+    }
+    return delta;
+  };
+
+  if (scrollOnce(prefersReducedMotion() ? "auto" : "smooth") === null) return;
+  window.setTimeout(() => scrollOnce("auto"), 1200);
+}
+
 function useRotatingMatch(rootRef) {
   const [stop, setStop] = useState(0);
 
@@ -215,10 +239,8 @@ export default function HomeHero() {
   };
 
   const scrollToSkinTypes = (e) => {
-    const target = document.getElementById(SKIN_TYPES_ANCHOR);
-    if (!target) return;
     e.preventDefault();
-    target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    scrollToSection(SKIN_TYPES_ANCHOR);
   };
 
   return (
