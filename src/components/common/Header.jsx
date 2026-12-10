@@ -1161,6 +1161,7 @@ const Header = ({ hideCategories = false }) => {
           />
         )}
 
+        <TopAnnouncementBar isScrolled={isScrolled} isHomePage={isHomePage} />
         <MobileHeader
           isMobile={isMobile}
           isTablet={false}
@@ -1187,7 +1188,6 @@ const Header = ({ hideCategories = false }) => {
           searchInputRef={searchInputRef}
           onSearchClick={() => setShowMobileSearch(true)}
         />
-        <TopAnnouncementBar isScrolled={isScrolled} isHomePage={isHomePage} />
       </>
     );
   }
@@ -1195,6 +1195,8 @@ const Header = ({ hideCategories = false }) => {
   // ---------- DESKTOP VIEW (>800px) ----------
   return (
     <>
+      {/* Continuous Top Announcement Bar */}
+      <TopAnnouncementBar isScrolled={isScrolled} isHomePage={isHomePage} />
       <header className="header d-block header-container ">
         <div className="d-flex justify-content-between margin-padding-header align-items-center">
           {/* Logo */}
@@ -1705,9 +1707,6 @@ const Header = ({ hideCategories = false }) => {
 
         {/* Desktop Categories */}
         {!hideCategories && <HeaderCategories />}
-
-        {/* Continuous Top Announcement Bar */}
-        <TopAnnouncementBar isScrolled={isScrolled} isHomePage={isHomePage} />
       </header>
     </>
   );
