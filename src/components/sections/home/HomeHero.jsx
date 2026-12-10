@@ -74,17 +74,16 @@ function useRotatingMatch(rootRef) {
 
 // Art for the tester cards. Pure CSS shapes, no images.
 const SHADE_ART = [0, 2, 3, 4, 5, 7, 9].map((i) => SWATCHES[i]);
-// Real lipsticks from the Joyory catalogue (Cloudinary). Cropped to the
-// bullet and sleeve, sized by Cloudinary; the white background is blended
-// away with mix-blend-mode in CSS. --y staggers them like the shade art.
-const LIPSTICK_CROP =
-  "https://res.cloudinary.com/dekngswix/image/upload/c_crop,x_0.36,y_0.044,w_0.128,h_0.6/h_352,q_auto,f_auto/v1796796344/products/variants/";
+// Real lipsticks from the Joyory catalogue, cropped to the bullet and sleeve
+// and saved in public/home/lipsticks (2x size, WebP). The white background
+// is blended away with mix-blend-mode in CSS. --y staggers them like the
+// shade art.
 const LIPSTICK_PHOTOS = [
-  { id: "z1pghxbdmfc492t40z0v", y: 36 },
-  { id: "bv7hg61sqjqn1vkrg7sh", y: 16 },
-  { id: "g24yycgnlb2ejuhd2xje", y: 0 },
-  { id: "arcerfb4pe0zhzg8jdqd", y: 12 },
-  { id: "uu2vvfhwzxa57oasfrzh", y: 32 },
+  { name: "scarlet", y: 36 },
+  { name: "nude", y: 16 },
+  { name: "pink", y: 0 },
+  { name: "mauve", y: 12 },
+  { name: "berry", y: 32 },
 ];
 const LIP_SWATCHES = ["#9E1B32", "#8A5A4A", "#B5175F", "#9C5B6B"];
 const SHADE_CHIPS = [1, 3, 4, 6, 8].map((i) => SWATCHES[i].color);
@@ -114,10 +113,10 @@ function LipsArt() {
     <span className="jh-tool__art jh-art-lips" aria-hidden="true">
       {LIPSTICK_PHOTOS.map((l) => (
         <img
-          key={l.id}
-          src={`${LIPSTICK_CROP}${l.id}.jpg`}
+          key={l.name}
+          src={`/home/lipsticks/${l.name}.webp`}
           alt=""
-          width="34"
+          width="35"
           height="176"
           loading="lazy"
           decoding="async"

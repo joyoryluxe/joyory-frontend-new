@@ -472,7 +472,8 @@
   background: var(--jh-glaze);
 }
 
-/* The back is designed like a cosmetic carton: a tonal blue finish, a fine
+/* The back is designed like a cosmetic carton: a tonal finish in the logo
+   blue (#31779B, sampled from logo.png), a fine
    champagne frame inset from the edge, an edition number, a specimen of
    what the tool gives, and a one-off foil sheen as the card lands. */
 .jh-tool__back {
@@ -480,7 +481,7 @@
   isolation: isolate;
   justify-content: space-between;
   gap: 16px;
-  background: linear-gradient(150deg, #285c8d 0%, #1f4e79 46%, #173c5d 100%);
+  background: linear-gradient(150deg, #3a83a8 0%, #31779b 46%, #296a8c 100%);
   color: #fff;
   transform: rotateY(180deg);
 }
@@ -515,7 +516,7 @@
   font-size: 13px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--jh-champagne);
+  color: #fff; /* champagne is under 4.5:1 on the logo blue */
 }
 
 .jh-tool__kicker {
@@ -525,7 +526,7 @@
 }
 
 .jh-tool__back .jh-tool__kicker {
-  color: var(--jh-champagne);
+  color: #fff;
 }
 
 /* Specimens */
@@ -760,7 +761,7 @@
     margin: 0 8px 8px;
     padding: 20px;
     border-radius: 12px;
-    background: linear-gradient(150deg, #285c8d 0%, #1f4e79 46%, #173c5d 100%);
+    background: linear-gradient(150deg, #3a83a8 0%, #31779b 46%, #296a8c 100%);
     color: #fff;
     transform: none;
   }
