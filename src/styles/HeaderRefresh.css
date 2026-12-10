@@ -9,7 +9,7 @@
   justify-content: center;
   height: 36px;
   padding: 0 16px;
-  background: #1f4e79;
+  background: #31779b; /* logo blue, sampled from logo.png; white text is 4.9:1 */
   color: #fff;
   overflow: hidden;
 }
