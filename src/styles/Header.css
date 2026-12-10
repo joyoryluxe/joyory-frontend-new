@@ -2578,11 +2578,11 @@ a:focus {
     /* Firefox */
 }
 
-/* Continuous Top Announcement Bar Below Header/Categories */
+/* Continuous Top Announcement Bar Above Header */
 .top-announcement-container {
     width: 100%;
-    padding-left: 60px;
-    padding-right: 60px;
+    padding-left: 0;
+    padding-right: 0;
     box-sizing: border-box;
     transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease;
     max-height: 50px;
@@ -2604,9 +2604,7 @@ a:focus {
     .top-announcement-container {
         padding-left: 0 !important;
         padding-right: 0 !important;
-        margin-left: -15px !important;
-        margin-right: -15px !important;
-        width: calc(100% + 36px) !important;
+        width: 100% !important;
     }
 
     .top-announcement-container.is-scrolled {
@@ -2617,7 +2615,7 @@ a:focus {
 }
 
 .top-announcement-bar {
-    background-color: #46800c;
+    background-color: #30769c;
     color: #fff;
     overflow: hidden;
     white-space: nowrap;
