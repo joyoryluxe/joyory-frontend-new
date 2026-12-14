@@ -3,7 +3,7 @@
 // No images in the hero on purpose: the headline paints instantly, and the skin-tone
 // swatches are plain CSS shapes, so the first screen costs no image download.
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import "../../../styles/HomeHero.css";
 
 // Ten tones, light to deep. Heights are a share of the spectrum's height.
@@ -36,7 +36,7 @@ const prefersReducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 // Same destinations the rest of the site uses for these tools.
-const SHADE_FINDER_ID = "foundation-shade-finder";
+const SHADE_FINDER_PATH = "/shadefinder";
 const TRY_ON_PATH = "/Mainvirtualtryon";
 const SKIN_TYPES_ANCHOR = "shop-by-skin-type";
 const BESTSELLERS_ANCHOR = "home-bestsellers";
@@ -227,17 +227,8 @@ function ToolCard({ no, kicker, question, desc, cta, art, specimen }) {
 }
 
 export default function HomeHero() {
-  const navigate = useNavigate();
   const heroRef = useRef(null);
   const match = useRotatingMatch(heroRef);
-
-  const openShadeFinder = (e) => {
-    e.preventDefault();
-    navigate(`/ai-beauty-lab#${SHADE_FINDER_ID}`);
-    window.setTimeout(() => {
-      window.dispatchEvent(new CustomEvent("scroll-to-ai-tool", { detail: SHADE_FINDER_ID }));
-    }, 100);
-  };
 
   const scrollToSkinTypes = (e) => {
     e.preventDefault();
@@ -262,12 +253,12 @@ export default function HomeHero() {
               your skin and shade.
             </p>
             <div className="jh-ctas jh-reveal" style={{ "--d": "220ms" }}>
-              <a href={`/ai-beauty-lab#${SHADE_FINDER_ID}`} className="jh-btn" onClick={openShadeFinder}>
+              <Link to={SHADE_FINDER_PATH} className="jh-btn">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z" />
                 </svg>
                 Find my shade
-              </a>
+              </Link>
               <a href={`#${BESTSELLERS_ANCHOR}`} className="jh-link" onClick={scrollToBestsellers}>
                 Shop bestsellers
               </a>
@@ -302,7 +293,7 @@ export default function HomeHero() {
           Not sure where to start?
         </h2>
         <div className="jh-tools">
-          <Link to="/shadefinder" className="jh-tool">
+          <Link to={SHADE_FINDER_PATH} className="jh-tool">
             <ToolCard
               no="01"
               kicker="Shade finder"
