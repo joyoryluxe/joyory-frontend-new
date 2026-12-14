@@ -57,23 +57,26 @@ const ANNOUNCEMENTS = [
 ];
 
 const TopAnnouncementBar = ({ isHomePage }) => {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    if (!isHomePage) return undefined;
-    const timer = setInterval(() => {
-      if (!document.hidden) setIndex((i) => (i + 1) % ANNOUNCEMENTS.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, [isHomePage]);
-
   if (!isHomePage) return null;
 
+  const items = [
+    "* Get Joy Points equal to what you spend on this order.",
+    "* Upto 20% Cashback on successful payment. Added to your wallet.",
+    "* Terms and Conditions are applied",
+  ];
+  const repeated = [...items, ...items, ...items, ...items];
+
   return (
-    <div className="jy-topbar" role="region" aria-label="Announcements">
-      <p key={index} className="jy-topbar__text" aria-live="polite">
-        {ANNOUNCEMENTS[index]}
-      </p>
+    <div className="top-announcement-container" role="region" aria-label="Announcements">
+      <div className="top-announcement-bar">
+        <div className="top-announcement-track">
+          {repeated.map((text, idx) => (
+            <div key={idx} className="top-announcement-item">
+              <span>{text}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

@@ -615,7 +615,7 @@ body {
     /* The desktop category row hangs ~47px below the 85px sticky header and
        overlaps the next element: clear it plus a 24px gap. Side padding lines
        up with the page title and tiles below. */
-    padding: 71px 53px 0;
+    padding: 45px 53px 0;
 }
 
 .cat-banner__swiper {

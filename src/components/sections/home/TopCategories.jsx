@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import SectionSkeleton from "../../common/SectionSkeleton";
+import { calmAutoplay, pauseAutoplayOffscreen } from "../../../utils/swiperMotion";
 import { Autoplay, Pagination, Navigation } from "swiper/modules"; // Added Navigation
 import { useNavigate, useLocation } from "react-router-dom";
 import "swiper/css";
@@ -137,6 +138,8 @@ const TopCategories = () => {
             modules={[Autoplay, Pagination, Navigation]} // Added Navigation
             pagination={{ clickable: true }}
             navigation={true} // Enable arrows
+            autoplay={calmAutoplay()}
+            onSwiper={pauseAutoplayOffscreen}
             speed={800}
 
             breakpoints={{
