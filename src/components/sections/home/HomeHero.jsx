@@ -202,7 +202,7 @@ function Arrow() {
 }
 
 // Front: the shopper's question. Back: what the tool does, and the button.
-function ToolCard({ no, kicker, question, desc, cta, art, specimen }) {
+function ToolCard({ kicker, question, desc, cta, art, specimen }) {
   return (
     <span className="jh-tool__inner">
       <span className="jh-tool__face jh-tool__front">
@@ -213,7 +213,6 @@ function ToolCard({ no, kicker, question, desc, cta, art, specimen }) {
       <span className="jh-tool__face jh-tool__back">
         <span className="jh-tool__top" aria-hidden="true">
           <span className="jh-tool__kicker">{kicker}</span>
-          <span className="jh-tool__no">{no}</span>
         </span>
         <span className="jh-tool__desc">{desc}</span>
         {specimen}
@@ -295,7 +294,6 @@ export default function HomeHero() {
         <div className="jh-tools">
           <Link to={SHADE_FINDER_PATH} className="jh-tool">
             <ToolCard
-              no="01"
               kicker="Shade finder"
               question="Which foundation shade is mine?"
               desc="Match foundation and concealer to your skin tone"
@@ -306,7 +304,6 @@ export default function HomeHero() {
           </Link>
           <Link to={TRY_ON_PATH} className="jh-tool">
             <ToolCard
-              no="02"
               kicker="Virtual try-on"
               question="Will this lipstick suit me?"
               desc="See lipstick and makeup on your face with your camera"
@@ -317,7 +314,6 @@ export default function HomeHero() {
           </Link>
           <a href={`#${SKIN_TYPES_ANCHOR}`} className="jh-tool" onClick={scrollToSkinTypes}>
             <ToolCard
-              no="03"
               kicker="Skin type"
               question="What actually works for my skin?"
               desc="Start with products picked for your skin type"
