@@ -512,13 +512,6 @@
   justify-content: space-between;
 }
 
-.jh-tool__no {
-  font-size: 13px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: #fff; /* champagne is under 4.5:1 on the logo blue */
-}
-
 .jh-tool__kicker {
   font-size: 13px;
   font-weight: 500;
