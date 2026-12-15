@@ -1398,6 +1398,8 @@ const CartPage = () => {
           quantity: item.quantity || 1,
           price,
           subTotal: item.itemTotal || price * (item.quantity || 1),
+          // BOGO / multi-buy saving the backend put on this line
+          promoDiscount: Number(item.promoDiscount) || 0,
           discounts,
           stockStatus: item.stockStatus || (variant.stock > 0 ? "in_stock" : "out_of_stock"),
           stockMessage: item.stockMessage || "",
@@ -1435,6 +1437,7 @@ const CartPage = () => {
         payable: p.payable || 0, appliedCoupon: data.appliedCoupon || null,
         applicableCoupons: data.applicableCoupons || [], inapplicableCoupons: data.inapplicableCoupons || [],
         promotions: data.appliedPromotions || [], totalSavings: p.totalSavings || 0,
+        multiBuyOffers: data.multiBuyOffers || [],
         savingsMessage: p.savingsMessage || "", grandTotal: data.grandTotal || p.payable || 0,
         shippingMessage: p.shippingMessage || "",
         wallet: mappedWallet,
@@ -2157,7 +2160,14 @@ const CartPage = () => {
                         <span className={`px-2 ${item.stockStatus === "out_of_stock" ? "text-muted text-decoration-line-through" : ""} page-title-main-name`}>{item.quantity}</span>
                         <button className="btn btn-sm btn-outline-secondary page-title-main-name" style={{ border: "none", background: "#FFF", boxShadow: "none" }} onClick={() => handleQuantityChange(item.cartItemId, item.quantity + 1)} disabled={item.stockStatus === "out_of_stock"}>+</button>
                       </div>
-                      <span className={`fw-bold page-title-main-name ${item.stockStatus === "out_of_stock" ? "text-muted" : ""}`}>₹{item.subTotal.toFixed(2)}</span>
+                      {item.promoDiscount > 0 && item.stockStatus !== "out_of_stock" ? (
+                        <span className="d-inline-flex flex-column align-items-end page-title-main-name">
+                          <span className="text-muted text-decoration-line-through small">₹{item.subTotal.toFixed(2)}</span>
+                          <span className="fw-bold">₹{Math.max(0, item.subTotal - item.promoDiscount).toFixed(2)}</span>
+                        </span>
+                      ) : (
+                        <span className={`fw-bold page-title-main-name ${item.stockStatus === "out_of_stock" ? "text-muted" : ""}`}>₹{item.subTotal.toFixed(2)}</span>
+                      )}
                       <button onClick={() => handleShowConfirm(item)} className="btn btn-outline-danger" title="Remove item from cart">
                         <i className="bi bi-trash3"></i>
                       </button>
@@ -2390,6 +2400,26 @@ const CartPage = () => {
                     <span className="page-title-main-name">-₹{summaryPricing.bagDiscount?.toFixed(2) || "0.00"}</span>
                   </div>
                 )}
+                {(cartData?.multiBuyOffers || []).map((offer) => {
+                  // Multi-buy savings are worked out on the whole bag, so only claim them when everything is selected.
+                  const showApplied = offer.applied && selectedCartItems.length === (cartData?.cart?.length || 0);
+                  if (!showApplied && !offer.next) return null;
+                  return (
+                    <div key={offer.promoId} className="margin-left-right-repert mb-2 small page-title-main-name">
+                      {showApplied && (
+                        <div className="text-success">
+                          <i className="bi bi-tag-fill me-1" aria-hidden="true"></i>{offer.applied.message}
+                        </div>
+                      )}
+                      {offer.next && (
+                        <div className="text-muted">
+                          <i className="bi bi-plus-circle me-1" aria-hidden="true"></i>{offer.next.message}
+                          {offer.name ? <> ({offer.name})</> : null}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
                 <div className="d-flex justify-content-between align-items-start mb-1 shipping-margin-left-right">
                   <div className="d-block">
                     <span className="page-title-main-name">Shipping :</span>
