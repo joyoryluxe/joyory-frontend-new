@@ -1049,6 +1049,17 @@ const CartPage = () => {
     return [];
   }, [cartData?.cart, selectedCartItemIds, lastAddedSelectableItem]);
 
+  // Offers (multi-buy etc.) are worked out by the backend for the selected items only.
+  // Empty key = everything selected, so the backend uses the whole cart.
+  const selectionKey = useMemo(() => {
+    if (!cartData?.cart?.length || !selectedCartItems.length) return "";
+    if (selectedCartItems.length === cartData.cart.length) return "";
+    return selectedCartItems.map((i) => i.cartItemId).sort().join(",");
+  }, [cartData?.cart, selectedCartItems]);
+  const selectionKeyRef = useRef("");
+  selectionKeyRef.current = selectionKey;
+  const lastSentSelectionRef = useRef("");
+
   // Sync selected IDs when cart loads: default the last item added to cart
   useEffect(() => {
     if (!cartData?.cart?.length) return;
@@ -1190,7 +1201,8 @@ const CartPage = () => {
       const orig = item.selectedVariant?.originalPrice || item.price;
       const mrp = (orig && orig > item.price) ? orig : item.price;
       bagMrp += mrp * item.quantity;
-      subTotal += item.subTotal;
+      // price after BOGO / multi-buy for the selected items
+      subTotal += Math.max(0, item.subTotal - (item.promoDiscount || 0));
     }
 
     const bagDiscount = Math.max(0, bagMrp - subTotal);
@@ -1360,6 +1372,11 @@ const CartPage = () => {
 
       // Always append pointsToUse to sync backend state with frontend state
       queryParams.append("pointsToUse", finalPoints);
+
+      // Selected items, so offers are worked out on what's actually being bought
+      const sentSelection = selectionKeyRef.current;
+      lastSentSelectionRef.current = sentSelection;
+      if (sentSelection) queryParams.append("selected", sentSelection);
 
       const queryString = queryParams.toString();
       const url = queryString ? `${API_BASE}/summary?${queryString}` : `${API_BASE}/summary?t=${Date.now()}`;
@@ -1542,6 +1559,17 @@ const CartPage = () => {
   };
 
   // ── fetch recommendations ───────────────────────────────────────────────────
+  // Re-price offers when the customer changes which items are selected.
+  useEffect(() => {
+    if (!cartData) return;
+    if (selectionKey === lastSentSelectionRef.current) return;
+    const timer = setTimeout(() => {
+      fetchCart(localStorage.getItem("appliedCoupon"), true);
+    }, 300);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectionKey]);
+
   const fetchRecommendations = async () => {
     try {
       setRecoLoading(true);
@@ -2160,7 +2188,7 @@ const CartPage = () => {
                         <span className={`px-2 ${item.stockStatus === "out_of_stock" ? "text-muted text-decoration-line-through" : ""} page-title-main-name`}>{item.quantity}</span>
                         <button className="btn btn-sm btn-outline-secondary page-title-main-name" style={{ border: "none", background: "#FFF", boxShadow: "none" }} onClick={() => handleQuantityChange(item.cartItemId, item.quantity + 1)} disabled={item.stockStatus === "out_of_stock"}>+</button>
                       </div>
-                      {item.promoDiscount > 0 && item.stockStatus !== "out_of_stock" ? (
+                      {item.promoDiscount > 0 && isSelected ? (
                         <span className="d-inline-flex flex-column align-items-end page-title-main-name">
                           <span className="text-muted text-decoration-line-through small">₹{item.subTotal.toFixed(2)}</span>
                           <span className="fw-bold">₹{Math.max(0, item.subTotal - item.promoDiscount).toFixed(2)}</span>
@@ -2401,8 +2429,8 @@ const CartPage = () => {
                   </div>
                 )}
                 {(cartData?.multiBuyOffers || []).map((offer) => {
-                  // Multi-buy savings are worked out on the whole bag, so only claim them when everything is selected.
-                  const showApplied = offer.applied && selectedCartItems.length === (cartData?.cart?.length || 0);
+                  // Offers come back for the selected items, so they match what checkout charges.
+                  const showApplied = Boolean(offer.applied);
                   if (!showApplied && !offer.next) return null;
                   return (
                     <div key={offer.promoId} className="margin-left-right-repert mb-2 small page-title-main-name">
