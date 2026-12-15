@@ -346,14 +346,9 @@ const OrderSuccess = () => {
       }
       setOrder(orderData);
 
-      // Track Purchase in Meta Pixel
-      if (window.fbq) {
-        window.fbq('track', 'Purchase', {
-          value: orderData?.amount?.grandTotal || 0,
-          currency: 'INR',
-          content_ids: (orderData?.products || []).map(p => p.productId || p._id)
-        });
-      }
+      // Meta "Purchase" is NOT tracked here. It is sent server-side via the Meta
+      // Conversions API when an admin confirms the order (backend: adminConfirmOrder),
+      // so it isn't counted for unconfirmed/rejected orders or on every revisit of this page.
     } catch (err) {
       setError(err.message);
     } finally {
