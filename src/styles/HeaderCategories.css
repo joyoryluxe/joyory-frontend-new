@@ -487,7 +487,7 @@
 
 .mega-menu-overlay {
     position: fixed;
-    top: 100px;
+    top: 135px;
     /* Adjust this based on your actual navbar height so it starts BELOW the navbar */
     left: 0;
     width: 100vw;

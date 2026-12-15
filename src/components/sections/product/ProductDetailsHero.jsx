@@ -103,10 +103,12 @@ const ProductDetailDescription = ({ product, scannedIngredients, onIngredientCli
             <summary>How To Use</summary>
             <p className="mt-3">{product.howToUse?.length > 0 ? product.howToUse.join(" • ") : "Usage instructions not provided."}</p>
           </details>
-          <details>
-            <summary>Special Features</summary>
-            <p className="mt-3">{product.features?.length > 0 ? product.features.join(" • ") : "No special features listed."}</p>
-          </details>
+          {product.features?.length > 0 && (
+            <details>
+              <summary>Special Features</summary>
+              <p className="mt-3">{product.features.join(" • ")}</p>
+            </details>
+          )}
         </div>
       </div>
     </section>
@@ -485,7 +487,18 @@ const ProductDetailsHero = ({
                     src={img}
                     onClick={() => handleThumbnailClick(absoluteIndex)}
                     className={`product-hero-thumbnail ${isActive ? 'active-thumbnail' : ''}`}
-                    alt={`thumb-${absoluteIndex}`}
+                    alt={(() => {
+                      const isPlumLipBalm = product?.slugs?.includes("plum-candy-melts-vegan-lip-balm-12-g-plum-makeup") || product?.name?.toLowerCase().includes("plum candy melts vegan lip balm");
+                      if (isPlumLipBalm) {
+                        const plumAlts = [
+                          "Plum Candy Melts Vegan Lip Balm 12 g jar",
+                          "Model with lips moisturised using Plum Candy Melts Vegan Lip Balm",
+                          "Plum Candy Melts Vegan Lip Balm benefits and key features",
+                        ];
+                        if (plumAlts[absoluteIndex]) return plumAlts[absoluteIndex];
+                      }
+                      return `${product?.name || "Product"} - Image ${absoluteIndex + 1}`;
+                    })()}
                     loading="lazy"
                   />
                 );
@@ -503,7 +516,18 @@ const ProductDetailsHero = ({
           <div className="product-hero-main-image">
             <img
               src={currentMainImage}
-              alt={product?.name || "Product"}
+              alt={(() => {
+                const isPlumLipBalm = product?.slugs?.includes("plum-candy-melts-vegan-lip-balm-12-g-plum-makeup") || product?.name?.toLowerCase().includes("plum candy melts vegan lip balm");
+                if (isPlumLipBalm) {
+                  const plumAlts = [
+                    "Plum Candy Melts Vegan Lip Balm 12 g jar",
+                    "Model with lips moisturised using Plum Candy Melts Vegan Lip Balm",
+                    "Plum Candy Melts Vegan Lip Balm benefits and key features",
+                  ];
+                  if (plumAlts[mainImageIndex]) return plumAlts[mainImageIndex];
+                }
+                return product?.name || "Product";
+              })()}
               loading="lazy"
               style={{ cursor: "zoom-in" }}
               onClick={() => {
@@ -590,7 +614,8 @@ const ProductDetailsHero = ({
         <div className="product-title-wrapper">
           {(() => {
             const varText = selectedShade ? getVariantDisplayText(selectedShade) : "";
-            const mainTitleName = varText && varText.toUpperCase() !== "DEFAULT" ? `${product.name} - ${varText}` : product.name;
+            const formattedVarText = varText.replace(/\b(\d+(?:\.\d+)?)\s*(G|ML|KG|L)\b/g, (_, num, unit) => `${num} ${unit.toLowerCase()}`);
+            const mainTitleName = formattedVarText && formattedVarText.toUpperCase() !== "DEFAULT" ? `${product.name} - ${formattedVarText}` : product.name;
             return <h1 className="product-title-text">{mainTitleName}</h1>;
           })()}
           <button

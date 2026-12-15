@@ -1,6 +1,7 @@
 // src/components/BannerSlider.jsx
 import React, { useState, useEffect, useCallback } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
+import SectionSkeleton from "../../common/SectionSkeleton";
 import { Autoplay, Pagination, Navigation, EffectFade } from "swiper/modules";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -8,7 +9,6 @@ import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
 import "swiper/css/effect-fade";
-import Loader from "../../common/Loader";
 import shadeFinderMobileBanner from "../../../assets/shade_finder_mobile_banner.png";
 import "../../../styles/BannerSlider.css";
 
@@ -112,11 +112,7 @@ const BannerSlider = () => {
 
   if (loading) {
     return (
-      <div className="px-0 Virtualtryonhome-container-width">
-        <div className="banner-loading" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "200px" }}>
-          <Loader text="Loading shade finder..." height={100} />
-        </div>
-      </div>
+      <SectionSkeleton size="banner" variant="banner" label="Loading shade finder" />
     );
   }
 
@@ -126,7 +122,7 @@ const BannerSlider = () => {
   }
 
   return (
-    <div className="px-lg-5 px-4 container-lg-fluid">
+    <div className="px-lg-5 px-4 container-lg-fluid jy-fade jy-size--banner">
       {/* Custom Pagination Styles - Same as HeroSlider */}
       <style>{`
         .banner-swiper .custom-swiper-bullet {

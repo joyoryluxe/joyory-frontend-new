@@ -6,6 +6,11 @@ import ReactDOM from "react-dom/client";
 
 import './index.css'
 import App from './App.jsx'
+import { initImageFadeIn } from './utils/imageFadeIn';
+import './styles/SectionSkeleton.css';
+
+// Homepage photos sharpen in as they load (only inside .jy-fade sections).
+initImageFadeIn();
 
 import axios from "axios";
 

@@ -14,6 +14,7 @@ import "../styles/ProductPage.css";
 import "../styles/BestSellers.css";
 import "../styles/CategorySeoContentBlock.css";
 import axios from "axios";
+import { getBackendUrl } from "../api/axios";
 import { toast } from "react-toastify";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
@@ -146,9 +147,9 @@ const OutOfStockPopup = ({ isOpen, onClose, productName }) => {
     );
 };
 
-const BACKEND_BASE = (typeof window !== "undefined" && import.meta.env.VITE_BACKEND_URL)
-    ? import.meta.env.VITE_BACKEND_URL
-    : "https://beauty.joyory.com";
+// Same resolver as every other API call: production in builds, the local
+// backend (or its LAN address) only in dev when .env points at one.
+const BACKEND_BASE = getBackendUrl();
 const CART_API_BASE = `${BACKEND_BASE}/api/user/cart`;
 const PRODUCT_ALL_API = `${BACKEND_BASE}/api/user/products/all`;
 

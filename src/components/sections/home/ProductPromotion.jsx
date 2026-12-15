@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Swiper, SwiperSlide } from "swiper/react";
+import SectionSkeleton from "../../common/SectionSkeleton";
+import { calmAutoplay, pauseAutoplayOffscreen } from "../../../utils/swiperMotion";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
 import { useNavigate } from "react-router-dom";
 import "swiper/css";
@@ -51,8 +53,8 @@ const ProductPromotion = () => {
   // - Show loading state
   // - Show error state
   // - Completely hide the entire section (return null) if no promotions
-  if (isLoading) return <div className="loading-state page-title-main-name">Loading product promotions...</div>;
-  if (error) return <div className="error-state">Error: {error}</div>;
+  if (isLoading) return <SectionSkeleton size="offers" heading cards={3} label="Loading promotions" />;
+  if (error) return null;
   if (slides.length === 0) return null;
 
   // ✅ Dynamic slides & space (exact match with OffersSlider breakpoints)
@@ -112,7 +114,7 @@ const ProductPromotion = () => {
   };
 
   return (
-    <div className="product-promotion container-fluid margin-left-rights">
+    <div className="product-promotion container-fluid margin-left-rights jy-fade jy-size--offers">
       <h2 className="mb-3 text-left ms-lg-3 ps-lg-4 mt-3 mb-2 mb-lg-4 mt-lg-0 mt-0 spacing Promotions-headings fw-normal">
         Product Promotions
       </h2>
@@ -123,11 +125,8 @@ const ProductPromotion = () => {
           pagination={{ clickable: true }}
           navigation={true}
           loop={shouldScroll}
-          autoplay={shouldScroll ? {
-            delay: 2500,
-            disableOnInteraction: false,
-            pauseOnMouseEnter: true,
-          } : false}
+          autoplay={shouldScroll ? calmAutoplay() : false}
+          onSwiper={pauseAutoplayOffscreen}
           speed={600}
           slidesPerView={currentSlidesToShow}
           spaceBetween={currentSpaceBetween}

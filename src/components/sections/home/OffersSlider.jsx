@@ -1,6 +1,8 @@
 // src/components/OffersSlider.jsx
 import React, { useState, useEffect } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
+import SectionSkeleton from "../../common/SectionSkeleton";
+import { calmAutoplay, pauseAutoplayOffscreen } from "../../../utils/swiperMotion";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
 import { useNavigate } from "react-router-dom";
 import "swiper/css";
@@ -64,7 +66,7 @@ const OffersSlider = () => {
   }, []);
 
   // Gracefully return null during loading or error to avoid layout shifts or visual glitches
-  if (isLoading) return null;
+  if (isLoading) return <SectionSkeleton size="offers" heading cards={3} label="Loading offers" />;
   if (error) return null;
 
   // ✅ If no valid promotions with images → hide the entire section
@@ -106,7 +108,7 @@ const OffersSlider = () => {
   };
 
   return (
-    <div className="top-categories-wrapper container-fluid mt-md-0 mt-lg-3 bg-white padding-topss margin-left-rights">
+    <div className="jy-fade jy-size--offers top-categories-wrapper container-fluid mt-md-0 mt-lg-3 bg-white padding-topss margin-left-rights">
       <h2 className="mb-3 text-left text-start offers-headings spacing fw-normal">
         Offers
       </h2>
@@ -116,7 +118,8 @@ const OffersSlider = () => {
           modules={[Autoplay, Pagination, Navigation]}
           pagination={{ clickable: true }}
           navigation={true}
-          autoplay={{ delay: 2500, disableOnInteraction: false }}
+          autoplay={calmAutoplay()}
+          onSwiper={pauseAutoplayOffscreen}
           speed={600}
           spaceBetween={10}
           breakpoints={{

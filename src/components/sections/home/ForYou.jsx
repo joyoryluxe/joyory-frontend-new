@@ -2,6 +2,7 @@ import ProductCardCartButton from "../../common/ProductCardCartButton";
 import React, { useEffect, useState, useContext, useMemo, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
+import SectionSkeleton from "../../common/SectionSkeleton";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
@@ -14,10 +15,11 @@ import { CartContext } from "../../../context/CartContext";
 import tick from "../../../assets/tick.svg";
 import { UserContext } from "../../../context/UserContext.jsx";
 import { ToastContainer, toast } from "react-toastify";
-import Loader from "../../common/Loader";
 import "react-toastify/dist/ReactToastify.css";
 import bagIcon from "../../../assets/bag.svg";
 import { FaHeart, FaRegHeart, FaChevronDown, FaTimes, FaCheck } from "react-icons/fa";
+import SliderNavButtons from "../../common/SliderNavButtons";
+import useSwiperNav from "../../../hooks/useSwiperNav";
 
 // Wishlist cache key
 const WISHLIST_CACHE_KEY = "guestWishlist";
@@ -58,7 +60,8 @@ const groupVariantsByType = (variants) => {
 
 const Foryou = () => {
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(false);
+  // Starts true: products are fetched on mount, so show the placeholder at once.
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedVariants, setSelectedVariants] = useState({});
   const [tempSelectedVariants, setTempSelectedVariants] = useState({});
@@ -82,6 +85,7 @@ const Foryou = () => {
   const location = useLocation();
   const { addToCart, openCart, syncCartFromBackend } = useContext(CartContext);
   const { user } = useContext(UserContext);
+  const { swiperInstance, navState, swiperNavProps } = useSwiperNav();
 
   // Helper to get product slug safely
   const getProductSlug = useCallback((product) => {
@@ -776,17 +780,24 @@ const Foryou = () => {
   const memoizedProducts = useMemo(() => products, [products]);
 
   return (
-    <div className="container-fluid my-4 position-relative margin-left-rights">
+    <div className="container-fluid my-4 position-relative margin-left-rights jy-fade">
       {/* <ToastContainer position="top-right" autoClose={3000} /> */}
 
-      <h2 className="text-start foryou-heading ms-lg-3 ps-lg-4 ms-1 mt-3 mb-2 mb-lg-4 spacing fw-normal">
-        Recommended For You
-      </h2>
+      <div className="d-flex align-items-center justify-content-between gap-2 ms-lg-3 ps-lg-4 me-lg-3 pe-lg-4 ms-1 mt-3 mb-2 mb-lg-4">
+        <h2 className="mb-0 text-start foryou-heading spacing fw-normal">
+          Recommended For You
+        </h2>
+        {memoizedProducts.length > 0 && (
+          <SliderNavButtons
+            swiperInstance={swiperInstance}
+            navState={navState}
+            label="Recommended For You"
+          />
+        )}
+      </div>
 
       {loading && (
-        <div className="text-center">
-          <Loader text="Loading recommendations..." height={120} />
-        </div>
+        <SectionSkeleton size="products" cards={4} lines={2} label="Loading recommendations" />
       )}
 
       {error && (
@@ -801,11 +812,8 @@ const Foryou = () => {
       {memoizedProducts.length > 0 ? (
         <div className="mobile-responsive-code position-relative">
           <Swiper
-            modules={[Autoplay, Navigation]}
-            navigation={{
-              nextEl: '.swiper-button-next',
-              prevEl: '.swiper-button-prev',
-            }}
+            modules={[Autoplay]}
+            {...swiperNavProps}
             breakpoints={{
               300: { slidesPerView: 2, spaceBetween: 10 },
               576: { slidesPerView: 2.5, spaceBetween: 15 },

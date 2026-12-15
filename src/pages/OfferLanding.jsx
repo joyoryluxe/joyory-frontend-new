@@ -28,6 +28,8 @@ import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
 import Certificate from "../components/sections/home/Certificate.jsx";
+import SliderNavButtons from "../components/common/SliderNavButtons";
+import useSwiperNav from "../hooks/useSwiperNav";
 
 const API_BASE = "https://beauty.joyory.com/api/user";
 const CART_API_BASE = `${API_BASE}/cart`;
@@ -68,8 +70,11 @@ const SectionSlider = ({
     slidesPerView = 4,
     spaceBetween = 20,
     breakpoints = {},
+    renderHeader,
+    headerLabel = "items",
 }) => {
     const swiperRef = useRef(null);
+    const { swiperInstance, navState, swiperNavProps } = useSwiperNav();
 
     const defaultBreakpoints = {
         320: { slidesPerView: 2, spaceBetween: 10 },
@@ -97,44 +102,58 @@ const SectionSlider = ({
     });
 
     return (
-        <div className="position-relative margintop-sss py-2">
-            <button
-                onClick={() => swiperRef.current?.swiper?.slidePrev()}
-                className="btn btn-light rounded-circle position-absolute start-0 top-50 translate-middle-y z-3 d-none d-md-flex align-items-center justify-content-center p-0"
-                style={{
-                    width: "40px",
-                    height: "40px",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-                    border: "1px solid #dee2e6",
-                }}
-            >
-                <FaChevronLeft size={16} />
-            </button>
+        <>
+            {renderHeader && renderHeader(
+                <SliderNavButtons
+                    swiperInstance={swiperInstance}
+                    navState={navState}
+                    label={headerLabel}
+                />
+            )}
+            <div className="position-relative margintop-sss py-2">
+                {!renderHeader && (
+                    <>
+                        <button
+                            onClick={() => swiperRef.current?.swiper?.slidePrev()}
+                            className="btn btn-light rounded-circle position-absolute start-0 top-50 translate-middle-y z-3 d-none d-md-flex align-items-center justify-content-center p-0"
+                            style={{
+                                width: "40px",
+                                height: "40px",
+                                boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                                border: "1px solid #dee2e6",
+                            }}
+                        >
+                            <FaChevronLeft size={16} />
+                        </button>
 
-            <button
-                onClick={() => swiperRef.current?.swiper?.slideNext()}
-                className="btn btn-light rounded-circle position-absolute end-0 top-50 translate-middle-y z-3 d-none d-md-flex align-items-center justify-content-center p-0"
-                style={{
-                    width: "40px",
-                    height: "40px",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-                    border: "1px solid #dee2e6",
-                }}
-            >
-                <FaChevronRight size={16} />
-            </button>
+                        <button
+                            onClick={() => swiperRef.current?.swiper?.slideNext()}
+                            className="btn btn-light rounded-circle position-absolute end-0 top-50 translate-middle-y z-3 d-none d-md-flex align-items-center justify-content-center p-0"
+                            style={{
+                                width: "40px",
+                                height: "40px",
+                                boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                                border: "1px solid #dee2e6",
+                            }}
+                        >
+                            <FaChevronRight size={16} />
+                        </button>
+                    </>
+                )}
 
-            <Swiper
-                ref={swiperRef}
-                slidesPerView={1}
-                spaceBetween={spaceBetween}
-                breakpoints={finalBreakpoints}
-                navigation={false}
-                className="section-slider px-1"
-            >
-                {children}
-            </Swiper>
-        </div>
+                <Swiper
+                    ref={swiperRef}
+                    {...(renderHeader ? swiperNavProps : {})}
+                    slidesPerView={1}
+                    spaceBetween={spaceBetween}
+                    breakpoints={finalBreakpoints}
+                    navigation={false}
+                    className="section-slider px-1"
+                >
+                    {children}
+                </Swiper>
+            </div>
+        </>
     );
 };
 
@@ -972,12 +991,18 @@ export default function OffersPage() {
                 {offerProducts?.length > 0 &&
                     offerProducts.map((section) => (
                         <section key={section._id} className="pt-2 pb-lg-3 mb-3">
-                            <h3 className="top-categories-title mb-lg-2 mb-3 p-0 ms-md-0  page-title-main-name fw-normal mt-4">
-                                {section.title}
-                            </h3>
                             <SectionSlider
                                 slidesPerView={4}
                                 spaceBetween={20}
+                                headerLabel={section.title || "products"}
+                                renderHeader={(navButtons) => (
+                                    <div className="d-flex justify-content-between align-items-center mt-4 mb-lg-2 mb-3 gap-2">
+                                        <h3 className="top-categories-title mb-0 p-0 ms-md-0 page-title-main-name fw-normal">
+                                            {section.title}
+                                        </h3>
+                                        {section.products?.length > 0 && navButtons}
+                                    </div>
+                                )}
                                 breakpoints={{
                                     320: { slidesPerView: 2, spaceBetween: 10 },
                                     576: { slidesPerView: 2.5, spaceBetween: 15 },

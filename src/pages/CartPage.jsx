@@ -20,6 +20,8 @@ import applyGif from "../assets/Apply.gif";
 import axios from "axios";
 import { UserContext } from "../context/UserContext.jsx";
 import bagIcon from "../assets/bag.svg";
+import SliderNavButtons from "../components/common/SliderNavButtons";
+import useSwiperNav from "../hooks/useSwiperNav";
 
 const API_BASE = "https://beauty.joyory.com/api/user/cart";
 const INITIATE_ORDER_API = `${API_BASE}/order/initiate`;
@@ -57,6 +59,60 @@ const groupVariantsByType = (variants) => {
 // ─── Recommendation / Wishlist product card (mirrors Foryou.jsx exactly) ───────────
 const formatPrice = (price) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(parseFloat(price || 0));
+
+// ─── Recommendation / Wishlist product card (mirrors Foryou.jsx exactly) ───────────
+const CartRecommendationSection = ({
+  sectionKey,
+  title,
+  products,
+  navigate,
+  user,
+  onAddToCartSuccess,
+}) => {
+  const { swiperInstance, navState, swiperNavProps } = useSwiperNav();
+
+  return (
+    <div className="mb-5">
+      <div className="d-flex align-items-center justify-content-between gap-2 mt-3 mb-3">
+        <h2
+          className="text-start foryou-heading ms-0 mb-0 fw-normal"
+          style={{ fontSize: "1.4rem" }}
+        >
+          {title}
+        </h2>
+        <SliderNavButtons
+          swiperInstance={swiperInstance}
+          navState={navState}
+          label={title || "Recommended For You"}
+        />
+      </div>
+
+      <Swiper
+        {...swiperNavProps}
+        spaceBetween={20}
+        slidesPerView={2}
+        breakpoints={{
+          576: { slidesPerView: 2 },
+          768: { slidesPerView: 3 },
+          992: { slidesPerView: 4 },
+          1200: { slidesPerView: 4 },
+          1400: { slidesPerView: 4 },
+        }}
+      >
+        {products.map((product) => (
+          <SwiperSlide key={`${sectionKey}-${product._id}`}>
+            <RecoProductCard
+              product={product}
+              navigate={navigate}
+              user={user}
+              onAddToCartSuccess={onAddToCartSuccess}
+            />
+          </SwiperSlide>
+        ))}
+      </Swiper>
+    </div>
+  );
+};
 
 // ─── Recommendation / Wishlist product card (mirrors Foryou.jsx exactly) ───────────
 const RecoProductCard = ({ product, navigate, user, onAddToCartSuccess }) => {
@@ -1943,37 +1999,15 @@ const CartPage = () => {
                   if (filteredProducts.length === 0) return null;
 
                   return (
-                    <div key={section.key} className="mb-5">
-                      <h2
-                        className="text-start foryou-heading ms-0 mt-3 mb-3 fw-normal"
-                        style={{ fontSize: "1.4rem" }}
-                      >
-                        {section.title || "Trending Products"}
-                      </h2>
-
-                      <Swiper
-                        spaceBetween={20}
-                        slidesPerView={2}
-                        breakpoints={{
-                          576: { slidesPerView: 2 },
-                          768: { slidesPerView: 3 },
-                          992: { slidesPerView: 4 },
-                          1200: { slidesPerView: 4 },
-                          1400: { slidesPerView: 4 },
-                        }}
-                      >
-                        {filteredProducts.map((product) => (
-                          <SwiperSlide key={`${section.key}-${product._id}`}>
-                            <RecoProductCard
-                              product={product}
-                              navigate={navigate}
-                              user={user}
-                              onAddToCartSuccess={handleAddToCartSuccess}
-                            />
-                          </SwiperSlide>
-                        ))}
-                      </Swiper>
-                    </div>
+                    <CartRecommendationSection
+                      key={section.key}
+                      sectionKey={section.key}
+                      title={section.title || "Trending Products"}
+                      products={filteredProducts}
+                      navigate={navigate}
+                      user={user}
+                      onAddToCartSuccess={handleAddToCartSuccess}
+                    />
                   );
                 })}
               </div>
@@ -2483,39 +2517,15 @@ const CartPage = () => {
               const productsToRender = isWishlistSection ? filteredProducts : (section.products || []);
 
               return (
-                <div key={section.key} className="mb-5">
-                  {/* Section Title */}
-                  <h2
-                    className="text-start foryou-heading ms-0 mt-3 mb-3 fw-normal"
-                    style={{ fontSize: "1.4rem" }}
-                  >
-                    {section.title}
-                  </h2>
-
-                  {/* Swiper Slider */}
-                  <Swiper
-                    spaceBetween={20}
-                    slidesPerView={2}
-                    breakpoints={{
-                      576: { slidesPerView: 2 },
-                      768: { slidesPerView: 3 },
-                      992: { slidesPerView: 4 },
-                      1200: { slidesPerView: 4 },
-                      1400: { slidesPerView: 4 },
-                    }}
-                  >
-                    {productsToRender.map((product) => (
-                      <SwiperSlide key={`${section.key}-${product._id}`}>
-                        <RecoProductCard
-                          product={product}
-                          navigate={navigate}
-                          user={user}
-                          onAddToCartSuccess={handleAddToCartSuccess}
-                        />
-                      </SwiperSlide>
-                    ))}
-                  </Swiper>
-                </div>
+                <CartRecommendationSection
+                  key={section.key}
+                  sectionKey={section.key}
+                  title={section.title}
+                  products={productsToRender}
+                  navigate={navigate}
+                  user={user}
+                  onAddToCartSuccess={handleAddToCartSuccess}
+                />
               );
             })}
           </div>

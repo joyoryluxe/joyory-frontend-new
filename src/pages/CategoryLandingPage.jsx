@@ -26,6 +26,8 @@ import quizMobileBanner from "../assets/quiz_mobile_banner.png";
 import { ToastContainer, toast } from "react-toastify";
 import SEOMeta from "../components/common/SEOMeta"; // Add import at top
 import PageNotFound from "./PageNotFound";
+import SliderNavButtons from "../components/common/SliderNavButtons";
+import useSwiperNav from "../hooks/useSwiperNav";
 
 // Import Swiper and its styles
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -86,8 +88,11 @@ const SectionSlider = ({
     autoplay = false,
     speed,
     loop = false,
+    renderHeader,
+    headerLabel = "items",
 }) => {
     const swiperRef = useRef(null);
+    const { swiperInstance, navState, swiperNavProps } = useSwiperNav();
 
     const defaultBreakpoints = {
         320: { slidesPerView: 2, spaceBetween: 10 },
@@ -123,22 +128,32 @@ const SectionSlider = ({
         autoplay === true || (typeof autoplay === "object" && autoplay !== null);
 
     return (
-        <div className="position-relative margintop-sss">
-            <Swiper
-                ref={swiperRef}
-                modules={isAutoplayEnabled ? [Autoplay] : []}
-                autoplay={isAutoplayEnabled ? autoplay : false}
-                speed={speed}
-                loop={loop}
-                slidesPerView={1}
-                spaceBetween={spaceBetween}
-                breakpoints={finalBreakpoints}
-                navigation={false}
-                className="section-slider"
-            >
-                {children}
-            </Swiper>
-        </div>
+        <>
+            {renderHeader && renderHeader(
+                <SliderNavButtons
+                    swiperInstance={swiperInstance}
+                    navState={navState}
+                    label={headerLabel}
+                />
+            )}
+            <div className="position-relative margintop-sss">
+                <Swiper
+                    ref={swiperRef}
+                    {...(renderHeader ? swiperNavProps : {})}
+                    modules={isAutoplayEnabled ? [Autoplay] : []}
+                    autoplay={isAutoplayEnabled ? autoplay : false}
+                    speed={speed}
+                    loop={loop}
+                    slidesPerView={1}
+                    spaceBetween={spaceBetween}
+                    breakpoints={finalBreakpoints}
+                    navigation={false}
+                    className="section-slider"
+                >
+                    {children}
+                </Swiper>
+            </div>
+        </>
     );
 };
 
@@ -1079,12 +1094,12 @@ export default function CategoryLandingPage() {
 
             {/* Hero Banner Slider */}
             {category.bannerImage?.length > 0 ? (
-                <section className="hero-slider">
+                <section className="hero-slider cat-banner">
                     <Swiper
                         ref={swiperRef}
                         modules={[Autoplay, Pagination, Navigation]}
                         onSlideChange={handleSlideChange}
-                        loop
+                        loop={category.bannerImage.length > 1}
                         autoplay={{ delay: 5000, disableOnInteraction: false }}
                         pagination={{
                             clickable: true,
@@ -1093,8 +1108,7 @@ export default function CategoryLandingPage() {
                         }}
                         navigation
                         speed={800}
-                        className="mt-lg-5"
-                        style={{ height: "auto", width: "100%" }}
+                        className="cat-banner__swiper"
                     >
                         {category.bannerImage.map((banner, index) => {
                             const imgUrl = typeof banner === "string" ? banner : banner.url;
@@ -1104,7 +1118,7 @@ export default function CategoryLandingPage() {
                             return (
                                 <SwiperSlide key={index} className="">
                                     <div
-                                        className="position-relative w-100 h-100 mt-xl-0 mt-0 padding-left-rightss"
+                                        className="cat-banner__slide"
                                         style={{ cursor: targetLink ? "pointer" : "default" }}
                                         onClick={() =>
                                             targetLink && handleLinkNavigation(targetLink)
@@ -1114,8 +1128,9 @@ export default function CategoryLandingPage() {
                                             src={imgUrl}
                                             // alt={`${category.name} banner ${index + 1}`}
                                             alt={`Shop Premium ${category.name} Products Online - Joyory`}
-                                            className="slide-media hero-slider-image-responsive mt-0 pt-0"
-                                            style={{ height: '100%' }}
+                                            className="cat-banner__img"
+                                            loading={index === 0 ? "eager" : "lazy"}
+                                            decoding="async"
                                         />
                                     </div>
                                 </SwiperSlide>
@@ -1387,23 +1402,28 @@ export default function CategoryLandingPage() {
                 {/* Finds For You (For You From Joyory) - Slider with custom breakpoints */}
                 {findsForYou?.map((section) => (
                     <section key={section._id} className="mb-lg-5 mb-4 padding-left-right-sub-category">
-                        <div className="d-flex justify-content-between align-items-center mb-3">
-                            <h3 className="mb-3 top-categories-title mb-0 p-1 ms-md-0 page-title-main-name fw-normal">
-                                {section.title}
-                            </h3>
-                            {section.products?.length > 4 && (
-                                <button
-                                    className="btn btn-link text-decoration-none text-dark page-title-main-name"
-                                    onClick={() => navigate(`/Products/category/${category?.slug || effectiveSlug || ''}`)}
-                                >
-                                    View All
-                                </button>
-                            )}
-                        </div>
-
                         <SectionSlider
                             slidesPerView={4}
                             spaceBetween={20}
+                            headerLabel={section.title || "products"}
+                            renderHeader={(navButtons) => (
+                                <div className="d-flex justify-content-between align-items-center mb-3 gap-2">
+                                    <h3 className="mb-3 top-categories-title mb-0 p-1 ms-md-0 page-title-main-name fw-normal">
+                                        {section.title}
+                                    </h3>
+                                    <div className="d-flex align-items-center gap-2">
+                                        {section.products?.length > 4 && (
+                                            <button
+                                                className="btn btn-link text-decoration-none text-dark page-title-main-name"
+                                                onClick={() => navigate(`/Products/category/${category?.slug || effectiveSlug || ''}`)}
+                                            >
+                                                View All
+                                            </button>
+                                        )}
+                                        {section.products?.length > 0 && navButtons}
+                                    </div>
+                                </div>
+                            )}
                             breakpoints={{
                                 320: { slidesPerView: 2, spaceBetween: 10 },
                                 576: { slidesPerView: 3, spaceBetween: 15 },
@@ -1725,16 +1745,19 @@ export default function CategoryLandingPage() {
                 {/* Top Sellers - Slider */}
                 {topSellers?.length > 0 && (
                     <section className="mb-lg-5 mb-3 page-title-main-name padding-left-right-sub-category">
-                        <div className="d-flex justify-content-between align-items-center mb-3">
-                            <h3 className="top-categories-title p-1 mb-0 page-title-main-name fw-normal">
-                                {topSellersTitle || "Top Sellers"}
-                            </h3>
-                        </div>
-
                         <SectionSlider
                             slidesPerView={4}
                             spaceBetween={20}
                             autoplay={5}
+                            headerLabel={topSellersTitle || "Top Sellers"}
+                            renderHeader={(navButtons) => (
+                                <div className="d-flex justify-content-between align-items-center mb-3 gap-2">
+                                    <h3 className="top-categories-title p-1 mb-0 page-title-main-name fw-normal">
+                                        {topSellersTitle || "Top Sellers"}
+                                    </h3>
+                                    {navButtons}
+                                </div>
+                            )}
                             breakpoints={{
                                 320: { slidesPerView: 2, spaceBetween: 10 },
                                 576: { slidesPerView: 3, spaceBetween: 15 },

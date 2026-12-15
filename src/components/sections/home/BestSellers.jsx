@@ -1,6 +1,7 @@
 import ProductCardCartButton from "../../common/ProductCardCartButton";
 import React, { useEffect, useState, useCallback, useContext } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
+import SectionSkeleton from "../../common/SectionSkeleton";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
 import { useNavigate, useLocation } from "react-router-dom";
 import "swiper/css";
@@ -8,13 +9,14 @@ import "swiper/css/pagination";
 import "swiper/css/navigation";
 import "../../../styles/BestSellers.css";
 import "../../../App.css";
-import Loader from "../../common/Loader";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import bagIcon from "../../../assets/bag.svg";
 import tick from "../../../assets/tick.svg";
 import { FaHeart, FaRegHeart, FaChevronDown, FaTimes, FaCheck } from "react-icons/fa";
+import SliderNavButtons from "../../common/SliderNavButtons";
+import useSwiperNav from "../../../hooks/useSwiperNav";
 import { UserContext } from "../../../context/UserContext";
 import { CartContext } from "../../../context/CartContext";
 
@@ -74,6 +76,7 @@ const BestSellers = () => {
     const [selectedVariantType, setSelectedVariantType] = useState("color");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const { swiperInstance, navState, swiperNavProps } = useSwiperNav();
 
     const navigate = useNavigate();
     const location = useLocation();
@@ -647,7 +650,7 @@ const BestSellers = () => {
 
     // ===================== RENDER =====================
     return (
-        <div className="container-fluid my-4 position-relative margin-left-rights pb-0 mb-0">
+        <div id="home-bestsellers" className="container-fluid my-4 position-relative margin-left-rights pb-0 mb-0 jy-fade">
             {/* <ToastContainer position="top-right" autoClose={3000} /> */}
 
             {/* ===================== OUT OF STOCK POPUP ===================== */}
@@ -755,14 +758,22 @@ const BestSellers = () => {
             )}
             {/* ===================== END OUT OF STOCK POPUP ===================== */}
 
-            <h2 className="mb-3 text-left ms-lg-3 ps-lg-4 mb-2 mb-lg-4 best-seller-headings spacing fw-normal">
-                Best Sellers
-            </h2>
+            <div className="best-sellers-header d-flex align-items-center justify-content-between ms-lg-3 ps-lg-4 me-lg-3 pe-lg-4 mb-2 mb-lg-4">
+                <h2 className="mb-0 text-left best-seller-headings spacing fw-normal">
+                    Best Sellers
+                </h2>
+
+                {products.length > 0 && (
+                    <SliderNavButtons
+                        swiperInstance={swiperInstance}
+                        navState={navState}
+                        label="Best Sellers"
+                    />
+                )}
+            </div>
 
             {loading && (
-                <div className="text-center">
-                    <Loader text="Loading best sellers..." height={120} />
-                </div>
+                <SectionSkeleton size="products" cards={4} lines={2} label="Loading best sellers" />
             )}
 
             {error && (
@@ -777,11 +788,8 @@ const BestSellers = () => {
             {products.length > 0 ? (
                 <div className="mobile-responsive-code position-relative">
                     <Swiper
-                        modules={[Autoplay, Navigation]}
-                        navigation={{
-                            nextEl: '.swiper-button-next',
-                            prevEl: '.swiper-button-prev',
-                        }}
+                        modules={[Autoplay]}
+                        {...swiperNavProps}
                         breakpoints={{
                             300: { slidesPerView: 2, spaceBetween: 10 },
                             576: { slidesPerView: 2.5, spaceBetween: 15 },

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
+import SectionSkeleton from "../../common/SectionSkeleton";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import Loader from "../../common/Loader";
 import quizMobileBanner from "../../../assets/quiz_mobile_banner.png";
 import "../../../styles/Build.css";
 
@@ -66,11 +66,7 @@ const FeatureBanners = () => {
 
   if (loading) {
     return (
-      <section className="py-5">
-        <div className="container text-center">
-          <Loader text="Loading banners..." height={100} />
-        </div>
-      </section>
+      <SectionSkeleton size="build" variant="banner" label="Loading banners" />
     );
   }
 
@@ -79,7 +75,7 @@ const FeatureBanners = () => {
   }
 
   return (
-    <section className="feature-banners py-2 px-4 bg-white">
+    <section className="feature-banners py-2 px-4 bg-white jy-fade jy-size--build">
       <div className="container-fluid-lg p-0">
         {banners.map((banner, index) => (
           <div
