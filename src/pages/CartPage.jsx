@@ -1049,6 +1049,17 @@ const CartPage = () => {
     return [];
   }, [cartData?.cart, selectedCartItemIds, lastAddedSelectableItem]);
 
+  // Offers (multi-buy etc.) are worked out by the backend for the selected items only.
+  // Empty key = everything selected, so the backend uses the whole cart.
+  const selectionKey = useMemo(() => {
+    if (!cartData?.cart?.length || !selectedCartItems.length) return "";
+    if (selectedCartItems.length === cartData.cart.length) return "";
+    return selectedCartItems.map((i) => i.cartItemId).sort().join(",");
+  }, [cartData?.cart, selectedCartItems]);
+  const selectionKeyRef = useRef("");
+  selectionKeyRef.current = selectionKey;
+  const lastSentSelectionRef = useRef("");
+
   // Sync selected IDs when cart loads: default the last item added to cart
   useEffect(() => {
     if (!cartData?.cart?.length) return;
@@ -1190,7 +1201,8 @@ const CartPage = () => {
       const orig = item.selectedVariant?.originalPrice || item.price;
       const mrp = (orig && orig > item.price) ? orig : item.price;
       bagMrp += mrp * item.quantity;
-      subTotal += item.subTotal;
+      // price after BOGO / multi-buy for the selected items
+      subTotal += Math.max(0, item.subTotal - (item.promoDiscount || 0));
     }
 
     const bagDiscount = Math.max(0, bagMrp - subTotal);
@@ -1361,6 +1373,11 @@ const CartPage = () => {
       // Always append pointsToUse to sync backend state with frontend state
       queryParams.append("pointsToUse", finalPoints);
 
+      // Selected items, so offers are worked out on what's actually being bought
+      const sentSelection = selectionKeyRef.current;
+      lastSentSelectionRef.current = sentSelection;
+      if (sentSelection) queryParams.append("selected", sentSelection);
+
       const queryString = queryParams.toString();
       const url = queryString ? `${API_BASE}/summary?${queryString}` : `${API_BASE}/summary?t=${Date.now()}`;
       const res = await fetch(url, { cache: "no-store", credentials: "include" });
@@ -1398,6 +1415,8 @@ const CartPage = () => {
           quantity: item.quantity || 1,
           price,
           subTotal: item.itemTotal || price * (item.quantity || 1),
+          // BOGO / multi-buy saving the backend put on this line
+          promoDiscount: Number(item.promoDiscount) || 0,
           discounts,
           stockStatus: item.stockStatus || (variant.stock > 0 ? "in_stock" : "out_of_stock"),
           stockMessage: item.stockMessage || "",
@@ -1435,6 +1454,7 @@ const CartPage = () => {
         payable: p.payable || 0, appliedCoupon: data.appliedCoupon || null,
         applicableCoupons: data.applicableCoupons || [], inapplicableCoupons: data.inapplicableCoupons || [],
         promotions: data.appliedPromotions || [], totalSavings: p.totalSavings || 0,
+        multiBuyOffers: data.multiBuyOffers || [],
         savingsMessage: p.savingsMessage || "", grandTotal: data.grandTotal || p.payable || 0,
         shippingMessage: p.shippingMessage || "",
         wallet: mappedWallet,
@@ -1539,6 +1559,17 @@ const CartPage = () => {
   };
 
   // ── fetch recommendations ───────────────────────────────────────────────────
+  // Re-price offers when the customer changes which items are selected.
+  useEffect(() => {
+    if (!cartData) return;
+    if (selectionKey === lastSentSelectionRef.current) return;
+    const timer = setTimeout(() => {
+      fetchCart(localStorage.getItem("appliedCoupon"), true);
+    }, 300);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectionKey]);
+
   const fetchRecommendations = async () => {
     try {
       setRecoLoading(true);
@@ -2157,7 +2188,14 @@ const CartPage = () => {
                         <span className={`px-2 ${item.stockStatus === "out_of_stock" ? "text-muted text-decoration-line-through" : ""} page-title-main-name`}>{item.quantity}</span>
                         <button className="btn btn-sm btn-outline-secondary page-title-main-name" style={{ border: "none", background: "#FFF", boxShadow: "none" }} onClick={() => handleQuantityChange(item.cartItemId, item.quantity + 1)} disabled={item.stockStatus === "out_of_stock"}>+</button>
                       </div>
-                      <span className={`fw-bold page-title-main-name ${item.stockStatus === "out_of_stock" ? "text-muted" : ""}`}>₹{item.subTotal.toFixed(2)}</span>
+                      {item.promoDiscount > 0 && isSelected ? (
+                        <span className="d-inline-flex flex-column align-items-end page-title-main-name">
+                          <span className="text-muted text-decoration-line-through small">₹{item.subTotal.toFixed(2)}</span>
+                          <span className="fw-bold">₹{Math.max(0, item.subTotal - item.promoDiscount).toFixed(2)}</span>
+                        </span>
+                      ) : (
+                        <span className={`fw-bold page-title-main-name ${item.stockStatus === "out_of_stock" ? "text-muted" : ""}`}>₹{item.subTotal.toFixed(2)}</span>
+                      )}
                       <button onClick={() => handleShowConfirm(item)} className="btn btn-outline-danger" title="Remove item from cart">
                         <i className="bi bi-trash3"></i>
                       </button>
@@ -2390,6 +2428,26 @@ const CartPage = () => {
                     <span className="page-title-main-name">-₹{summaryPricing.bagDiscount?.toFixed(2) || "0.00"}</span>
                   </div>
                 )}
+                {(cartData?.multiBuyOffers || []).map((offer) => {
+                  // Offers come back for the selected items, so they match what checkout charges.
+                  const showApplied = Boolean(offer.applied);
+                  if (!showApplied && !offer.next) return null;
+                  return (
+                    <div key={offer.promoId} className="margin-left-right-repert mb-2 small page-title-main-name">
+                      {showApplied && (
+                        <div className="text-success">
+                          <i className="bi bi-tag-fill me-1" aria-hidden="true"></i>{offer.applied.message}
+                        </div>
+                      )}
+                      {offer.next && (
+                        <div className="text-muted">
+                          <i className="bi bi-plus-circle me-1" aria-hidden="true"></i>{offer.next.message}
+                          {offer.name ? <> ({offer.name})</> : null}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
                 <div className="d-flex justify-content-between align-items-start mb-1 shipping-margin-left-right">
                   <div className="d-block">
                     <span className="page-title-main-name">Shipping :</span>
