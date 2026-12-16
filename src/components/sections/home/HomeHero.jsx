@@ -251,44 +251,62 @@ const TRY_ON_SHADES = [
 const AI_LAB_TOOLS = [
   {
     id: "concierge",
+    toolId: "ai-beauty-concierge",
     label: "24/7 Beauty Advisor",
     metric: "Instant chat guidance",
     status: "Online · Ready to assist",
+    color: "#2563EB",
+    bg: "#EFF6FF",
     icon: MessageSquare,
   },
   {
     id: "routine",
+    toolId: "skincare-routine-builder",
     label: "AM/PM Regimen",
     metric: "4-step custom routine",
     status: "Tailored to combination skin",
+    color: "#7C3AED",
+    bg: "#F5F3FF",
     icon: Wand2,
   },
   {
     id: "ingredients",
+    toolId: "ingredient-compatibility",
     label: "Allergen & Safety Scan",
     metric: "100% clean check",
     status: "Zero harsh irritants detected",
+    color: "#059669",
+    bg: "#ECFDF5",
     icon: FlaskConical,
   },
   {
     id: "tryon",
+    toolId: "ai-virtual-try-on",
     label: "Live AR Try-On",
     metric: "60 FPS camera preview",
     status: "Real-time shade rendering",
+    color: "#E11D48",
+    bg: "#FFF1F2",
     icon: Camera,
   },
   {
     id: "shade",
+    toolId: "foundation-shade-finder",
     label: "Precision Shade Match",
     metric: "98% tone accuracy",
     status: "Light-medium · Neutral undertone",
+    color: "#D97706",
+    bg: "#FFFBEB",
     icon: Palette,
   },
   {
     id: "quiz",
+    toolId: "smart-beauty-quiz",
     label: "Skin Profile Quiz",
     metric: "60-second diagnostic",
     status: "Personalized picks unlocked",
+    color: "#0D9488",
+    bg: "#F0FDFA",
     icon: ClipboardList,
   },
 ];
@@ -372,7 +390,7 @@ function AiLabVisual({ onSelectTool }) {
       <div className="jh-orbit">
         <div className="jh-orbit-ring" aria-hidden="true" />
 
-        <div className="jh-orbit-center" onClick={onSelectTool}>
+        <div className="jh-orbit-center" onClick={() => onSelectTool(activeTool.toolId)}>
           <span className="jh-orbit-center__badge">
             <Sparkles size={12} strokeWidth={2.2} />
             AI Lab
@@ -386,7 +404,10 @@ function AiLabVisual({ onSelectTool }) {
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.25 }}
             >
-              <span className="jh-orbit-center__icon">
+              <span
+                className="jh-orbit-center__icon"
+                style={{ background: activeTool.bg, color: activeTool.color }}
+              >
                 <ActiveIcon size={20} strokeWidth={1.9} />
               </span>
               <span className="jh-orbit-center__title">{activeTool.label}</span>
@@ -404,12 +425,17 @@ function AiLabVisual({ onSelectTool }) {
               <div
                 key={tool.id}
                 className="jh-orbit-arm"
-                style={{ "--angle": `${angle}deg` }}
+                style={{
+                  "--angle": `${angle}deg`,
+                  "--bloom-delay": `${idx * 65}ms`,
+                  "--node-color": tool.color,
+                  "--node-bg": tool.bg,
+                }}
               >
                 <div className="jh-orbit-counter">
                   <button
                     type="button"
-                    onClick={onSelectTool}
+                    onClick={() => onSelectTool(tool.toolId)}
                     onMouseEnter={() => setHighlightIdx(idx)}
                     className={`jh-orbit-node${isHighlighted ? " is-active" : ""}`}
                     title={tool.label}
@@ -434,6 +460,7 @@ export default function HomeHero() {
   const heroRef = useRef(null);
   const match = useRotatingMatch(heroRef);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [isDotsHovered, setIsDotsHovered] = useState(false);
 
   const totalSlides = 3;
 
@@ -446,7 +473,7 @@ export default function HomeHero() {
   }, []);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return undefined;
+    if (prefersReducedMotion() || isDotsHovered) return undefined;
     const timer = window.setTimeout(() => {
       if (!document.hidden) {
         setActiveSlide((prev) => (prev + 1) % totalSlides);
@@ -454,7 +481,7 @@ export default function HomeHero() {
     }, SLIDE_INTERVAL_MS);
 
     return () => window.clearTimeout(timer);
-  }, [activeSlide]);
+  }, [activeSlide, isDotsHovered]);
 
   const openShadeFinder = (e) => {
     e.preventDefault();
@@ -467,6 +494,13 @@ export default function HomeHero() {
   const openAiLab = (e) => {
     if (e) e.preventDefault();
     navigate("/ai-beauty-lab");
+  };
+
+  const openAiTool = (toolId) => {
+    navigate(`/ai-beauty-lab#${toolId}`);
+    window.setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("scroll-to-ai-tool", { detail: toolId }));
+    }, 100);
   };
 
   const openVirtualTryOn = (e) => {
@@ -635,14 +669,20 @@ export default function HomeHero() {
                   </div>
                 </div>
 
-                <AiLabVisual onSelectTool={openAiLab} />
+                <AiLabVisual onSelectTool={openAiTool} />
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
         <div className="jh-slider-controls">
-          <div className="jh-slider-dots" role="tablist" aria-label="Hero slides">
+          <div
+            className="jh-slider-dots"
+            role="tablist"
+            aria-label="Hero slides"
+            onMouseEnter={() => setIsDotsHovered(true)}
+            onMouseLeave={() => setIsDotsHovered(false)}
+          >
             {["Shade Finder", "Virtual Try-On", "AI Beauty Lab"].map((label, idx) => (
               <button
                 key={label}
@@ -657,7 +697,10 @@ export default function HomeHero() {
                   <span
                     key={`prog-${activeSlide}`}
                     className="jh-slider-dot__progress"
-                    style={{ "--duration": `${SLIDE_INTERVAL_MS}ms` }}
+                    style={{
+                      "--duration": `${SLIDE_INTERVAL_MS}ms`,
+                      animationPlayState: isDotsHovered ? "paused" : "running",
+                    }}
                   />
                 )}
               </button>

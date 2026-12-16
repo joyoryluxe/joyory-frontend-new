@@ -1193,7 +1193,6 @@ const Header = ({ hideCategories = false }) => {
           <div
             className="search-box-expandable d-flex align-items-center page-title-main-name ms-auto me-3"
             ref={headerSearchRef}
-            style={{ borderRadius: 0 }}
           >
             <form onSubmit={handleSearchSubmit} className="d-flex align-items-center w-100" style={{ margin: 0, padding: "0 10px" }}>
               <img src={search} alt="search" onClick={handleSearchSubmit} style={{ cursor: "pointer", width: 20, height: 20 }} />
@@ -1363,6 +1362,7 @@ const Header = ({ hideCategories = false }) => {
                             }}
                             style={{
                               padding: "10px 25px",
+                              borderRadius: "999px",
                               background: "#fff",
                               color: "#000",
                               borderRadius: "3px",

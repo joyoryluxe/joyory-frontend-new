@@ -84,16 +84,17 @@ const FeatureBanners = () => {
             onClick={() => handleBannerClick(banner)}
             style={{ cursor: "pointer" }}
           >
-            <div className="border-0 overflow-hidden">
+            <div className="border-0 overflow-hidden" style={{ borderRadius: "24px" }}>
               <div className="row g-0">
                 <div className="col-12">
-                  <div className="quiz-banner-image-wrapper d-flex justify-content-center">
+                  <div className="quiz-banner-image-wrapper d-flex justify-content-center" style={{ borderRadius: "24px", overflow: "hidden" }}>
                     <picture className="w-100 h-100">
                       <source media="(max-width: 768px)" srcSet={quizMobileBanner} />
                       <img
                         src={getBannerImage(banner)}
                         alt={banner.title || "Feature"}
                         className="w-100 img-fluid quiz-banner-image"
+                        style={{ borderRadius: "24px" }}
                         onError={(e) => {
                           e.target.src = "/placeholder-banner.jpg";
                           e.target.style.objectFit = "contain";

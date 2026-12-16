@@ -239,15 +239,17 @@ const BannerSlider = () => {
             <SwiperSlide key={banner._id}>
               <div 
                 className="banner-slide position-relative overflow-hidden cursor-pointer"
+                style={{ borderRadius: "24px" }}
                 onClick={() => handleBannerClick(banner.buttonLink)}
               >
-                <div className="shade-banner-image-wrapper d-flex justify-content-center">
+                <div className="shade-banner-image-wrapper d-flex justify-content-center" style={{ borderRadius: "24px", overflow: "hidden" }}>
                   <picture className="w-100 h-100">
                     <source media="(max-width: 768px)" srcSet={shadeFinderMobileBanner} />
                     <img
                       src={banner.image}
                       alt={banner.title || "Shade Finder"}
                       className="img-fluid w-100 margin-left-for-Virtualtryonhome shade-banner-image"
+                      style={{ borderRadius: "24px" }}
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.src = "https://via.placeholder.com/1920x600/764ba2/ffffff?text=Shade+Finder";

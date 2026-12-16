@@ -1792,19 +1792,7 @@
 }
 
 
-/* ---------- Sharp Corners (Remove Border Radius on Slides, Buttons & Cards) ---------- */
 
-.jh-panel,
-.jh-ar-frame,
-.jh-ar-corners,
-.jh-btn,
-.jh-tool,
-.jh-tool__face,
-.jh-tool__front,
-.jh-tool__back,
-.jh-tool__cta {
-  border-radius: 0 !important;
-}
 
 
 /* Left-align slider dots & enable grab cursor for mouse/touch swipe */
@@ -1847,11 +1835,27 @@
 }
 
 
-/* Subtle radius on AR frame */
-.jh-ar-frame {
-  border-radius: 16px !important;
+
+
+
+/* ---------- Slide 3: Relevant Icon Colors & Center-Bloom Entrance ---------- */
+
+.jh-orbit-arm {
+  animation: jh-orbit-bloom 0.65s cubic-bezier(0.2, 0.85, 0.25, 1) var(--bloom-delay, 0ms) both;
 }
 
-.jh-ar-corners {
-  border-radius: 12px !important;
+@keyframes jh-orbit-bloom {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(0) scale(0.25) rotate(calc(var(--angle) * -1));
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(calc(var(--orbit-radius) * -1)) scale(1) rotate(calc(var(--angle) * -1));
+  }
+}
+
+.jh-orbit-node__icon {
+  background: var(--node-bg, rgba(31, 78, 121, 0.1));
+  color: var(--node-color, var(--jh-blue));
 }
