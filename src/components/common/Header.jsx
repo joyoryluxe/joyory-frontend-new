@@ -1362,6 +1362,7 @@ const Header = ({ hideCategories = false }) => {
                             }}
                             style={{
                               padding: "10px 25px",
+                              borderRadius: "999px",
                               background: "#fff",
                               color: "#000",
                               borderRadius: "3px",

@@ -179,15 +179,16 @@ const Virtualtryonhome = () => {
                 <div
                   className="banner-slide position-relative overflow-hidden"
                   onClick={handleSlideClick}
-                  style={{ cursor: 'pointer' }}
+                  style={{ cursor: 'pointer', borderRadius: '24px' }}
                 >
-                  <div className="vto-banner-image-wrapper d-flex justify-content-center">
+                  <div className="vto-banner-image-wrapper d-flex justify-content-center" style={{ borderRadius: "24px", overflow: "hidden" }}>
                     <picture className="w-100 h-100">
                       <source media="(max-width: 768px)" srcSet={vtoMobileBanner} />
                       <img
                         src={banner.image}
                         alt={banner.title || "Virtual Try On"}
                         className="img-fluid w-100 margin-left-for-Virtualtryonhome vto-banner-image"
+                        style={{ borderRadius: "24px" }}
                         loading="lazy"
                         onError={(e) => {
                           e.currentTarget.src = "https://via.placeholder.com/1920x600/667eea/ffffff?text=Virtual+Try+On";
