@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../../styles/Footer.css";
 import logo from "../../assets/logo.png";
-import mastercard from "../../assets/footer.png";
 import axiosInstance from "../../utils/axiosInstance.js";
 import instagram from "../../assets/instagram.svg";
 import facebook from "../../assets/facebook.svg";
@@ -319,8 +318,33 @@ const Footer = () => {
 
         <div className="footer-bottom">
           <p>© 2025. All Rights Are Reserved by Joyory</p>
-          <div className="payment-icons">
-            <img src={mastercard} alt="Payment Methods" className="img-fluid" />
+          <div className="payment-icons d-flex align-items-center flex-wrap gap-2" aria-label="Payment Methods">
+            <svg width="42" height="26" viewBox="0 0 42 26" role="img" aria-label="Mastercard">
+              <rect width="42" height="26" rx="4" fill="#FFFFFF" />
+              <circle cx="16.5" cy="13" r="7" fill="#EB001B" />
+              <circle cx="25.5" cy="13" r="7" fill="#F79E1B" fillOpacity="0.9" />
+            </svg>
+            <svg width="46" height="26" viewBox="0 0 46 26" role="img" aria-label="Apple Pay">
+              <rect width="46" height="26" rx="4" fill="#FFFFFF" stroke="#14171A" strokeWidth="0.75" />
+              <path d="M15.4 9.6c.4-.5.7-1.2.6-1.9-.6 0-1.3.4-1.7.9-.4.4-.7 1.1-.6 1.8.7.1 1.3-.3 1.7-.8zm.6 1c-.9-.1-1.7.5-2.1.5-.5 0-1.1-.5-1.9-.5-1 0-1.9.6-2.4 1.5-1 1.8-.3 4.4.7 5.8.5.7 1.1 1.5 1.8 1.4.7 0 1-.5 1.9-.5.9 0 1.1.5 1.9.5.8 0 1.3-.7 1.8-1.4.6-.8.8-1.6.8-1.7 0 0-1.5-.6-1.5-2.3 0-1.4 1.2-2.1 1.2-2.2-.7-1-1.7-1.1-2.2-1.1z" fill="#14171A" />
+              <text x="29" y="16.5" textAnchor="middle" fontSize="10" fontWeight="600" fontFamily="system-ui, -apple-system, sans-serif" fill="#14171A">Pay</text>
+            </svg>
+            <svg width="44" height="26" viewBox="0 0 44 26" role="img" aria-label="Visa">
+              <rect width="44" height="26" rx="4" fill="#FFFFFF" />
+              <text x="22" y="16.8" textAnchor="middle" fontSize="10.5" fontWeight="800" fontStyle="italic" fontFamily="system-ui, sans-serif" fill="#1A1F71">VISA</text>
+            </svg>
+            <svg width="44" height="26" viewBox="0 0 44 26" role="img" aria-label="American Express">
+              <rect width="44" height="26" rx="4" fill="#006FCF" />
+              <text x="22" y="16.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fontFamily="system-ui, sans-serif" fill="#FFFFFF">AMEX</text>
+            </svg>
+            <svg width="42" height="26" viewBox="0 0 42 26" role="img" aria-label="PayPal">
+              <rect width="42" height="26" rx="4" fill="#FFFFFF" />
+              <text x="21" y="17" textAnchor="middle" fontSize="11.5" fontWeight="800" fontStyle="italic" fontFamily="system-ui, sans-serif" fill="#003087">P<tspan fill="#0079C1">P</tspan></text>
+            </svg>
+            <svg width="74" height="26" viewBox="0 0 74 26" role="img" aria-label="Clearpay">
+              <rect width="74" height="26" rx="13" fill="#B2FCE4" />
+              <text x="37" y="16.5" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="system-ui, sans-serif" fill="#14171A">clearpay</text>
+            </svg>
           </div>
 
 

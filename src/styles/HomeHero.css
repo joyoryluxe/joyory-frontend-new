@@ -868,3 +868,990 @@
     scroll-margin-top: 140px;
   }
 }
+
+
+/* ---------- Hero Slider & New Slides ---------- */
+
+.jh-panel {
+  flex-direction: column;
+}
+
+.jh-ambient-glow {
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(31, 78, 121, 0.09) 0%, rgba(31, 78, 121, 0) 70%);
+  pointer-events: none;
+  animation: jh-glow-drift 9s ease-in-out infinite alternate;
+}
+
+@keyframes jh-glow-drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(-36px, 24px) scale(1.08);
+  }
+}
+
+.jh-slide {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  width: 100%;
+  min-height: clamp(500px, 60vh, 620px);
+  z-index: 1;
+}
+
+.jh-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(31, 78, 121, 0.08);
+  border: 1px solid rgba(31, 78, 121, 0.14);
+  color: var(--jh-blue);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Slider Controls */
+.jh-slider-controls {
+  position: absolute;
+  left: clamp(32px, 5.5vw, 80px);
+  right: clamp(24px, 4.8vw, 70px);
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.jh-slider-dots,
+.jh-slider-arrows {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.jh-slider-dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(31, 78, 121, 0.22);
+  cursor: pointer;
+  overflow: hidden;
+  transition: width 0.35s var(--jh-ease), background-color 0.25s ease;
+}
+
+.jh-slider-dot.is-active {
+  width: 44px;
+  background: rgba(31, 78, 121, 0.2);
+}
+
+.jh-slider-dot__progress {
+  position: absolute;
+  inset: 0;
+  background: var(--jh-blue);
+  transform-origin: left center;
+  animation: jh-dot-fill var(--duration, 6500ms) linear forwards;
+}
+
+@keyframes jh-dot-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.jh-slider-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--jh-line);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(8px);
+  color: var(--jh-ink);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--jh-ease), border-color 0.2s ease;
+}
+
+.jh-slider-arrow:hover {
+  background: var(--jh-blue);
+  border-color: var(--jh-blue);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* Shared Right Visual Container */
+.jh-visual {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px clamp(24px, 4.8vw, 70px) 64px 20px;
+}
+
+/* Slide 2: Virtual Try-On AR Frame */
+.jh-ar-frame {
+  position: relative;
+  width: min(360px, 100%);
+  height: 340px;
+  border-radius: 24px;
+  background: linear-gradient(155deg, #ffffff 0%, #e8eff6 100%);
+  border: 1px solid rgba(31, 78, 121, 0.14);
+  box-shadow: 0 24px 48px -20px rgba(20, 23, 26, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.jh-ar-corners {
+  position: absolute;
+  inset: 18px;
+  border: 1px dashed rgba(31, 78, 121, 0.2);
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.jh-ar-scanline {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--jh-blue), transparent);
+  opacity: 0.55;
+  animation: jh-scan 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes jh-scan {
+  0%, 100% {
+    top: 22px;
+    opacity: 0.2;
+  }
+  50% {
+    top: calc(100% - 24px);
+    opacity: 0.75;
+  }
+}
+
+.jh-ar-face-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(31, 78, 121, 0.06) 0%, transparent 70%);
+}
+
+.jh-ar-face-icon {
+  width: 112px;
+  height: 112px;
+  color: var(--jh-blue);
+  opacity: 0.82;
+}
+
+.jh-ar-lip-tint {
+  position: absolute;
+  bottom: 46px;
+  width: 34px;
+  height: 11px;
+  border-radius: 999px;
+  opacity: 0.85;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.jh-ar-node {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--jh-blue);
+  box-shadow: 0 0 0 4px rgba(31, 78, 121, 0.14);
+  animation: jh-pulse-node 2.4s ease-in-out infinite;
+}
+
+.jh-ar-node--1 { top: 34px; left: 32px; animation-delay: 0s; }
+.jh-ar-node--2 { top: 44px; right: 26px; animation-delay: 0.6s; }
+.jh-ar-node--3 { bottom: 38px; left: 44px; animation-delay: 1.2s; }
+
+@keyframes jh-pulse-node {
+  0%, 100% { transform: scale(0.9); opacity: 0.65; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+.jh-ar-shades {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--jh-line);
+}
+
+.jh-ar-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--swatch);
+  transition: transform 0.3s var(--jh-ease), box-shadow 0.3s ease;
+}
+
+.jh-ar-swatch.is-active {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--jh-blue);
+}
+
+.jh-ar-badge {
+  position: absolute;
+  top: 28px;
+  right: clamp(20px, 4vw, 56px);
+}
+
+/* Slide 3: AI Beauty Lab Interactive Hub */
+.jh-ailab-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.jh-ailab-hub {
+  position: relative;
+  padding: 22px 24px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 242, 249, 0.92) 100%);
+  border: 1px solid rgba(31, 78, 121, 0.14);
+  box-shadow: 0 24px 48px -22px rgba(20, 23, 26, 0.16);
+  backdrop-filter: blur(10px);
+}
+
+.jh-ailab-hub__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.jh-ailab-hub__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--jh-blue);
+}
+
+.jh-ailab-hub__pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+  animation: jh-pulse-node 2s ease-in-out infinite;
+}
+
+.jh-ailab-hub__content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 68px;
+}
+
+.jh-ailab-hub__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--jh-blue);
+  color: #fff;
+  box-shadow: 0 10px 20px -10px rgba(31, 78, 121, 0.55);
+}
+
+.jh-ailab-hub__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.jh-ailab-hub__label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--jh-ink);
+  line-height: 1.25;
+}
+
+.jh-ailab-hub__metric {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--jh-blue);
+}
+
+.jh-ailab-hub__status {
+  font-size: 12px;
+  color: var(--jh-muted);
+}
+
+.jh-ailab-hub__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(31, 78, 121, 0.08);
+}
+
+.jh-ailab-hub__bars span {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(31, 78, 121, 0.22), rgba(31, 78, 121, 0.06));
+}
+
+.jh-ailab-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jh-ailab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 78, 121, 0.12);
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--jh-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.jh-ailab-pill.is-active {
+  background: var(--jh-blue);
+  border-color: var(--jh-blue);
+  color: #fff;
+  box-shadow: 0 10px 20px -10px rgba(31, 78, 121, 0.45);
+}
+
+@media (max-width: 960px) {
+  .jh-slide {
+    flex-direction: column;
+    min-height: auto;
+  }
+
+  .jh-copy {
+    width: 100%;
+    padding: 36px 24px 20px;
+  }
+
+  .jh-visual {
+    padding: 12px 24px 72px;
+  }
+
+  .jh-ar-badge {
+    position: static;
+    margin-top: 12px;
+  }
+
+  .jh-tryon-visual {
+    flex-direction: column;
+  }
+
+  .jh-slider-controls {
+    left: 24px;
+    right: 24px;
+    bottom: 18px;
+  }
+}
+
+@media (max-width: 560px) {
+  .jh-ailab-hub {
+    padding: 18px;
+  }
+
+  .jh-ailab-pill {
+    font-size: 11.5px;
+    padding: 8px 12px;
+  }
+}
+
+
+/* ---------- Photo Frames for Slides 2 & 3 ---------- */
+
+.jh-photo-frame {
+  position: relative;
+  width: min(460px, 100%);
+  height: clamp(320px, 44vh, 420px);
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(31, 78, 121, 0.14);
+  box-shadow: 0 26px 52px -22px rgba(20, 23, 26, 0.24);
+  background: #fff;
+}
+
+.jh-photo-frame--ailab {
+  cursor: pointer;
+  width: min(520px, 100%);
+  height: clamp(340px, 48vh, 460px);
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 28px 56px -24px rgba(20, 23, 26, 0.22);
+}
+
+.jh-photo-frame--ailab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(242, 245, 248, 0.35) 0%, rgba(242, 245, 248, 0) 24%);
+  pointer-events: none;
+}
+
+.jh-photo-frame__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.7s var(--jh-ease);
+}
+
+.jh-photo-frame:hover .jh-photo-frame__img {
+  transform: scale(1.035);
+}
+
+.jh-photo-frame__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 23, 26, 0) 55%, rgba(20, 23, 26, 0.22) 100%);
+  pointer-events: none;
+}
+
+.jh-ar-shades--overlay {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  margin-top: 0;
+  z-index: 2;
+  backdrop-filter: blur(8px);
+}
+
+.jh-ailab-float {
+  position: absolute;
+  bottom: 44px;
+  left: 16px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.jh-ailab-float__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--jh-blue);
+  color: #fff;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 960px) {
+  .jh-photo-frame {
+    height: 300px;
+  }
+
+  .jh-ailab-float {
+    position: static;
+    margin-top: 12px;
+  }
+
+  .jh-ailab-visual {
+    flex-direction: column;
+  }
+}
+
+
+/* ---------- Slide 3: Clockwise Circular AI Orbit ---------- */
+
+.jh-orbit {
+  --orbit-size: 350px;
+  --orbit-radius: 175px;
+  position: relative;
+  width: var(--orbit-size);
+  height: var(--orbit-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 18px 0;
+}
+
+.jh-orbit-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(31, 78, 121, 0.22);
+  box-shadow: inset 0 0 40px rgba(31, 78, 121, 0.05);
+  pointer-events: none;
+}
+
+.jh-orbit-center {
+  position: relative;
+  z-index: 3;
+  width: 158px;
+  height: 158px;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #ffffff 0%, #e9f0f7 100%);
+  border: 1px solid rgba(31, 78, 121, 0.16);
+  box-shadow: 0 20px 42px -18px rgba(31, 78, 121, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px;
+  cursor: pointer;
+}
+
+.jh-orbit-center__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--jh-blue);
+  margin-bottom: 6px;
+}
+
+.jh-orbit-center__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.jh-orbit-center__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--jh-blue);
+  color: #fff;
+  margin-bottom: 2px;
+}
+
+.jh-orbit-center__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--jh-ink);
+  line-height: 1.2;
+}
+
+.jh-orbit-center__metric {
+  font-size: 10.5px;
+  color: var(--jh-muted);
+  line-height: 1.2;
+}
+
+.jh-orbit-spinner {
+  position: absolute;
+  inset: 0;
+  animation: jh-orbit-cw 28s linear infinite;
+}
+
+.jh-orbit:hover .jh-orbit-spinner,
+.jh-orbit:hover .jh-orbit-counter {
+  animation-play-state: paused;
+}
+
+.jh-orbit-arm {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--angle)) translateY(calc(var(--orbit-radius) * -1)) rotate(calc(var(--angle) * -1));
+}
+
+.jh-orbit-counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  animation: jh-orbit-ccw 28s linear infinite;
+}
+
+.jh-orbit-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px 7px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 78, 121, 0.14);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 24px -12px rgba(20, 23, 26, 0.22);
+  color: var(--jh-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s var(--jh-ease);
+}
+
+.jh-orbit-node__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(31, 78, 121, 0.1);
+  color: var(--jh-blue);
+  flex: 0 0 auto;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.jh-orbit-node.is-active,
+.jh-orbit-node:hover {
+  background: var(--jh-blue);
+  border-color: var(--jh-blue);
+  color: #fff;
+  transform: scale(1.06);
+}
+
+.jh-orbit-node.is-active .jh-orbit-node__icon,
+.jh-orbit-node:hover .jh-orbit-node__icon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+@keyframes jh-orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes jh-orbit-ccw {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(-360deg);
+  }
+}
+
+@media (max-width: 960px) {
+  .jh-orbit {
+    --orbit-size: 290px;
+    --orbit-radius: 145px;
+    margin: 24px 0 12px;
+  }
+
+  .jh-orbit-center {
+    width: 132px;
+    height: 132px;
+    padding: 10px;
+  }
+
+  .jh-orbit-node {
+    padding: 6px 10px 6px 6px;
+    font-size: 10.5px;
+  }
+}
+
+@media (max-width: 520px) {
+  .jh-orbit-node__label {
+    display: none;
+  }
+
+  .jh-orbit-node {
+    padding: 4px;
+  }
+
+  .jh-orbit-node__icon {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+
+/* ---------- Mobile Uniform Height Across All 3 Slides ---------- */
+
+@media (max-width: 600px) {
+  .jh-ar-frame {
+    height: 178px;
+    border-radius: 18px;
+  }
+
+  .jh-ar-face-wrap {
+    width: 100px;
+    height: 100px;
+  }
+
+  .jh-ar-face-icon {
+    width: 66px;
+    height: 66px;
+  }
+
+  .jh-ar-lip-tint {
+    bottom: 26px;
+    width: 24px;
+    height: 8px;
+  }
+
+  .jh-ar-shades {
+    margin-top: 6px;
+    padding: 5px 10px;
+    gap: 8px;
+  }
+
+  .jh-ar-swatch {
+    width: 16px;
+    height: 16px;
+  }
+
+  .jh-ar-badge {
+    display: none;
+  }
+
+  .jh-orbit {
+    --orbit-size: 174px;
+    --orbit-radius: 87px;
+    margin: 8px 0 4px;
+  }
+
+  .jh-orbit-center {
+    width: 96px;
+    height: 96px;
+    padding: 6px;
+  }
+
+  .jh-orbit-center__badge {
+    font-size: 8px;
+    margin-bottom: 2px;
+  }
+
+  .jh-orbit-center__icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .jh-orbit-center__title {
+    font-size: 10px;
+  }
+
+  .jh-orbit-center__metric {
+    display: none;
+  }
+
+  .jh-orbit-node {
+    padding: 4px;
+  }
+
+  .jh-orbit-node__icon {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+
+@media (max-width: 600px) {
+  .jh-panel {
+    min-height: 470px;
+  }
+
+  .jh-ar-frame {
+    height: 146px;
+  }
+
+  .jh-ar-face-wrap {
+    width: 82px;
+    height: 82px;
+  }
+
+  .jh-ar-face-icon {
+    width: 54px;
+    height: 54px;
+  }
+
+  .jh-ar-lip-tint {
+    bottom: 20px;
+    width: 20px;
+    height: 7px;
+  }
+
+  .jh-orbit {
+    --orbit-size: 144px;
+    --orbit-radius: 72px;
+    margin: 6px 0 2px;
+  }
+
+  .jh-orbit-center {
+    width: 84px;
+    height: 84px;
+  }
+
+  .jh-orbit-center__icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .jh-orbit-center__title {
+    font-size: 9px;
+  }
+}
+
+
+/* Enforce exact dot pill dimensions on all devices (override global button styles) */
+.jh-slider-dot {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 10px !important;
+  width: 10px !important;
+  flex: 0 0 auto;
+}
+
+.jh-slider-dot.is-active {
+  width: 44px !important;
+}
+
+
+/* Center slider dots below the hero panel */
+.jh-slider-controls {
+  justify-content: center;
+  padding: 14px 0 0;
+}
+
+
+@media (max-width: 600px) {
+  .jh-slider-controls {
+    display: none;
+  }
+
+  .jh-panel {
+    height: 490px;
+    min-height: 490px;
+    max-height: 490px;
+  }
+
+  .jh-slide {
+    height: 100%;
+    min-height: 100%;
+  }
+}
+
+
+@media (max-width: 600px) {
+  .jh-link {
+    display: none;
+  }
+}
+
+
+/* ---------- Sharp Corners (Remove Border Radius on Slides, Buttons & Cards) ---------- */
+
+.jh-panel,
+.jh-ar-frame,
+.jh-ar-corners,
+.jh-btn,
+.jh-tool,
+.jh-tool__face,
+.jh-tool__front,
+.jh-tool__back,
+.jh-tool__cta {
+  border-radius: 0 !important;
+}
+
+
+/* Left-align slider dots & enable grab cursor for mouse/touch swipe */
+.jh-panel {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.jh-panel:active {
+  cursor: grabbing;
+}
+
+.jh-slider-controls {
+  justify-content: flex-start;
+  padding: 14px 0 0 clamp(32px, 5.5vw, 80px);
+}
+
+
+/* Pin slider dots in place on desktop; show centered at bottom on mobile */
+.jh-hero {
+  position: relative;
+}
+
+.jh-slider-controls {
+  position: absolute;
+  left: calc(var(--jh-gutter) + clamp(32px, 5.5vw, 80px));
+  bottom: 44px;
+  padding: 0;
+  z-index: 5;
+}
+
+@media (max-width: 600px) {
+  .jh-slider-controls {
+    display: flex !important;
+    position: static;
+    justify-content: center;
+    padding: 12px 0 0;
+  }
+}
+
+
+/* Subtle radius on AR frame */
+.jh-ar-frame {
+  border-radius: 16px !important;
+}
+
+.jh-ar-corners {
+  border-radius: 12px !important;
+}
