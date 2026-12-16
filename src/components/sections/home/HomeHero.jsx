@@ -49,6 +49,7 @@ const prefersReducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 // Same destinations the rest of the site uses for these tools.
+const SHADE_FINDER_ID = "foundation-shade-finder";
 const SHADE_FINDER_PATH = "/shadefinder";
 const TRY_ON_PATH = "/Mainvirtualtryon";
 const SKIN_TYPES_ANCHOR = "shop-by-skin-type";
@@ -455,6 +456,7 @@ function AiLabVisual({ onSelectTool }) {
 }
 
 export default function HomeHero() {
+  const navigate = useNavigate();
   const heroRef = useRef(null);
   const match = useRotatingMatch(heroRef);
   const [activeSlide, setActiveSlide] = useState(0);

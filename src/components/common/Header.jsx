@@ -1365,7 +1365,6 @@ const Header = ({ hideCategories = false }) => {
                               borderRadius: "999px",
                               background: "#fff",
                               color: "#000",
-                              borderRadius: "3px",
                               fontSize: "12px",
                               cursor: "pointer",
                               border: "1px solid #c1c1c1c1",
