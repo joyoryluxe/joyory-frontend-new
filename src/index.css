@@ -86,7 +86,7 @@ body.modal-open,
 }
 
 .hero-slider-image-responsive {
-    margin-top: 0px !important;
+    margin-top: 50px !important;
 }
 
 @media (max-width:1028px) {
