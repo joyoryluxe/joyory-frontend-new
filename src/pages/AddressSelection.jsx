@@ -73,9 +73,13 @@ const AddressSelection = () => {
   // Optional state for inline error message
   const [addressError, setAddressError] = useState("");
 
+  // Reload only when the login state itself changes (not on every background session check),
+  // so the address form isn't reset while someone is typing.
+  const isLoggedIn = Boolean(user && !user.guest && user.authenticated);
+
   useEffect(() => {
     if (authLoading) return;
-    if (!user || user.guest || !user.authenticated) return;
+    if (!isLoggedIn) return;
 
     if (location.state?.priceDetails) {
       setPriceDetails({
@@ -104,7 +108,7 @@ const AddressSelection = () => {
     }
 
     loadProfileAndAddresses();
-  }, [authLoading, user]);
+  }, [authLoading, isLoggedIn]);
 
   const loadProfileAndAddresses = async () => {
     try {
@@ -127,15 +131,16 @@ const AddressSelection = () => {
       const prof = data.profile || {};
       setProfile(prof);
 
-      setNewAddress({
-        name: prof.name || "",
-        phone: prof.phone || "",
-        email: prof.email || "",
-        addressLine1: "",
-        city: "",
-        state: "",
-        pincode: "",
-      });
+      // Prefill from the profile, but keep anything already typed into the form
+      setNewAddress((prev) => ({
+        name: prev.name || prof.name || "",
+        phone: prev.phone || prof.phone || "",
+        email: prev.email || prof.email || "",
+        addressLine1: prev.addressLine1 || "",
+        city: prev.city || "",
+        state: prev.state || "",
+        pincode: prev.pincode || "",
+      }));
 
       const addressesWithProfile = (data.addresses || []).map((addr) => ({
         ...addr,
@@ -149,7 +154,9 @@ const AddressSelection = () => {
 
       // ✅ Auto-select first address if available
       if (addressesWithProfile.length > 0) {
-        setSelectedAddressId(addressesWithProfile[0]._id);
+        setSelectedAddressId((prevId) =>
+          prevId && addressesWithProfile.some((a) => a._id === prevId) ? prevId : addressesWithProfile[0]._id
+        );
       }
     } catch (err) {
       console.error(err.message);
