@@ -1,4 +1,5 @@
 import ProductCardCartButton from "../components/common/ProductCardCartButton";
+import { onProductLinkClick, productLinkStyle } from "../utils/productLink";
 /* BrandPage – Fully aligned with ProductPage filter sidebar */
 import React, {
   useState,
@@ -1001,7 +1002,7 @@ export default function BrandPage() {
               }}
               style={{ cursor: showOutOfStock ? 'pointer' : 'pointer', position: 'relative' }}
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={img}
                 alt={`${pageTitle ? `${pageTitle} ` : ""}${prod.name}${prod.size ? ` ${prod.size}` : ""}`}
                 className="foryou-img img-fluid"
@@ -1125,10 +1126,12 @@ export default function BrandPage() {
                     opacity: showOutOfStock ? 0.6 : 1,
                   }}
                 >
+                  <a href={`/product/${slugPr}`} onClick={onProductLinkClick} style={productLinkStyle}>
                   {(() => {
                     const varName = displayVariant ? getVariantDisplayText(displayVariant) : "";
                     return varName && varName.toUpperCase() !== "DEFAULT" ? `${prod.name} - ${varName}` : prod.name;
                   })()}
+                  </a>
                 </h6></div>{showOutOfStock && (
                   <div className="mt-2 mb-2">
                     <span

@@ -303,16 +303,23 @@ const AboutUs = () => {
             <div className="brand-marquee-container">
               <div className="brand-marquee">
                 {/* Double the brands for infinite scroll effect */}
-                {[...brandPills, ...brandPills].map((brand, i) => (
+                {[...brandPills, ...brandPills].map((brand, i) => {
+                  // The second copy only makes the scroll loop: hide it from
+                  // screen readers and keyboard so each brand is listed once.
+                  const isCopy = i >= brandPills.length;
+                  return (
                   <Link
                     to={brand.path || `/brand/${brand.slug}`}
                     className="brand-pill"
                     key={i}
                     aria-label={`Shop ${brand.name} collection`}
+                    aria-hidden={isCopy || undefined}
+                    tabIndex={isCopy ? -1 : undefined}
                   >
                     <Sparkles size={14} className="brand-pill-icon" /> {brand.name}
                   </Link>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>

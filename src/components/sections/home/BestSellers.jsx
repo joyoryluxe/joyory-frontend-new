@@ -1,4 +1,5 @@
 import ProductCardCartButton from "../../common/ProductCardCartButton";
+import { productHref, onProductLinkClick, productLinkStyle } from "../../../utils/productLink";
 import React, { useEffect, useState, useCallback, useContext } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import SectionSkeleton from "../../common/SectionSkeleton";
@@ -1000,11 +1001,13 @@ const BestSellers = () => {
                                                             opacity: showOutOfStock ? 0.6 : 1,
                                                         }}
                                                     >
+                                                        <a href={productHref(item)} onClick={onProductLinkClick} style={productLinkStyle}>
                                                         {(() => {
                                                             const varText = displayVariant ? getVariantDisplayText(displayVariant) : "";
                                                             const nameStr = item.name || "Unnamed Product";
                                                             return varText && varText.toUpperCase() !== "DEFAULT" ? `${nameStr} - ${varText}` : nameStr;
                                                         })()}
+                                                        </a>
                                                     </h6></div>{/* Show out of stock message in variant area */}
                                                     {showOutOfStock && (
                                                         <div className="mt-2 mb-2">

@@ -1,4 +1,5 @@
 import ProductCardCartButton from "../components/common/ProductCardCartButton";
+import { productHref, onProductLinkClick, productLinkStyle } from "../utils/productLink";
 import React, { useState, useEffect, useContext, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CartContext } from "../context/CartContext";
@@ -461,10 +462,12 @@ export default function Recommendations() {
                   }}
                   style={{ cursor: 'pointer', fontSize: '14px', fontWeight: '500', opacity: showOutOfStock ? 0.6 : 1 }}
                 >
+                  <a href={productHref(prod)} onClick={onProductLinkClick} style={productLinkStyle}>
                   {(() => {
                     const varName = displayVariant ? getVariantDisplayText(displayVariant) : "";
                     return varName && varName.toUpperCase() !== "DEFAULT" ? `${prod.name} - ${varName}` : prod.name;
                   })()}
+                  </a>
                 </h6></div>{/* Show out of stock message in variant area */}
                 {showOutOfStock && (
                   <div className="mt-2 mb-2 text-start">

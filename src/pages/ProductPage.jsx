@@ -1317,7 +1317,7 @@ export default function ProductPage() {
                             }}
                             style={{ cursor: showOutOfStock ? 'pointer' : 'pointer', position: 'relative' }}
                         >
-                            <img
+                            <img loading="lazy" decoding="async"
                                 src={img}
                                 alt={`${getBrandName(prod) ? getBrandName(prod) + " " : ""}${prod.name}${displayVariant?.variantName || displayVariant?.shadeName || displayVariant?.size ? " " + (displayVariant.variantName || displayVariant.shadeName || displayVariant.size) : ""}`}
                                 className="foryou-img img-fluid"

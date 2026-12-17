@@ -1,4 +1,5 @@
 import ProductCardCartButton from "../components/common/ProductCardCartButton";
+import { onProductLinkClick, productLinkStyle } from "../utils/productLink";
 // CategoryLandingPage.jsx
 import React, { useState, useEffect, useContext, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -694,7 +695,7 @@ export default function CategoryLandingPage() {
                             }}
                             style={{ cursor: showOutOfStock ? 'pointer' : 'pointer', position: 'relative' }}
                         >
-                            <img
+                            <img loading="lazy" decoding="async"
                                 src={img}
                                 alt={prod.name}
                                 className="foryou-img img-fluid"
@@ -812,10 +813,12 @@ export default function CategoryLandingPage() {
                                         opacity: showOutOfStock ? 0.6 : 1,
                                     }}
                                 >
+                                    <a href={`/product/${slugPr}`} onClick={onProductLinkClick} style={productLinkStyle}>
                                     {(() => {
                                         const varName = displayVariant ? getVariantDisplayText(displayVariant) : "";
                                         return varName && varName.toUpperCase() !== "DEFAULT" ? `${prod.name} - ${varName}` : prod.name;
                                     })()}
+                                    </a>
                                 </h6></div>{showOutOfStock && (
                                     <div className="mt-2 mb-2">
                                         <span
@@ -1208,7 +1211,7 @@ export default function CategoryLandingPage() {
                                                 onClick={() => navigate(`/category/${slug}/${sub.slug}`)}
                                             >
                                                 {sub.thumbnailImage?.[0] && (
-                                                    <img
+                                                    <img loading="lazy" decoding="async"
                                                         src={sub.thumbnailImage[0]}
                                                         alt={imgAlt}
                                                         title={imgTitle}
