@@ -36,6 +36,19 @@
   RewriteCond %{QUERY_STRING} ^page=1$
   RewriteRule ^(.*)$ https://joyory.com/$1? [R=301,L]
 
+  # ─── Pages with SEO tags ready in the HTML (built by scripts/prerender-seo.mjs)
+  # For /product/x serve /seo-pages/product/x.html if it exists. Skipped for
+  # real files and for ?page= URLs (paginated pages get their tags in the
+  # browser). If no file exists the normal index.html is used, as before.
+  RewriteCond %{QUERY_STRING} !(^|&)page=
+  RewriteCond %{DOCUMENT_ROOT}/seo-pages/index.html -f
+  RewriteRule ^$ /seo-pages/index.html [L]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{QUERY_STRING} !(^|&)page=
+  RewriteCond %{DOCUMENT_ROOT}/seo-pages/$1.html -f
+  RewriteRule ^(.+?)/?$ /seo-pages/$1.html [L]
+
   # ─── Static Files, Sitemaps & Robots ────────────────────────────────────────
   # If the requested file or directory exists locally, serve it directly
   RewriteCond %{REQUEST_FILENAME} -f [OR]

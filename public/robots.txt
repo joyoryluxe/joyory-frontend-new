@@ -9,6 +9,9 @@ Disallow: /wishlist
 # /login is not blocked: it carries a noindex tag, and Google has to be
 # able to crawl the page to see that tag.
 
+# Internal copies of pages (served at their normal URLs)
+Disallow: /seo-pages/
+
 # Block internal search results
 Disallow: /search
 Disallow: /search/

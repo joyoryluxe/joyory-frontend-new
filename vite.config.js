@@ -29,9 +29,29 @@ const dev301RedirectsPlugin = () => ({
   },
 });
 
+// `npm run preview`: serve dist/seo-pages/<path>.html for a URL, like the
+// rule in public/.htaccess does on Hostinger, to check the built head tags.
+const previewSeoPagesPlugin = () => ({
+  name: 'preview-seo-pages',
+  configurePreviewServer(server) {
+    server.middlewares.use(async (req, res, next) => {
+      const [pathname, query = ''] = (req.url || '/').split('?');
+      if (/(^|&)page=/.test(query) || /\.[a-z0-9]+$/i.test(pathname)) return next();
+      const { existsSync, readFileSync } = await import('node:fs');
+      const { join } = await import('node:path');
+      const rel = pathname === '/' ? 'index' : decodeURIComponent(pathname).replace(/^\/+|\/+$/g, '');
+      if (rel.includes('..')) return next();
+      const file = join(process.cwd(), 'dist', 'seo-pages', `${rel}.html`);
+      if (!existsSync(file)) return next();
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(readFileSync(file));
+    });
+  },
+});
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), dev301RedirectsPlugin()],
+  plugins: [react(), dev301RedirectsPlugin(), previewSeoPagesPlugin()],
   server: {
     host: true,
     port: 5173,
