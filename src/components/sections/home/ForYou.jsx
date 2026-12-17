@@ -1,4 +1,5 @@
 import ProductCardCartButton from "../../common/ProductCardCartButton";
+import { productHref, onProductLinkClick, productLinkStyle } from "../../../utils/productLink";
 import React, { useEffect, useState, useContext, useMemo, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -987,11 +988,13 @@ const Foryou = () => {
                               opacity: showOutOfStock ? 0.6 : 1,
                             }}
                           >
+                            <a href={productHref(item)} onClick={onProductLinkClick} style={productLinkStyle}>
                             {(() => {
                               const varText = displayVariant ? getVariantDisplayText(displayVariant) : "";
                               const nameStr = item.name || "Unnamed Product";
                               return varText && varText.toUpperCase() !== "DEFAULT" ? `${nameStr} - ${varText}` : nameStr;
                             })()}
+                            </a>
                           </h6></div>{showOutOfStock && (
                             <div className="mt-2 mb-2">
                               <span

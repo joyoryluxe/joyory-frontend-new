@@ -1,4 +1,5 @@
 import ProductCardCartButton from "../components/common/ProductCardCartButton";
+import { onProductLinkClick, productLinkStyle } from "../utils/productLink";
 // CategoryLandingPage.jsx
 import React, { useState, useEffect, useContext, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -379,17 +380,35 @@ export default function CategoryLandingPage() {
 
     /* ========== FETCH LANDING DATA ========== */
     useEffect(() => {
+        let cancelled = false;
         const fetchLandingData = async () => {
             try {
                 setLoading(true);
                 setShow404(false); // Reset 404 state
                 setError(null);
 
-                const { data } = await axios.get(
-                    `${API_BASE}/categories/category/${effectiveSlug}/landing`,
-                );
-                setData(data);
+                // A slow or briefly unavailable server should not show "page not
+                // found" (search engines would index that). Retry a few times on
+                // network/5xx errors; real 4xx answers are not retried.
+                const url = `${API_BASE}/categories/category/${effectiveSlug}/landing`;
+                const delays = [1500, 4000];
+                let response;
+                for (let attempt = 0; ; attempt++) {
+                    try {
+                        response = await axios.get(url);
+                        break;
+                    } catch (e) {
+                        const st = e.response?.status;
+                        const transient = !e.response || st >= 500;
+                        if (!transient || attempt >= delays.length || cancelled) throw e;
+                        await new Promise((r) => setTimeout(r, delays[attempt]));
+                        if (cancelled) return;
+                    }
+                }
+                if (cancelled) return;
+                setData(response.data);
             } catch (err) {
+                if (cancelled) return;
                 console.error("Failed to load category landing:", err);
 
                 const status = err.response?.status;
@@ -442,7 +461,7 @@ export default function CategoryLandingPage() {
                     setShow404(true);
                 }
             } finally {
-                setLoading(false);
+                if (!cancelled) setLoading(false);
             }
         };
 
@@ -454,6 +473,10 @@ export default function CategoryLandingPage() {
             setShow404(true);
             setLoading(false);
         }
+
+        return () => {
+            cancelled = true;
+        };
     }, [slug, effectiveSlug]);
 
     /* ========== WISHLIST LOGIC ========== */
@@ -672,7 +695,7 @@ export default function CategoryLandingPage() {
                             }}
                             style={{ cursor: showOutOfStock ? 'pointer' : 'pointer', position: 'relative' }}
                         >
-                            <img
+                            <img loading="lazy" decoding="async"
                                 src={img}
                                 alt={prod.name}
                                 className="foryou-img img-fluid"
@@ -790,10 +813,12 @@ export default function CategoryLandingPage() {
                                         opacity: showOutOfStock ? 0.6 : 1,
                                     }}
                                 >
+                                    <a href={`/product/${slugPr}`} onClick={onProductLinkClick} style={productLinkStyle}>
                                     {(() => {
                                         const varName = displayVariant ? getVariantDisplayText(displayVariant) : "";
                                         return varName && varName.toUpperCase() !== "DEFAULT" ? `${prod.name} - ${varName}` : prod.name;
                                     })()}
+                                    </a>
                                 </h6></div>{showOutOfStock && (
                                     <div className="mt-2 mb-2">
                                         <span
@@ -1186,7 +1211,7 @@ export default function CategoryLandingPage() {
                                                 onClick={() => navigate(`/category/${slug}/${sub.slug}`)}
                                             >
                                                 {sub.thumbnailImage?.[0] && (
-                                                    <img
+                                                    <img loading="lazy" decoding="async"
                                                         src={sub.thumbnailImage[0]}
                                                         alt={imgAlt}
                                                         title={imgTitle}

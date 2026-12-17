@@ -113,7 +113,7 @@ const TopCategories = () => {
                   style={{ cursor: "pointer" }}
                 >
                   <div className="border-0 top-cat-card">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={cat.thumbnailImage || `https://picsum.photos/400/200?random=${i}`}
                       alt={cat.name || "Category"}
                       className="top-cat-img top-category-image responsive-imagesss"
@@ -167,7 +167,7 @@ const TopCategories = () => {
                   style={{ cursor: "pointer" }}
                 >
                   <div className="border-0 top-cat-card">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={cat.thumbnailImage || `https://picsum.photos/400/200?random=${i}`}
                       alt={cat.name || "Category"}
                       className="top-cat-img top-category-image responsive-imagesss"

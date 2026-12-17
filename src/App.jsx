@@ -98,6 +98,8 @@ import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import RoutineBuilder from "./pages/RoutineBuilder";
 import MetaPixelTracker from "./components/common/MetaPixelTracker";
+import RouteSeo from "./components/common/RouteSeo";
+import ReturnPathTracker from "./components/common/ReturnPathTracker";
 import DiscountPopup from "./components/common/DiscountPopup";
 import CartDrawer from "./components/common/CartDrawer";
 
@@ -182,6 +184,8 @@ function App() {
     <UserProvider>
       <Router>
         <ScrollToTop />
+        <RouteSeo />
+        <ReturnPathTracker />
         <MetaPixelTracker />
         <CookieConsentBanner />
         <CartProvider>

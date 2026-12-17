@@ -784,7 +784,7 @@ const BlogDetail = () => {
                       <div key={article._id} className="col-md-3 col-6">
                         <Link to={`/blog/${article.slug}`} className="text-decoration-none">
                           <div className="blog-card">
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={getImageUrl(article.coverImage)}
                               className="blog-card-img w-100"
                               alt={article.title}

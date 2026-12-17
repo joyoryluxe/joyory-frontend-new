@@ -1,4 +1,5 @@
 import ProductCardCartButton from "../components/common/ProductCardCartButton";
+import { onProductLinkClick, productLinkStyle } from "../utils/productLink";
 import { useState, useEffect, useContext, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -387,10 +388,12 @@ function ProductCard({ product, navigate, location }) {
                                 opacity: showOutOfStock ? 0.6 : 1,
                             }}
                         >
+                            <a href={`/product/${getProductSlug()}`} onClick={onProductLinkClick} style={productLinkStyle}>
                             {(() => {
                                 const varText = displayVariant ? getVariantDisplayText(displayVariant) : "";
                                 return varText && varText.toUpperCase() !== "DEFAULT" ? `${pName} - ${varText}` : pName;
                             })()}
+                            </a>
                         </h6></div>{/* Show out of stock message in variant area */}
                         {showOutOfStock && (
                             <div className="mt-2 mb-2">

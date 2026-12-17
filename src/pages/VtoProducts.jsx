@@ -1,4 +1,5 @@
 import ProductCardCartButton from "../components/common/ProductCardCartButton";
+import { onProductLinkClick, productLinkStyle } from "../utils/productLink";
 import React, { useState, useEffect, useContext, useRef, useCallback, useMemo } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { FaStar, FaHeart, FaRegHeart, FaChevronDown, FaTimes, FaCheck } from "react-icons/fa";
@@ -766,7 +767,7 @@ export default function VtoProducts() {
                             }}
                             style={{ cursor: 'pointer', position: 'relative' }}
                         >
-                            <img
+                            <img loading="lazy" decoding="async"
                                 src={img}
                                 alt={prod.name}
                                 className="foryou-img img-fluid"
@@ -884,10 +885,12 @@ export default function VtoProducts() {
                                         opacity: showOutOfStock ? 0.6 : 1,
                                     }}
                                 >
+                                    <a href={`/product/${slugPr}`} onClick={onProductLinkClick} style={productLinkStyle}>
                                     {(() => {
                                         const varName = displayVariant ? getVariantDisplayText(displayVariant) : "";
                                         return varName && varName.toUpperCase() !== "DEFAULT" ? `${prod.name} - ${varName}` : prod.name;
                                     })()}
+                                    </a>
                                 </h6></div>{showOutOfStock && (
                                     <div className="mt-2 mb-2">
                                         <span

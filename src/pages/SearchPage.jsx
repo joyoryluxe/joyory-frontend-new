@@ -1,4 +1,5 @@
 import ProductCardCartButton from "../components/common/ProductCardCartButton";
+import { onProductLinkClick, productLinkStyle } from "../utils/productLink";
 import React, { useState, useEffect, useMemo, useRef, useCallback, useContext } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { FaSearch, FaRegSadTear, FaSpinner, FaSync, FaTimes, FaHeart, FaRegHeart, FaChevronDown, FaCheck } from "react-icons/fa";
@@ -1569,7 +1570,7 @@ const SearchPage = () => {
               }}
               style={{ cursor: showOutOfStock ? 'pointer' : 'pointer', position: 'relative' }}
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={img}
                 alt={prod.name}
                 className="foryou-img img-fluid"
@@ -1687,10 +1688,12 @@ const SearchPage = () => {
                     opacity: showOutOfStock ? 0.6 : 1,
                   }}
                 >
+                  <a href={`/product/${slugPr}`} onClick={onProductLinkClick} style={productLinkStyle}>
                   {(() => {
                     const varName = displayVariant ? getVariantDisplayText(displayVariant) : "";
                     return varName && varName.toUpperCase() !== "DEFAULT" ? `${prod.name} - ${varName}` : prod.name;
                   })()}
+                  </a>
                 </h6></div>{showOutOfStock && (
                   <div className="mt-2 mb-2">
                     <span

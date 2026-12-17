@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { UserContext } from "../context/UserContext";
 import axiosInstance from "../utils/axiosInstance.js";
 import Logo from "../assets/logo.png";
+import { getReturnPath } from "../utils/returnPath";
 import "../styles/PhoneAuth.css";
 
 // Helper: normalize Indian mobile numbers (extract clean 10 digits starting 6-9)
@@ -23,7 +24,8 @@ const PhoneAuth = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const redirectUrl = searchParams.get("redirectUrl") || location.state?.from || "/";
+  // After login: an explicit target, else the page the shopper was on, else home.
+  const redirectUrl = searchParams.get("redirectUrl") || location.state?.from || getReturnPath() || "/";
   const { loginUser } = useContext(UserContext);
 
   // Flow steps: "phone" | "otp" | "profile"
@@ -327,7 +329,7 @@ const PhoneAuth = () => {
 
       <div className="phone-auth-card">
         {/* Close Button redirects back to homepage */}
-        <button className="phone-auth-close-btn" onClick={() => navigate("/")}>
+        <button className="phone-auth-close-btn" onClick={() => navigate("/")} aria-label="Close and go to home page">
           &times;
         </button>
 
@@ -373,6 +375,8 @@ const PhoneAuth = () => {
                     <input
                       type="tel"
                       placeholder="Enter Phone Number"
+                      aria-label="Mobile number"
+                      autoComplete="tel-national"
                       className="phone-text-input"
                       value={phone}
                       onChange={(e) => setPhone(normalizeIndianPhone(e.target.value))}
@@ -452,6 +456,7 @@ const PhoneAuth = () => {
                         pattern="[0-9]*"
                         autoComplete="one-time-code"
                         maxLength={1}
+                        aria-label={`OTP digit ${idx + 1} of ${otpDigits.length}`}
                         className="otp-digit-field"
                         value={digit}
                         onChange={(e) => handleOtpDigitChange(idx, e.target.value)}
@@ -552,6 +557,7 @@ const PhoneAuth = () => {
                         type="text"
                         name="firstName"
                         placeholder="Enter First Name"
+                        aria-label="First name"
                         className="profile-input-control"
                         value={profileData.firstName}
                         onChange={handleProfileChange}
@@ -565,6 +571,7 @@ const PhoneAuth = () => {
                         type="text"
                         name="lastName"
                         placeholder="Enter Last Name"
+                        aria-label="Last name"
                         className="profile-input-control"
                         value={profileData.lastName}
                         onChange={handleProfileChange}
@@ -580,6 +587,7 @@ const PhoneAuth = () => {
                       type="email"
                       name="email"
                       placeholder="Enter Email Address"
+                      aria-label="Email address"
                       className="profile-input-control"
                       value={profileData.email}
                       onChange={handleProfileChange}
@@ -626,6 +634,7 @@ const PhoneAuth = () => {
                           type="text"
                           name="referralCode"
                           placeholder="Paste referral / invite code here"
+                          aria-label="Referral code"
                           className="profile-input-control"
                           value={profileData.referralCode}
                           onChange={handleProfileChange}

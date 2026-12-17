@@ -126,9 +126,9 @@ export default function ComingSoon() {
 
                <div className="social-media">
 
-            <Link to="https://www.instagram.com/joyory_luxe/"  className="cs-iconBtn"><img src={instagram} alt="Image Not Found" /></Link>
-            <Link to="https://www.facebook.com/61578381750346/?locale=en_GB" className="cs-iconBtn"><img src={facebook} alt="Image Not Found" /></Link>
-            <Link to="https://www.linkedin.com/company/joyory-luxe-pvt-ltd" className="cs-iconBtn"><img src={linkedin} alt="Image Not Found" /></Link>
+            <Link to="https://www.instagram.com/joyory_luxe/"  className="cs-iconBtn" aria-label="Joyory on Instagram"><img src={instagram} alt="" /></Link>
+            <Link to="https://www.facebook.com/61578381750346/?locale=en_GB" className="cs-iconBtn" aria-label="Joyory on Facebook"><img src={facebook} alt="" /></Link>
+            <Link to="https://www.linkedin.com/company/joyory-luxe-pvt-ltd" className="cs-iconBtn" aria-label="Joyory on LinkedIn"><img src={linkedin} alt="" /></Link>
 
           </div>
 

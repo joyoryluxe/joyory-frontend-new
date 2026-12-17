@@ -145,7 +145,7 @@ const Footer = () => {
         {/* Logo & Quote */}
         <div className="footer-col logo-col">
           <Link to="/">
-            <img src={logo} alt="Joyory" className="footer-logo" />
+            <img loading="lazy" decoding="async" src={logo} alt="Joyory" className="footer-logo" />
           </Link>
           <p className="footer-quote">
             For every day, for every mood, for every you
@@ -365,9 +365,9 @@ const Footer = () => {
         <div className="main-second-footer">
           <div className="social-media">
 
-            <Link to="https://www.instagram.com/joyory_luxe/" target="_blank"><img src={instagram} alt="Image Not Found" /></Link>
-            <Link to="https://www.facebook.com/61578381750346/?locale=en_GB" target="_blank"  ><img src={facebook} alt="Image Not Found" /></Link>
-            <Link to="https://www.linkedin.com/company/joyory-luxe-pvt-ltd" target="_blank"><img src={linkedin} alt="Image Not Found" /></Link>
+            <a href="https://www.instagram.com/joyory_luxe/" target="_blank" rel="noopener noreferrer" aria-label="Joyory on Instagram"><img src={instagram} alt="" /></a>
+            <a href="https://www.facebook.com/61578381750346/?locale=en_GB" target="_blank" rel="noopener noreferrer" aria-label="Joyory on Facebook"><img src={facebook} alt="" /></a>
+            <a href="https://www.linkedin.com/company/joyory-luxe-pvt-ltd" target="_blank" rel="noopener noreferrer" aria-label="Joyory on LinkedIn"><img src={linkedin} alt="" /></a>
 
           </div>
 

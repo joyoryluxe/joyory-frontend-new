@@ -1195,10 +1195,19 @@ const Header = ({ hideCategories = false }) => {
             ref={headerSearchRef}
           >
             <form onSubmit={handleSearchSubmit} className="d-flex align-items-center w-100" style={{ margin: 0, padding: "0 10px" }}>
-              <img src={search} alt="search" onClick={handleSearchSubmit} style={{ cursor: "pointer", width: 20, height: 20 }} />
+              <img
+                src={search}
+                alt="Search"
+                role="button"
+                tabIndex={0}
+                onClick={handleSearchSubmit}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleSearchSubmit(e); } }}
+                style={{ cursor: "pointer", width: 20, height: 20 }}
+              />
               <input className="placeholder-colorchnage"
                 ref={searchInputRef}
                 type="text"
+                aria-label="Search products, brands and categories"
                 placeholder="Search products, brands, categories..."
                 value={searchText}
                 onChange={(e) => {
@@ -1219,15 +1228,22 @@ const Header = ({ hideCategories = false }) => {
               />
               {searchText && (
                 <FaTimes
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Clear search"
                   style={{ cursor: "pointer", marginRight: "8px", width: 16, height: 16 }}
                   onClick={clearSearch}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clearSearch(); } }}
                 />
               )}
               <img
                 src={mic}
                 className={`icon ${listening ? "listening" : ""}`}
                 onClick={startListening}
-                alt="mic"
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); startListening(); } }}
+                alt="Search by voice"
+                role="button"
+                tabIndex={0}
                 style={{ cursor: "pointer", width: 20, height: 20 }}
               />
             </form>
@@ -1490,8 +1506,8 @@ const Header = ({ hideCategories = false }) => {
 
           {/* Desktop Icons */}
           <div className="nav-icons user-dropdown gap-3 d-none d-lg-flex page-title-main-name" style={{ alignItems: "center" }}>
-            <Link to="/cartpage" style={{ position: "relative" }}>
-              <img src={Cart} alt="cart" />
+            <Link to="/cartpage" style={{ position: "relative" }} aria-label={cartCount > 0 ? `Bag, ${cartCount} items` : "Bag"}>
+              <img src={Cart} alt="" />
               {cartCount > 0 && (
                 <span style={{
                   position: "absolute",
@@ -1512,8 +1528,8 @@ const Header = ({ hideCategories = false }) => {
               )}
             </Link>
 
-            <Link to="/wishlist" style={{ position: "relative" }}>
-              <img src={favourite} alt="wishlist" />
+            <Link to="/wishlist" style={{ position: "relative" }} aria-label={wishlistCount > 0 ? `Wishlist, ${wishlistCount} items` : "Wishlist"}>
+              <img src={favourite} alt="" />
               {wishlistCount > 0 && (
                 <span style={{
                   position: "absolute",
@@ -1548,8 +1564,19 @@ const Header = ({ hideCategories = false }) => {
                   }
                 }}
                 title={user && !user.guest ? "Account menu" : "Login"}
+                role="button"
+                tabIndex={0}
+                aria-label={user && !user.guest ? "Account menu" : "Log in"}
+                aria-haspopup={user && !user.guest ? "menu" : undefined}
+                aria-expanded={user && !user.guest ? userDropdown : undefined}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" && e.key !== " ") return;
+                  e.preventDefault();
+                  if (user && !user.guest) setUserDropdown((prev) => !prev);
+                  else navigate("/login");
+                }}
               >
-                <img src={users} className="icon" alt="user" />
+                <img src={users} className="icon" alt="" />
               </div>
 
               {userDropdown && (

@@ -1,4 +1,5 @@
 import ProductCardCartButton from "../components/common/ProductCardCartButton";
+import { onProductLinkClick, productLinkStyle } from "../utils/productLink";
 import React, { useState, useEffect, useContext, useRef, useCallback, useMemo } from "react";
 import { useNavigate, useLocation, Link, useSearchParams } from "react-router-dom";
 import Header from "../components/common/Header";
@@ -1026,11 +1027,13 @@ const DiscountProductsPage = () => {
                     opacity: showOutOfStock ? 0.6 : 1,
                   }}
                 >
+                  <a href={`/product/${slugPr}`} onClick={onProductLinkClick} style={productLinkStyle}>
                   {(() => {
                     const varText = displayVariant ? getVariantDisplayText(displayVariant) : "";
                     const nameStr = prod.name || "Unnamed Product";
                     return varText && varText.toUpperCase() !== "DEFAULT" ? `${nameStr} - ${varText}` : nameStr;
                   })()}
+                  </a>
                 </h6></div>{/* Show out of stock message in variant area */}
                 {showOutOfStock && (
                   <div className="mt-2 mb-2 text-start">

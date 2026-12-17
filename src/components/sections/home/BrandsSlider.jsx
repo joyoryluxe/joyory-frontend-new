@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules"; // Added Navigation
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation"; // Import navigation CSS
@@ -15,7 +15,6 @@ import "../../../app.css";
 const BrandsSlider = () => {
   const [brands, setBrands] = useState([]);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
 
   // Fetch brands
   useEffect(() => {
@@ -66,19 +65,20 @@ const BrandsSlider = () => {
         >
           {brands.map((brand, index) => (
             <SwiperSlide key={index}>
-              <div
-                className="brand-card text-center"
-                onClick={() => navigate(`/brand/${brand.slug}`)}
-                style={{ cursor: "pointer" }}
-              >
-                <img
-                  src={brand.logo}
-                  alt={brand.name}
-                  className="brand-logo img-fluid w-100"
-                  onError={(e) => {
-                    e.currentTarget.src = `https://picsum.photos/200/100?random=${index}`;
-                  }}
-                />
+              <div className="brand-card text-center" style={{ cursor: "pointer" }}>
+                {/* A real link so search engines and keyboard users can follow it. */}
+                <Link to={`/brand/${brand.slug}`} className="d-block" aria-label={`Shop ${brand.name}`}>
+                  <img
+                    src={brand.logo}
+                    alt={brand.name}
+                    className="brand-logo img-fluid w-100"
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.src = `https://picsum.photos/200/100?random=${index}`;
+                    }}
+                  />
+                </Link>
               </div>
             </SwiperSlide>
           ))}

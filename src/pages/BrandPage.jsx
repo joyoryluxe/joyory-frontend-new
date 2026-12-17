@@ -1,4 +1,5 @@
 import ProductCardCartButton from "../components/common/ProductCardCartButton";
+import { onProductLinkClick, productLinkStyle } from "../utils/productLink";
 /* BrandPage – Fully aligned with ProductPage filter sidebar */
 import React, {
   useState,
@@ -1001,7 +1002,7 @@ export default function BrandPage() {
               }}
               style={{ cursor: showOutOfStock ? 'pointer' : 'pointer', position: 'relative' }}
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={img}
                 alt={`${pageTitle ? `${pageTitle} ` : ""}${prod.name}${prod.size ? ` ${prod.size}` : ""}`}
                 className="foryou-img img-fluid"
@@ -1125,10 +1126,12 @@ export default function BrandPage() {
                     opacity: showOutOfStock ? 0.6 : 1,
                   }}
                 >
+                  <a href={`/product/${slugPr}`} onClick={onProductLinkClick} style={productLinkStyle}>
                   {(() => {
                     const varName = displayVariant ? getVariantDisplayText(displayVariant) : "";
                     return varName && varName.toUpperCase() !== "DEFAULT" ? `${prod.name} - ${varName}` : prod.name;
                   })()}
+                  </a>
                 </h6></div>{showOutOfStock && (
                   <div className="mt-2 mb-2">
                     <span
@@ -2219,15 +2222,8 @@ export default function BrandPage() {
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
+              // The breadcrumb for this page comes from the SEO API (SEOMeta).
               "@graph": [
-                {
-                  "@type": "BreadcrumbList",
-                  itemListElement: [
-                    { "@type": "ListItem", position: 1, name: "Home", item: "https://joyory.com/" },
-                    { "@type": "ListItem", position: 2, name: "Brands", item: "https://joyory.com/" },
-                    { "@type": "ListItem", position: 3, name: pageTitle || brandSlug, item: `https://joyory.com/brand/${brandSlug}` }
-                  ]
-                },
                 {
                   "@type": "CollectionPage",
                   "@id": `https://joyory.com/brand/${brandSlug}#webpage`,
@@ -2246,10 +2242,11 @@ export default function BrandPage() {
                   about: { "@type": "Brand", name: pageTitle || brandSlug },
                   mainEntity: {
                     "@type": "ItemList",
-                    itemListElement: (allProducts || []).slice(0, 30).map((p, idx) => ({
+                    // Only products with a real URL slug (never a database id).
+                    itemListElement: (allProducts || []).filter((p) => p.slugs?.[0]).slice(0, 30).map((p, idx) => ({
                       "@type": "ListItem",
                       position: idx + 1,
-                      url: `https://joyory.com/product/${p.slug || p._id}`
+                      url: `https://joyory.com/product/${p.slugs[0]}`
                     }))
                   }
                 },

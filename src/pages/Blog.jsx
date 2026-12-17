@@ -1,4 +1,5 @@
 import ProductCardCartButton from "../components/common/ProductCardCartButton";
+import { productHref, onProductLinkClick, productLinkStyle } from "../utils/productLink";
 import React, { useState, useEffect, useCallback, useContext, useMemo } from 'react';
 import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { Spinner, Container, Row, Col } from 'react-bootstrap';
@@ -770,7 +771,7 @@ const Blog = () => {
                   <Col key={blog._id} md={6} lg={4}>
                     <Link to={`/blog/${blog.slug}`} className="text-decoration-none">
                       <div className="blog-card">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={getImageUrl(blog.coverImage)}
                           className="blog-card-img w-100"
                           alt={blog.title || 'Blog Image'}
@@ -788,7 +789,7 @@ const Blog = () => {
                   <div key={blog._id} className="px-2">
                     <Link to={`/blog/${blog.slug}`} className="text-decoration-none">
                       <div className="blog-card">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={getImageUrl(blog.coverImage)}
                           className="blog-card-img w-100"
                           alt={blog.title || 'Blog Image'}
@@ -1000,10 +1001,12 @@ const Blog = () => {
                                   onClick={() => handleProductClick(item)}
                                   style={{ cursor: 'pointer' }}
                                 >
+                                  <a href={productHref(item)} onClick={onProductLinkClick} style={productLinkStyle}>
                                   {(() => {
                                     const varName = variant ? getVariantDisplayText(variant) : "";
                                     return varName && varName.toUpperCase() !== "DEFAULT" ? `${item.name} - ${varName}` : item.name;
                                   })()}
+                                  </a>
                                 </h6></div>{/* Price Section */}
                                 <div className="price-section mb-3 mt-auto">
                                   <div className="d-flex align-items-baseline flex-wrap">
@@ -1231,7 +1234,7 @@ const Blog = () => {
                 <Col lg={12} className="mx-auto">
                   {data.categoryTrending.map(item => (
                     <div key={item.category._id} className="more-reads-item">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={getImageUrl(item.blog?.coverImage)}
                         className="more-reads-img d-sm-block"
                         alt={item.blog?.title || 'Blog'}
