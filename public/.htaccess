@@ -25,6 +25,17 @@
   # 6. /About-us -> /aboutus (Case-insensitive: /About-us and /about-us redirect directly to /aboutus)
   RewriteRule ^/?(About-us|about-us)/?$ https://joyory.com/aboutus [R=301,L,NC]
 
+  # 7. Same page at a second URL -> one main URL (case-sensitive on purpose,
+  #    so the lowercase target never matches again)
+  RewriteRule ^/?Aboutus/?$ https://joyory.com/aboutus [R=301,L]
+  RewriteRule ^/?Blog/?$ https://joyory.com/blog [R=301,L]
+  RewriteRule ^/?Help/?$ https://joyory.com/help [R=301,L]
+  RewriteRule ^/?(Offerlanding|offers)/?$ https://joyory.com/offerlanding [R=301,L]
+
+  # 8. ?page=1 is the same as the first page -> drop it
+  RewriteCond %{QUERY_STRING} ^page=1$
+  RewriteRule ^(.*)$ https://joyory.com/$1? [R=301,L]
+
   # ─── Static Files, Sitemaps & Robots ────────────────────────────────────────
   # If the requested file or directory exists locally, serve it directly
   RewriteCond %{REQUEST_FILENAME} -f [OR]

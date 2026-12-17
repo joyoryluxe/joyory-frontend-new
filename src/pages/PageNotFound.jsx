@@ -1,11 +1,18 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { applyNotFound } from "../utils/seoHead";
 import Header from "../components/common/Header";
 import Footer from "../components/common/Footer";
 import "../styles/PageNotFound.css";
 
 const PageNotFound = () => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  // Keep "not found" pages out of search results (no visible change).
+  useEffect(() => {
+    applyNotFound();
+  }, [pathname]);
 
   return (
     <>

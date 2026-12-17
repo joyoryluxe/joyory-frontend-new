@@ -182,12 +182,13 @@
 import { useEffect } from "react";
 import axiosInstance from "../../utils/axiosInstance";
 import { getBlogSeoMeta, getBlogBySlug } from "../../data/blogSeoData";
+import { selfCanonical, DEFAULT_TITLE, DEFAULT_DESCRIPTION } from "../../utils/seoHead";
 
 // Fallback metadata for robustness
 const FALLBACKS = {
   home: {
-    title: "Joyory: Shop Makeup, Skin & Beauty Products Online",
-    description: "Joyory - An exciting beauty shopping experience. Buy the best of makeup, skincare & more. 100% Authentic Products. Try our AI Virtual Try-On today!",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
     canonical: "https://joyory.com",
     image: "https://joyory.com/logo.png",
     type: "website",
@@ -215,21 +216,21 @@ const FALLBACKS = {
   product: {
     title: "Buy Premium Beauty Products Online | Joyory",
     description: "Shop authentic cosmetics, luxury makeup, clean skincare, and haircare online at Joyory. 100% genuine products, free delivery over ₹499.",
-    canonical: "https://joyory.com/product",
+    canonical: null, // the product's own URL (see selfCanonical below)
     image: "https://joyory.com/logo.png",
     type: "product"
   }, 
   category: {
     title: "Buy Beauty Products Online | Joyory",
     description: "Explore the best beauty and cosmetic collections at Joyory. Authentic global brands, best prices, fast delivery.",
-    canonical: "https://joyory.com/category",
+    canonical: null, // the page's own URL
     image: "https://joyory.com/logo.png",
     type: "website"
   },
   brand: {
     title: "Shop Premium Beauty Brands Online | Joyory",
     description: "Discover luxury makeup and skincare brands online at Joyory. Shop 100% authentic cosmetics with easy returns.",
-    canonical: "https://joyory.com/brand",
+    canonical: null, // the page's own URL
     image: "https://joyory.com/logo.png",
     type: "website"
   },
@@ -255,9 +256,9 @@ const FALLBACKS = {
     type: "website"
   },
   aboutus: {
-    title: "About Us | Joyory Luxe",
-    description: "Learn about Joyory, India's upcoming beauty-tech destination combining curated cosmetics with intelligent personalization tools.",
-    canonical: "https://joyory.com/Aboutus",
+    title: "About Joyory | Beauty, Skincare & AI Beauty Tools",
+    description: "Learn about Joyory, its beauty shopping experience, selected product brands and tools designed to make beauty discovery more personal.",
+    canonical: "https://joyory.com/aboutus",
     image: "https://joyory.com/logo.png",
     type: "website"
   }
@@ -366,8 +367,8 @@ const SEOMeta = ({ type = "home", slug = "", page = "" }) => {
         const cleanSlug = (slug || "").toLowerCase().replace(/\/+$/, "");
         if (cleanSlug === "skincare" || cleanSlug === "skin") {
           fallback = {
-            title: "Buy Clean Skincare Products Online | Joyory",
-            description: "Shop premium, clean skincare products online at Joyory. Explore serums, moisturizers, sunscreens, and face washes curated for all skin types.",
+            title: "Shop Skincare Products Online in India | Joyory",
+            description: "Explore skincare products at Joyory, including serums, cleansers, moisturizers and sunscreens from selected beauty brands. Check product details and availability.",
             canonical: "https://joyory.com/category/skin",
             image: "https://joyory.com/logo.png",
             type: "website"
@@ -420,11 +421,20 @@ const SEOMeta = ({ type = "home", slug = "", page = "" }) => {
 
       let title = data.title || fallback.title;
       let description = data.description || fallback.description;
-      let canonical = data.canonical || fallback.canonical;
+      // No canonical from the API: use this page's own URL (never a generic
+      // /product, /category or /brand URL, which would merge pages together).
+      let canonical = data.canonical || fallback.canonical || selfCanonical();
 
       const cleanSlug = (slug || "").toLowerCase().replace(/\/+$/, "");
-      if (type === "category") {
-        if (cleanSlug === "makeup") {
+      if (type === "home") {
+        title = DEFAULT_TITLE;
+        description = DEFAULT_DESCRIPTION;
+      } else if (type === "category") {
+        if (cleanSlug === "skin" || cleanSlug === "skincare") {
+          title = "Shop Skincare Products Online in India | Joyory";
+          description = "Explore skincare products at Joyory, including serums, cleansers, moisturizers and sunscreens from selected beauty brands. Check product details and availability.";
+          canonical = "https://joyory.com/category/skin";
+        } else if (cleanSlug === "makeup") {
           title = "Buy Makeup Products Online in India: Face & Lips | Joyory";
           description = "Shop makeup products online at Joyory, from face and lip makeup to more beauty essentials. Browse the full range and find your next favourite look.";
           canonical = "https://joyory.com/category/makeup";
@@ -468,8 +478,10 @@ const SEOMeta = ({ type = "home", slug = "", page = "" }) => {
         title = `${cleanBaseTitle} - Page ${pageNum} | Joyory`;
       }
 
-      const ogTitle = (type === "category" && slug?.toLowerCase() === "makeup") ? title : (data.openGraph?.title || title);
-      const ogDescription = (type === "category" && slug?.toLowerCase() === "makeup") ? description : (data.openGraph?.description || description);
+      // Pages whose title/description are set here: keep og/twitter text the same.
+      const useOwnText = type === "home" || (type === "category" && ["makeup", "skin", "skincare"].includes(cleanSlug));
+      const ogTitle = useOwnText ? title : (data.openGraph?.title || title);
+      const ogDescription = useOwnText ? description : (data.openGraph?.description || description);
       const ogImage = data.openGraph?.image || fallback.image;
       const ogType = data.openGraph?.type || fallback.type;
 

@@ -5,18 +5,18 @@ Allow: /
 Disallow: /cart
 Disallow: /checkout
 Disallow: /account
-Disallow: /login
-Disallow: /register
 Disallow: /wishlist
+# /login is not blocked: it carries a noindex tag, and Google has to be
+# able to crawl the page to see that tag.
 
 # Block internal search results
 Disallow: /search
 Disallow: /search/
 
 # Block URL parameters used for filtering/sorting
+# (?page=N is allowed: paginated pages are indexable with their own canonical)
 Disallow: /*?*sort=
 Disallow: /*?*filter=
-Disallow: /*?*page=
 Disallow: /*?*price=
 Disallow: /*?*brand=
 Disallow: /*?*color=

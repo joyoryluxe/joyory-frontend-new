@@ -379,17 +379,35 @@ export default function CategoryLandingPage() {
 
     /* ========== FETCH LANDING DATA ========== */
     useEffect(() => {
+        let cancelled = false;
         const fetchLandingData = async () => {
             try {
                 setLoading(true);
                 setShow404(false); // Reset 404 state
                 setError(null);
 
-                const { data } = await axios.get(
-                    `${API_BASE}/categories/category/${effectiveSlug}/landing`,
-                );
-                setData(data);
+                // A slow or briefly unavailable server should not show "page not
+                // found" (search engines would index that). Retry a few times on
+                // network/5xx errors; real 4xx answers are not retried.
+                const url = `${API_BASE}/categories/category/${effectiveSlug}/landing`;
+                const delays = [1500, 4000];
+                let response;
+                for (let attempt = 0; ; attempt++) {
+                    try {
+                        response = await axios.get(url);
+                        break;
+                    } catch (e) {
+                        const st = e.response?.status;
+                        const transient = !e.response || st >= 500;
+                        if (!transient || attempt >= delays.length || cancelled) throw e;
+                        await new Promise((r) => setTimeout(r, delays[attempt]));
+                        if (cancelled) return;
+                    }
+                }
+                if (cancelled) return;
+                setData(response.data);
             } catch (err) {
+                if (cancelled) return;
                 console.error("Failed to load category landing:", err);
 
                 const status = err.response?.status;
@@ -442,7 +460,7 @@ export default function CategoryLandingPage() {
                     setShow404(true);
                 }
             } finally {
-                setLoading(false);
+                if (!cancelled) setLoading(false);
             }
         };
 
@@ -454,6 +472,10 @@ export default function CategoryLandingPage() {
             setShow404(true);
             setLoading(false);
         }
+
+        return () => {
+            cancelled = true;
+        };
     }, [slug, effectiveSlug]);
 
     /* ========== WISHLIST LOGIC ========== */
