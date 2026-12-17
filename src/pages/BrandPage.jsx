@@ -2219,15 +2219,8 @@ export default function BrandPage() {
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
+              // The breadcrumb for this page comes from the SEO API (SEOMeta).
               "@graph": [
-                {
-                  "@type": "BreadcrumbList",
-                  itemListElement: [
-                    { "@type": "ListItem", position: 1, name: "Home", item: "https://joyory.com/" },
-                    { "@type": "ListItem", position: 2, name: "Brands", item: "https://joyory.com/" },
-                    { "@type": "ListItem", position: 3, name: pageTitle || brandSlug, item: `https://joyory.com/brand/${brandSlug}` }
-                  ]
-                },
                 {
                   "@type": "CollectionPage",
                   "@id": `https://joyory.com/brand/${brandSlug}#webpage`,
@@ -2246,10 +2239,11 @@ export default function BrandPage() {
                   about: { "@type": "Brand", name: pageTitle || brandSlug },
                   mainEntity: {
                     "@type": "ItemList",
-                    itemListElement: (allProducts || []).slice(0, 30).map((p, idx) => ({
+                    // Only products with a real URL slug (never a database id).
+                    itemListElement: (allProducts || []).filter((p) => p.slugs?.[0]).slice(0, 30).map((p, idx) => ({
                       "@type": "ListItem",
                       position: idx + 1,
-                      url: `https://joyory.com/product/${p.slug || p._id}`
+                      url: `https://joyory.com/product/${p.slugs[0]}`
                     }))
                   }
                 },

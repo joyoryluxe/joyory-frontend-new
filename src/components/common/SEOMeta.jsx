@@ -192,24 +192,38 @@ const FALLBACKS = {
     canonical: "https://joyory.com",
     image: "https://joyory.com/logo.png",
     type: "website",
+    // Same as the SEO API's home data, used only if the API can't be reached.
     jsonLd: [
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
+        "@type": "OnlineStore",
+        "@id": "https://joyory.com/#organization",
         "name": "Joyory",
+        "alternateName": "Joyory Luxe",
+        "legalName": "Joyory Luxe Private Limited",
         "url": "https://joyory.com",
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": "https://joyory.com/search?q={search_term_string}",
-          "query-input": "required name=search_term_string"
-        }
+        "logo": "https://joyory.com/logo.png",
+        "email": "hello@joyory.com",
+        "telephone": "+91-9601177701",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Ahmedabad",
+          "addressRegion": "Gujarat",
+          "addressCountry": "IN"
+        },
+        "sameAs": [
+          "https://www.instagram.com/joyory_luxe/",
+          "https://www.facebook.com/61578381750346/",
+          "https://www.linkedin.com/company/joyory-luxe-pvt-ltd"
+        ]
       },
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Joyory Luxe",
+        "@type": "WebSite",
+        "@id": "https://joyory.com/#website",
+        "name": "Joyory",
         "url": "https://joyory.com",
-        "logo": "https://joyory.com/logo.png"
+        "publisher": { "@id": "https://joyory.com/#organization" }
       }
     ]
   },
