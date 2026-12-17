@@ -14,6 +14,12 @@ export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // The periodic session check rebuilds the same user every minute. Keep the old object when
+  // nothing changed, so pages that reload on `user` (address form, cart, wishlist) don't reset.
+  const setUserIfChanged = useCallback((next) => {
+    setUser((prev) => (prev && JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+  }, []);
+
   const logoutUser = useCallback(async (options = {}) => {
     try {
       await axiosInstance.post("/api/user/logout");
@@ -100,16 +106,16 @@ export const UserProvider = ({ children }) => {
             parsedUser = { ...JSON.parse(storedUser), authenticated: true };
           } catch {}
         }
-        setUser(parsedUser);
+        setUserIfChanged(parsedUser);
       } else {
-        setUser({ guest: true });
+        setUserIfChanged({ guest: true });
       }
     } catch {
-      setUser({ guest: true });
+      setUserIfChanged({ guest: true });
     } finally {
       setLoading(false);
     }
-  }, [logoutUser]);
+  }, [logoutUser, setUserIfChanged]);
 
   useEffect(() => {
     // Initial verification
