@@ -441,6 +441,10 @@ const SEOMeta = ({ type = "home", slug = "", page = "" }) => {
         title = "Buy The Derma Co Products Online | 100% Authentic | Joyory";
         description = "Shop 102+ authentic The Derma Co products online at Joyory. Serums, sunscreen, face wash & more with best prices and free shipping above ₹499.";
         canonical = "https://joyory.com/brand/the-derma-co";
+      } else if (type === "brand" && cleanSlug === "asaya") {
+        title = "Buy Asaya Skincare Online – Serums, Sunscreen | Joyory";
+        description = "Shop Asaya skincare online at Joyory: serums, sunscreen, moisturizers, face washes & more for dark spots and tan. 100% authentic. Free shipping above ₹499.";
+        canonical = "https://joyory.com/brand/asaya";
       }
 
       // Handle Paginated Canonical & Title (Document 1 requirements)

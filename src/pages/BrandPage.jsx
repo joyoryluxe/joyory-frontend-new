@@ -118,6 +118,7 @@ export default function BrandPage() {
   const [selectedVariants, setSelectedVariants] = useState({});
   const [addingToCart, setAddingToCart] = useState({});
   const [loading, setLoading] = useState(true);
+  const [openAsayaFaq, setOpenAsayaFaq] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [nextCursor, setNextCursor] = useState(null);
@@ -1101,7 +1102,13 @@ export default function BrandPage() {
               <div className="justify-content-between d-flex flex-column" style={{ height: '200px' }}>
                 {/* Brand Name */}
                 <div className="brand-name small text-muted text-start mb-1 mt-2">
-                  {getBrandName(prod)}
+                  {brandSlug === "asaya" ? (
+                    <a href="https://joyory.com/brand/asaya" className="text-muted text-decoration-none">
+                      {getBrandName(prod)}
+                    </a>
+                  ) : (
+                    getBrandName(prod)
+                  )}
                 </div>
 
                 {/* Product Name */}<div className="product-card-title-wrap"><h6
@@ -1579,7 +1586,11 @@ export default function BrandPage() {
                   >
                     <img
                       src={imgUrl}
-                      alt={`${pageTitle || "Brand"} science-backed solutions for skin and hair at Joyory`}
+                      alt={
+                        brandSlug === "asaya"
+                          ? "Asaya Super Fade Regenerative Peel – new launch for tan, texture and dullness"
+                          : `${pageTitle || "Brand"} science-backed solutions for skin and hair at Joyory`
+                      }
                       loading="eager"
                       className="w-100 h-100"
                       style={{ Height: "100%", objectFit: "cover" }}
@@ -1595,6 +1606,40 @@ export default function BrandPage() {
         </section>
       ) : (
         <div className="non-hero-spacer" />
+      )}
+
+      {/* Asaya SEO H1 & Intro block (aligned with CategorySeoHeaderBlock) */}
+      {brandSlug === "asaya" && (
+        <div className="container-lg mt-4 mb-2 text-center category-seo-header-block">
+          <h1 className="category-seo-h1">Asaya Skincare Products Online</h1>
+          <div
+            className="category-intro-text max-w-xl mx-auto"
+            style={{ maxWidth: "780px", margin: "0 auto", fontSize: "14px", color: "#555", lineHeight: 1.6 }}
+          >
+            <p className="mb-2">
+              Shop Asaya skincare online at Joyory. Asaya is an Indian skincare brand designed for melanin-rich skin, with products aimed at dark spots, tan, uneven tone and dullness. Browse its range of{" "}
+              <a href="https://joyory.com/category/skin/skin-serums-amp-ampoules" className="text-decoration-underline text-dark">
+                serums
+              </a>
+              ,{" "}
+              <a href="https://joyory.com/category/skin/skin-sun-care/skin-sun-care-sunscreen" className="text-decoration-underline text-dark">
+                sunscreen
+              </a>
+              ,{" "}
+              <a href="https://joyory.com/category/skin/skin-moisturizers" className="text-decoration-underline text-dark">
+                face moisturizers
+              </a>
+              ,{" "}
+              <a href="https://joyory.com/category/skin/skin-cleansers/skin-cleansers-face-wash" className="text-decoration-underline text-dark">
+                face washes
+              </a>
+              , masks &amp; peels, scrubs &amp; exfoliators, toners &amp; mists and bath &amp; body products.
+            </p>
+            <p className="mb-0">
+              Every Asaya product on Joyory shows the Joy Points you earn on your next order, and shipping is free above ₹499. Use the filters to narrow by category, skin type, formulation or ingredient.
+            </p>
+          </div>
+        </div>
       )}
 
       {/* Trending Category Pills */}
@@ -1635,9 +1680,11 @@ export default function BrandPage() {
 
       <div className="padding-left-rightss brand-page-responsive-code">
         {/* Visually hidden: the page needs one H1 for SEO, the design doesn't show it */}
-        <h1 className="visually-hidden">
-          {pageTitle} Products Online
-        </h1>
+        {brandSlug !== "asaya" && (
+          <h1 className="visually-hidden">
+            {pageTitle} Products Online
+          </h1>
+        )}
 
         {brandSlug === "the-derma-co" && (
           <p className="text-muted mb-3" style={{ fontSize: "14px", lineHeight: 1.6 }}>
@@ -2091,6 +2138,82 @@ export default function BrandPage() {
           </section>
         )}
 
+        {brandSlug === "asaya" && (
+          <section className="container-lg mt-5 mb-5 pt-4 border-top">
+            <h2 className="mb-4" style={{ fontSize: "1.25rem", fontWeight: 600 }}>
+              Asaya Skincare FAQs
+            </h2>
+            <div className="d-flex flex-column gap-2">
+              {[
+                {
+                  q: "Is Asaya good for Indian skin?",
+                  a: "Asaya is a skincare brand designed for melanin-rich skin, with products for concerns like dark spots, tan and uneven tone. Check each product's skin type and ingredient details and patch-test before regular use."
+                },
+                {
+                  q: "Which Asaya products does Joyory sell?",
+                  a: "Joyory lists Asaya serums, sunscreen, face moisturizers, face washes, masks & peels, scrubs & exfoliators, toners & mists and bath & body products. Use the category filter to see each type."
+                },
+                {
+                  q: "Which Asaya product is for dark spots and acne marks?",
+                  a: "The Asaya Advanced Spot Targeting Gel For Dark Spots & Acne Marks (15 g) is listed on this page. For dark underarms, see the Asaya Even Tone Underarm Mist (100 ml)."
+                },
+                {
+                  q: "Are Asaya products on Joyory authentic?",
+                  a: "Joyory lists Asaya products as 100% authentic."
+                },
+                {
+                  q: "Do I earn Joy Points on Asaya products?",
+                  a: "Yes. Each Asaya product card shows the Joy Points you get on your next order after buying it."
+                },
+                {
+                  q: "Is there free shipping on Asaya orders?",
+                  a: "Joyory offers free shipping above ₹499. Offer terms can change, so check the cart for the current offer."
+                }
+              ].map((faq, idx) => {
+                const isOpen = openAsayaFaq === idx;
+                return (
+                  <div
+                    key={idx}
+                    className="rounded-3 bg-white"
+                    style={{
+                      border: isOpen ? "1px solid #222" : "1px solid #e5e7eb",
+                      transition: "border-color 0.2s ease"
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenAsayaFaq(isOpen ? null : idx)}
+                      className="w-100 d-flex align-items-center justify-content-between text-start bg-transparent border-0 px-4 py-3"
+                      style={{ cursor: "pointer" }}
+                    >
+                      <h3 className="m-0" style={{ fontSize: "0.95rem", fontWeight: 600, color: "#111" }}>
+                        {faq.q}
+                      </h3>
+                      <FaChevronDown
+                        size={13}
+                        style={{
+                          color: "#555",
+                          transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
+                          transition: "transform 0.2s ease",
+                          flexShrink: 0,
+                          marginLeft: "12px"
+                        }}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-4 pb-3">
+                        <p className="text-muted mb-0" style={{ fontSize: "0.9rem", lineHeight: 1.6 }}>
+                          {faq.a}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -2109,11 +2232,16 @@ export default function BrandPage() {
                   "@type": "CollectionPage",
                   "@id": `https://joyory.com/brand/${brandSlug}#webpage`,
                   url: `https://joyory.com/brand/${brandSlug}`,
-                  name: `${pageTitle || brandSlug} Products Online`,
+                  name:
+                    brandSlug === "asaya"
+                      ? "Asaya Skincare Products Online"
+                      : `${pageTitle || brandSlug} Products Online`,
                   description:
                     brandSlug === "the-derma-co"
                       ? "Shop 102+ authentic The Derma Co products online at Joyory. Serums, sunscreen, face wash & more with best prices and free shipping above ₹499."
-                      : `Shop authentic ${pageTitle || brandSlug} products online at Joyory.`,
+                      : brandSlug === "asaya"
+                        ? "Shop Asaya skincare online at Joyory: serums, sunscreen, moisturizers, face washes and more."
+                        : `Shop authentic ${pageTitle || brandSlug} products online at Joyory.`,
                   isPartOf: { "@type": "WebSite", name: "Joyory", url: "https://joyory.com/" },
                   about: { "@type": "Brand", name: pageTitle || brandSlug },
                   mainEntity: {
