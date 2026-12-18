@@ -8,6 +8,7 @@ import "slick-carousel/slick/slick-theme.css";
 import Footer from "../components/common/Footer";
 import Header from "../components/common/Header";
 import Vector from "../assets/Vector.png";
+import creamFoundationImg from "../assets/cream-foundation.jpg";
 import "../styles/Foundation.css"; 
 
 
@@ -111,6 +112,13 @@ export default function FoundationPage() {
     adaptiveHeight: true,
   };
 
+  const toTitleCase = (str) => {
+    if (!str) return "N/A";
+    return str
+      .toLowerCase()
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+  };
+
   return (
     <>
       <Header />
@@ -122,13 +130,13 @@ export default function FoundationPage() {
 
       <div className="mb-4 text-center font-size-of-Foundation d-flex gap-2 page-title-main-name flex-wrap">
         <p className="font-sizess">
-          <strong>Shade:</strong> {shade?.name || "N/A"}
+          <strong>Shade:</strong> {toTitleCase(shade?.name)}
         </p>
         <p className="font-sizess">
-          <strong>Undertone:</strong> {undertoneKey || "N/A"}
+          <strong>Undertone:</strong> {toTitleCase(undertoneKey)}
         </p>
         <p className="font-sizess">
-          <strong>Family:</strong> {family?.name || "N/A"}
+          <strong>Family:</strong> {toTitleCase(family?.name)}
         </p>
       </div>
 
@@ -146,9 +154,9 @@ export default function FoundationPage() {
                 style={{ cursor: "pointer", minHeight: "280px" }}
                 onClick={() => setSelected(item)}
               >
-                {item?.image ? (
+                {item?.image || item?.name?.toLowerCase() === "cream" ? (
                   <img
-                    src={item.image}
+                    src={item?.name?.toLowerCase() === "cream" ? creamFoundationImg : item.image}
                     alt={item?.name || "Formulation"}
                     className="card-img-top p-3"
                     style={{  objectFit: "contain" }}
