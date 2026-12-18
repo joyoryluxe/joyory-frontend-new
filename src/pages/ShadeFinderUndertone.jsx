@@ -113,7 +113,7 @@ export default function UndertoneSlider() {
                     </div>
 
                     <div>
-                      <h3 className="h4 fw-normal mb-1">{tone.name}</h3>
+                      <h3 className="h4 fw-normal mb-1 text-capitalize">{tone.name}</h3>
                       <p className="text-muted small undertone-desc">
                         {getUndertoneDescription(tone.name)}
                       </p>
