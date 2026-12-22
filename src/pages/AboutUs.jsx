@@ -100,8 +100,6 @@ const AboutUs = () => {
   ];
 
   const brandPills = [
-    { name: "LAKMÉ", slug: "lakme" },
-    { name: "MARS", slug: "mars" },
     { name: "MAYBELLINE", slug: "maybelline" },
     { name: "SWISS BEAUTY", slug: "swiss-beauty" },
     { name: "PLUM", slug: "plum" },

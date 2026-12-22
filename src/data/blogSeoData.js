@@ -14,7 +14,7 @@ export const blogSeoData = [
     "excerpt": "Glowing skin is healthy skin that reflects light evenly. It is well hydrated, smooth and even in tone, without excess oil, flaking or irritation. You do not need a 12-step routine or expensive treatments to get closer to it, because most of the difference comes from a few habits repeated consistently.",
     "readingTime": 17,
     "author": "Joyory Beauty Editorial Team",
-    "coverImage": "https://res.cloudinary.com/dekngswix/image/upload/v1774586210/blogs/qul6kycr5qprtlz8f2mh.png",
+    "coverImage": "/images/blogs/10-essential-skincare-tips-for-glowing-skin.jpg",
     "wordCount": 3228,
     "faqs": [
       {
@@ -75,7 +75,7 @@ export const blogSeoData = [
     "excerpt": "Do your eyes look small, sleepy or a little flat in photos, even after you have done your makeup? You are not alone. Heavy dark liner, skipped lash curling and wrongly placed shadow are common reasons eyes look smaller than they really are.",
     "readingTime": 18,
     "author": "Joyory Beauty Editorial Team",
-    "coverImage": "https://res.cloudinary.com/dekngswix/image/upload/v1774588062/blogs/vkj1ajgikmjqi03na3t5.png",
+    "coverImage": "/images/blogs/10-eye-makeup-tips-to-make-your-eyes-look-bigger-and-brighter.jpg",
     "wordCount": 3585,
     "faqs": [
       {
@@ -136,7 +136,7 @@ export const blogSeoData = [
     "excerpt": "Want polished makeup without spending an hour in front of the mirror? You are not alone. This complete makeup guide for a flawless everyday look walks you through every step, from prepping your skin to finishing with lip colour, in plain, practical language.",
     "readingTime": 17,
     "author": "Joyory Beauty Editorial Team",
-    "coverImage": "https://res.cloudinary.com/dekngswix/image/upload/v1774586210/blogs/qul6kycr5qprtlz8f2mh.png",
+    "coverImage": "/images/blogs/complete-makeup-guide-for-a-flawless-everyday-look.jpg",
     "wordCount": 3212,
     "faqs": [
       {
@@ -197,7 +197,7 @@ export const blogSeoData = [
     "excerpt": "If you want to know how to achieve a glamorous makeup look, prepare your skin, build a smooth base in thin layers, add soft dimension, define your eyes, pick a lip colour that balances them, and set everything so it lasts.",
     "readingTime": 16,
     "author": "Joyory Beauty Editorial Team",
-    "coverImage": "https://res.cloudinary.com/dekngswix/image/upload/v1774588062/blogs/vkj1ajgikmjqi03na3t5.png",
+    "coverImage": "/images/blogs/party-makeup-look-how-to-achieve-a-glamorous-finish.jpg",
     "wordCount": 3064,
     "faqs": [
       {
@@ -258,7 +258,7 @@ export const blogSeoData = [
     "excerpt": "Find your perfect foundation shade step by step by identifying your skin depth and undertone, choosing 2-3 close shades, testing them along your jawline, and comparing in daylight.",
     "readingTime": 17,
     "author": "Joyory Beauty Editorial Team",
-    "coverImage": "https://res.cloudinary.com/dekngswix/image/upload/v1774588062/blogs/vkj1ajgikmjqi03na3t5.png",
+    "coverImage": "/images/blogs/how-to-find-your-perfect-foundation-shade.jpg",
     "wordCount": 3359,
     "faqs": [
       {
@@ -319,7 +319,7 @@ export const blogSeoData = [
     "excerpt": "The makeup mistakes to avoid are mostly small ones: the wrong shade, too much product, skipped blending, or rushed skin prep. Fix these few habits and your makeup looks smoother, lasts longer, and feels more like skin.",
     "readingTime": 18,
     "author": "Joyory Beauty Editorial Team",
-    "coverImage": "https://res.cloudinary.com/dekngswix/image/upload/v1774586210/blogs/qul6kycr5qprtlz8f2mh.png",
+    "coverImage": "/images/blogs/makeup-mistakes-to-avoid-for-a-perfect-looks.jpg",
     "wordCount": 3597,
     "faqs": [
       {
@@ -380,7 +380,7 @@ export const blogSeoData = [
     "excerpt": "Dry, flaky lips can turn even your favourite lipstick into a patchy, uncomfortable mess. The good news is that the best lip care tips are simple: keep lips moisturised, protect them from the sun, and prepare them properly before colour. Healthy lip skin is thin and delicate, so it needs gentle, regular care. In this guide, you will learn a daily lip care routine, how to exfoliate safely, how to prepare lips for lipstick, and makeup techniques that make lips look fuller. Explore lip care products at Joyory as you go.",
     "readingTime": 18,
     "author": "Joyory Beauty Editorial Team",
-    "coverImage": "https://res.cloudinary.com/dekngswix/image/upload/v1774588062/blogs/vkj1ajgikmjqi03na3t5.png",
+    "coverImage": "/images/blogs/perfect-lip-care-and-lipstick-tips-for-soft-and-plump-lips.jpg",
     "wordCount": 3476,
     "faqs": [
       {
@@ -437,7 +437,7 @@ export const blogSeoData = [
     "excerpt": "If you want a polished, natural face without a long routine or a drawer full of products, this step-by-step guide for a flawless everyday makeup look is for you. A good daily routine needs only a few well-chosen products, applied in the right order and in thin layers.",
     "readingTime": 14,
     "author": "Joyory Beauty Editorial Team",
-    "coverImage": "https://res.cloudinary.com/dekngswix/image/upload/v1774586210/blogs/qul6kycr5qprtlz8f2mh.png",
+    "coverImage": "/images/blogs/step-by-step-guide-for-a-flawless-everyday-makeup-look.jpg",
     "wordCount": 2763,
     "faqs": [
       {
@@ -490,7 +490,7 @@ export const blogSeoData = [
     "excerpt": "Party makeup that lasts 10+ hours is possible when you stop relying on one magic product and build a routine instead: good skin prep, thin layers, long-wear products, and smart setting.",
     "readingTime": 12,
     "author": "Joyory Beauty Editorial Team",
-    "coverImage": "https://res.cloudinary.com/dekngswix/image/upload/v1774588062/blogs/vkj1ajgikmjqi03na3t5.png",
+    "coverImage": "/images/blogs/party-makeup-that-lasts-10-hours.jpg",
     "faqs": [
       {
         "question": "How can I make my party makeup last 10 hours?",
