@@ -211,6 +211,8 @@ function App() {
               <Route path="/categories/skin-serums-and-essences-serum" element={<Navigate to="/category/skin/skin-serums-and-essences" replace />} />
               <Route path="/About-us" element={<Navigate to="/aboutus" replace />} />
               <Route path="/about-us" element={<Navigate to="/aboutus" replace />} />
+              <Route path="/product/forever-matte-lipstick-cherry-love-56-g-lakme-makeup" element={<Navigate to="/category/makeup/lips" replace />} />
+              <Route path="/product/beyond-matte-lip-liquid-brown-souvenir-24-ml-lakme-makeup" element={<Navigate to="/category/makeup/lips" replace />} />
 
               {/* Category & Product Routes */}
               <Route path="/category/*" element={<ProductPage />} />
