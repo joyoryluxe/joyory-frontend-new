@@ -4,6 +4,7 @@ import axios from "axios";
 import "../styles/GiftCards.css";
 import Footer from "../components/common/Footer";
 import Header from "../components/common/Header";
+import { RAZORPAY_KEY_ID, RAZORPAY_CHECKOUT_CONFIG, loadRazorpayScript } from "../utils/razorpayCheckout";
 
 const API_BASE = "https://beauty.joyory.com/api/user/giftcards";
 
@@ -110,18 +111,13 @@ export default function GiftCards() {
             const order = createResp.data?.order;
             if (!order) throw new Error("Failed to create Razorpay order");
 
-            const scriptLoaded = await new Promise((resolve) => {
-                if (window.Razorpay) return resolve(true);
-                const script = document.createElement("script");
-                script.src = "https://checkout.razorpay.com/v1/checkout.js";
-                script.onload = () => resolve(true);
-                script.onerror = () => resolve(false);
-                document.body.appendChild(script);
-            });
-            if (!scriptLoaded) return alert("Failed to load Razorpay SDK");
+            const scriptLoaded = await loadRazorpayScript();
+            if (!scriptLoaded)
+                return alert("Could not load the payment window. Please check your connection and try again.");
 
             const options = {
-                key: "rzp_test_RHpYsCY6tqQ3TW",
+                key: RAZORPAY_KEY_ID,
+                config: RAZORPAY_CHECKOUT_CONFIG, // no Pay Later
                 amount: order.amount,
                 currency: order.currency || "INR",
                 name: "Joyory",
@@ -160,6 +156,13 @@ export default function GiftCards() {
             };
 
             const rzp = new window.Razorpay(options);
+            rzp.on("payment.failed", (response) => {
+                alert(
+                    "Payment failed: " +
+                        (response?.error?.description || "please try again.") +
+                        " No gift card was issued."
+                );
+            });
             rzp.open();
         } catch (err) {
             console.error("Error initiating payment:", err);
