@@ -86,6 +86,13 @@ const PaymentPage = () => {
             address: `${selectedAddress.addressLine1}, ${selectedAddress.city}, ${selectedAddress.state} - ${selectedAddress.pincode}`,
           },
           theme: { color: "#F37254" },
+          // Pay Later is not offered at checkout; every other method stays.
+          config: {
+            display: {
+              hide: [{ method: "paylater" }],
+              preferences: { show_default_blocks: true },
+            },
+          },
           handler: async (response) => {
             const payload = {
               razorpay_order_id: response.razorpay_order_id,
