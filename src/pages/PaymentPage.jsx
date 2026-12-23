@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-const RAZORPAY_KEY_ID = "rzp_test_RHpYsCY6tqQ3TW";
+import { RAZORPAY_KEY_ID, RAZORPAY_CHECKOUT_CONFIG } from "../utils/razorpayCheckout";
 
 const PaymentPage = () => {
   const location = useLocation();
@@ -86,13 +86,7 @@ const PaymentPage = () => {
             address: `${selectedAddress.addressLine1}, ${selectedAddress.city}, ${selectedAddress.state} - ${selectedAddress.pincode}`,
           },
           theme: { color: "#F37254" },
-          // Pay Later is not offered at checkout; every other method stays.
-          config: {
-            display: {
-              hide: [{ method: "paylater" }],
-              preferences: { show_default_blocks: true },
-            },
-          },
+          config: RAZORPAY_CHECKOUT_CONFIG, // no Pay Later
           handler: async (response) => {
             const payload = {
               razorpay_order_id: response.razorpay_order_id,

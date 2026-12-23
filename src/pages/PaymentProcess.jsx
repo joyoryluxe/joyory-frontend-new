@@ -12,6 +12,7 @@ import BhimUPI from "../assets/BhimUPI.svg";
 import cash from "../assets/cash.svg";
 import reminder from "../assets/reminder.svg";
 import giftcard from "../assets/gift-card.svg";
+import { RAZORPAY_KEY_ID, RAZORPAY_CHECKOUT_CONFIG, loadRazorpayScript } from "../utils/razorpayCheckout";
 
 const PAYMENT_METHODS_API =
   "https://beauty.joyory.com/api/payment/methods";
@@ -33,7 +34,6 @@ const APPLY_COUPON_API =
   "https://beauty.joyory.com/api/payment/apply-coupon";
 const REMOVE_COUPON_API =
   "https://beauty.joyory.com/api/payment/remove-coupon";
-const RAZORPAY_KEY_ID = "rzp_live_V7ncMRhIoJhW2N";
 
 // ─── Celebratory Confetti Burst Component ─────────────────────────────────────
 const ConfettiBurst = ({ active }) => {
@@ -246,16 +246,6 @@ const PaymentProcess = () => {
       setActiveTab(null);
     }
   }, [isCodAllowed, activeTab]);
-
-  const loadRazorpayScript = () =>
-    new Promise((resolve) => {
-      if (window.Razorpay) return resolve(true);
-      const script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
 
   // Fetch available payment methods
   useEffect(() => {
@@ -645,13 +635,7 @@ const PaymentProcess = () => {
           address: `${selectedAddress?.addressLine1}, ${selectedAddress?.city}, ${selectedAddress?.state} - ${selectedAddress?.pincode}`,
         },
         theme: { color: "#F37254" },
-        // Pay Later is not offered at checkout; every other method stays.
-        config: {
-          display: {
-            hide: [{ method: "paylater" }],
-            preferences: { show_default_blocks: true },
-          },
-        },
+        config: RAZORPAY_CHECKOUT_CONFIG, // no Pay Later
         handler: async (response) => {
           const payload = {
             razorpay_order_id: response.razorpay_order_id,

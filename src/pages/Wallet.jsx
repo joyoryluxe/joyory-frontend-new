@@ -11,6 +11,7 @@ import Payment from "../assets/Payment.png";
 import Disount from "../assets/Disount.png";
 import logo from "../assets/logo.png";
 import { FaWallet, FaStar } from "react-icons/fa";
+import { RAZORPAY_KEY_ID, RAZORPAY_CHECKOUT_CONFIG, loadRazorpayScript } from "../utils/razorpayCheckout";
 
 const WalletPage = () => {
   const [wallet, setWallet] = useState(null);
@@ -20,6 +21,7 @@ const WalletPage = () => {
 
   // ✅ New: state for selected amount
   const [selectedAmount, setSelectedAmount] = useState(null);
+  const [paying, setPaying] = useState(false);
 
   const API_BASE = "https://beauty.joyory.com/api/user/wallet";
 
@@ -54,7 +56,16 @@ const WalletPage = () => {
       return;
     }
 
+    if (paying) return; // one payment window at a time
+    setPaying(true);
     try {
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        alert("Could not load the payment window. Please check your connection and try again.");
+        setPaying(false);
+        return;
+      }
+
       const orderRes = await axios.post(
         `${API_BASE}/create-order`,
         { amount: selectedAmount },
@@ -64,15 +75,21 @@ const WalletPage = () => {
       );
 
       const { order } = orderRes.data;
+      if (!order?.id) throw new Error("Could not start the payment.");
 
       const options = {
-        key: "rzp_live_V7ncMRhIoJhW2N", // your Razorpay key
+        key: RAZORPAY_KEY_ID,
         amount: order.amount,
         currency: order.currency,
         name: "Joyory Wallet",
         description: `Add ₹${selectedAmount} to Wallet`,
         order_id: order.id,
+        config: RAZORPAY_CHECKOUT_CONFIG, // no Pay Later
+        modal: {
+          ondismiss: () => setPaying(false),
+        },
         handler: async function (response) {
+          setPaying(false);
           try {
             await axios.post(
               `${API_BASE}/verify-payment`,
@@ -96,9 +113,19 @@ const WalletPage = () => {
       };
 
       const rzp = new window.Razorpay(options);
+      rzp.on("payment.failed", (response) => {
+        setPaying(false);
+        alert(
+          "Payment failed: " +
+            (response?.error?.description || "please try again.") +
+            " No money was added."
+        );
+      });
       rzp.open();
     } catch (err) {
       console.error("Error adding money:", err);
+      setPaying(false);
+      alert(err.response?.data?.message || err.message || "Could not start the payment. Please try again.");
     }
   };
 
@@ -222,7 +249,7 @@ const WalletPage = () => {
                   ))}
                 </div>
 
-                <button className="add-money-cta-btn" onClick={handleAddMoney}>
+                <button className="add-money-cta-btn" onClick={handleAddMoney} disabled={paying}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '8px' }}>
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
