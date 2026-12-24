@@ -45,6 +45,19 @@ const clearLocal = () => {
   } catch { /* storage, cookies or network unavailable: nothing to do */ }
 };
 
+// The browser still had a saved login (not past its 7 days) but the server got
+// no login cookie: tell the server, so admins can see which device or browser
+// keeps dropping the cookie. Fire and forget; it never affects the customer.
+const reportLostCookie = (local) => {
+  try {
+    const userId = local?.data?.id || local?.data?._id;
+    if (!userId || !local.expiry || Date.now() >= local.expiry) return;
+    axiosInstance
+      .post("/api/user/session/lost", { userId, localExpiry: local.expiry, page: window.location.pathname })
+      .catch(() => { /* diagnostics only */ });
+  } catch { /* diagnostics only */ }
+};
+
 const EXPIRED_MESSAGE = "Your session has expired (7 days since you logged in). Please log in again.";
 
 export const UserProvider = ({ children }) => {
@@ -70,7 +83,8 @@ export const UserProvider = ({ children }) => {
   const logoutUser = useCallback(async (options = {}) => {
     if (options.callServer !== false) {
       try {
-        await axiosInstance.post("/api/user/logout");
+        // The server records this as a manual logout (Header / mobile menu).
+        await axiosInstance.post("/api/user/logout", { reason: "manual" });
       } catch { /* storage, cookies or network unavailable: nothing to do */ }
     }
 
@@ -102,7 +116,9 @@ export const UserProvider = ({ children }) => {
       writeLocal(expiry, merged);
       setUserIfChanged({ ...merged, authenticated: true });
     } else if (data?.loggedIn === false) {
-      const wasLoggedIn = isLoggedInLocally() || Boolean(readLocal().expiry);
+      const local = readLocal();
+      const wasLoggedIn = isLoggedInLocally() || Boolean(local.expiry);
+      if (data.reason === "not_logged_in") reportLostCookie(local);
       clearLocal();
       setUserIfChanged({ guest: true });
       if (wasLoggedIn && data.reason === "expired") {
