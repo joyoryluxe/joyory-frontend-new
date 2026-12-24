@@ -202,6 +202,11 @@ const PaymentProcess = () => {
     gstAmount: initialPriceDetails.gstAmount || 0,
     gstMessage: initialPriceDetails.gstMessage || "",
     codCharge: initialPriceDetails.codCharge || 0,
+    convenienceFee: initialPriceDetails.convenienceFee || 0,
+    // Each brand ships its own items; on COD each brand's courier collects its part.
+    codFeeIfCod: initialPriceDetails.codFeeIfCod || 0,
+    brandCharges: initialPriceDetails.brandCharges || [],
+    codBlockedByPoints: false,
     payable: initialPriceDetails.payable || 0,
     totalSavings: initialPriceDetails.totalSavings || 0,
     savingsMessage: initialPriceDetails.savingsMessage || "",
@@ -230,16 +235,26 @@ const PaymentProcess = () => {
   // Base payable: amount before any COD charge
   const basePayableAmount = Math.max(
     0,
-    Number(livePriceDetails.payable || 0) - (activeTab === "cod" ? 50 : 0)
+    Number(livePriceDetails.payable || 0) - Number(livePriceDetails.codCharge || 0)
   );
+
+  // COD fee = the brands' COD fees (worked out by the server for this order)
+  const codFee = Math.max(0, Number(livePriceDetails.codFeeIfCod || 0));
+  const brandCharges = livePriceDetails.brandCharges || [];
 
   // Condition 1: If user applies any offer/coupon, COD is strictly NOT allowed!
   const hasCouponApplied = Boolean(
     appliedCoupon?.code || Number(livePriceDetails.couponDiscount) > 0
   );
 
-  // Condition 2: Orders must be ₹499 or above BEFORE adding the ₹50 COD fee
-  const isCodAllowed = !hasCouponApplied && basePayableAmount >= 499;
+  // Condition 2: Joy Points can't be used with COD (the brand's courier collects
+  // the brand's full amount, so a points discount wouldn't match at the door)
+  const hasPointsApplied = Boolean(
+    livePriceDetails.codBlockedByPoints || Number(livePriceDetails.pointsDiscount) > 0
+  );
+
+  // Condition 3: Orders must be ₹499 or above BEFORE adding the COD fee
+  const isCodAllowed = !hasCouponApplied && !hasPointsApplied && basePayableAmount >= 499;
 
   useEffect(() => {
     if (!isCodAllowed && activeTab === "cod") {
@@ -300,8 +315,12 @@ const PaymentProcess = () => {
               couponDiscount: s.couponDiscount || 0,
               pointsDiscount: s.pointsDiscount || prev.pointsDiscount,
               giftCardDiscount: s.giftCardDiscount || 0,
-              shipping: s.shippingCharge || prev.shipping,
+              shipping: s.shippingCharge ?? prev.shipping,
               codCharge: s.codCharge || 0,
+              convenienceFee: s.convenienceFee ?? prev.convenienceFee ?? 0,
+              codFeeIfCod: s.codFeeIfCod ?? prev.codFeeIfCod ?? 0,
+              brandCharges: s.brandCharges || prev.brandCharges || [],
+              codBlockedByPoints: Boolean(s.codBlockedByPoints),
               payable: s.payable || prev.payable,
               gstAmount: s.gstAmount || prev.gstAmount,
               gstRate: s.gstRate || prev.gstRate,
@@ -342,7 +361,7 @@ const PaymentProcess = () => {
       if (res.data?.success) {
         setAppliedCoupon(res.data.appliedCoupon);
         if (res.data.priceDetails) {
-          setLivePriceDetails(res.data.priceDetails);
+          setLivePriceDetails((prev) => ({ ...prev, ...res.data.priceDetails }));
         }
 
         // Trigger celebratory special effect
@@ -393,7 +412,7 @@ const PaymentProcess = () => {
       if (res.data?.success) {
         setAppliedCoupon(null);
         if (res.data.priceDetails) {
-          setLivePriceDetails(res.data.priceDetails);
+          setLivePriceDetails((prev) => ({ ...prev, ...res.data.priceDetails }));
         }
         setCouponToast({
           show: true,
@@ -423,6 +442,14 @@ const PaymentProcess = () => {
         );
         return;
       }
+      if (hasPointsApplied) {
+        showAlert(
+          "Cash on Delivery is unavailable when Joy Points are used. Remove the points in your cart, or choose an online payment method.",
+          "COD Unavailable with Joy Points",
+          "warning"
+        );
+        return;
+      }
       if (basePayableAmount < 499) {
         showAlert(
           "Cash on Delivery is available only on orders of ₹499 and above. Please choose an online payment method.",
@@ -440,8 +467,8 @@ const PaymentProcess = () => {
     if (methodKey === "cod" && prevTab !== "cod") {
       setLivePriceDetails((prev) => ({
         ...prev,
-        codCharge: 50,
-        payable: basePayableAmount + 50,
+        codCharge: codFee,
+        payable: basePayableAmount + codFee,
       }));
     } else if (methodKey !== "cod" && prevTab === "cod") {
       setLivePriceDetails((prev) => ({
@@ -488,7 +515,13 @@ const PaymentProcess = () => {
   // Handle COD confirmation
   const handleCashOnDelivery = async () => {
     if (!isCodAllowed) {
-      if (hasCouponApplied) {
+      if (hasPointsApplied && !hasCouponApplied) {
+        showAlert(
+          "Cash on Delivery is unavailable when Joy Points are used. Remove the points in your cart, or choose an online payment method.",
+          "COD Unavailable with Joy Points",
+          "warning"
+        );
+      } else if (hasCouponApplied) {
         showAlert(
           "Cash on Delivery is unavailable when coupons or offers are applied. Please remove the coupon to choose COD, or select an online payment method.",
           "COD Unavailable with Offers",
@@ -565,7 +598,7 @@ const PaymentProcess = () => {
           paymentResponse: confirmData,
           backendResponse: confirmData,
           shippingCharge: livePriceDetails.shipping || 0,
-          codCharge: 50,
+          codCharge: livePriceDetails.codCharge || 0,
           discountDetails: {
             bagDiscount: livePriceDetails.bagDiscount || 0,
             couponDiscount: livePriceDetails.couponDiscount || 0,
@@ -972,7 +1005,12 @@ const PaymentProcess = () => {
                                       Unavailable with Offers
                                     </span>
                                   )}
-                                  {isCodMethod && !hasCouponApplied && basePayableAmount < 499 && (
+                                  {isCodMethod && !hasCouponApplied && hasPointsApplied && (
+                                    <span className="badge-cod-disabled">
+                                      Unavailable with Joy Points
+                                    </span>
+                                  )}
+                                  {isCodMethod && !hasCouponApplied && !hasPointsApplied && basePayableAmount < 499 && (
                                     <span className="badge-cod-disabled">
                                       Min ₹499 Required
                                     </span>
@@ -987,16 +1025,28 @@ const PaymentProcess = () => {
                                     <span>COD unavailable when coupons or offers are applied</span>
                                   </div>
                                 )}
-                                {isCodMethod && !hasCouponApplied && basePayableAmount < 499 && (
+                                {isCodMethod && !hasCouponApplied && hasPointsApplied && (
+                                  <div className="cod-unavailable-notice">
+                                    <i className="bi bi-info-circle-fill"></i>
+                                    <span>COD unavailable when Joy Points are used</span>
+                                  </div>
+                                )}
+                                {isCodMethod && !hasCouponApplied && !hasPointsApplied && basePayableAmount < 499 && (
                                   <div className="cod-unavailable-notice">
                                     <i className="bi bi-info-circle-fill"></i>
                                     <span>COD available only on orders above ₹499</span>
                                   </div>
                                 )}
                                 {isCodMethod && isCodAllowed && (
-                                  <div className="text-muted small mt-1" style={{ fontSize: "11px" }}>
-                                    <span className="badge-cod-fee me-1">+₹50</span>
-                                    <span>Cash on Delivery handling charge applies</span>
+                                  <div className="text-muted small mt-1" style={{ fontSize: "11px" }} data-testid="cod-fee-hint">
+                                    {codFee > 0 ? (
+                                      <>
+                                        <span className="badge-cod-fee me-1">+₹{codFee}</span>
+                                        <span>COD fee charged by the brand{brandCharges.filter((g) => g.codFee > 0).length > 1 ? "s" : ""}</span>
+                                      </>
+                                    ) : (
+                                      <span>No extra COD fee on this order</span>
+                                    )}
                                   </div>
                                 )}
                               </div>
@@ -1012,12 +1062,32 @@ const PaymentProcess = () => {
                               <div className="mt-3">
                                 {m.key === "cod" ? (
                                   <>
-                                    <div className="alert alert-warning py-2 px-3 small mb-2 d-flex align-items-center gap-2">
-                                      <i className="bi bi-cash-stack fs-5"></i>
-                                      <span>
-                                        An extra <strong>₹50 handling charge</strong> is added for Cash on Delivery.
-                                      </span>
-                                    </div>
+                                    {codFee > 0 && (
+                                      <div className="alert alert-warning py-2 px-3 small mb-2 d-flex align-items-center gap-2">
+                                        <i className="bi bi-cash-stack fs-5"></i>
+                                        <span>
+                                          A <strong>₹{codFee} COD fee</strong> is added for Cash on Delivery.
+                                        </span>
+                                      </div>
+                                    )}
+                                    {/* Each brand delivers separately and its courier collects its own part */}
+                                    {brandCharges.length > 0 && (
+                                      <div className="cod-pay-split mb-2" data-testid="cod-pay-split">
+                                        <div className="cod-pay-split-title">
+                                          {brandCharges.length > 1
+                                            ? `Your order arrives in ${brandCharges.length} deliveries. Pay each one at the door:`
+                                            : "Pay at the door:"}
+                                        </div>
+                                        {brandCharges.map((g) => (
+                                          <div key={g.brand || g.brandId || g.brandName} className="cod-pay-split-row">
+                                            <span>{g.brandName} delivery</span>
+                                            <span className="fw-semibold">
+                                              Rs {Math.round((g.subtotal || 0) + (g.shippingCharge || 0) + (g.codFee || 0) + (g.convenienceFee || 0))}/-
+                                            </span>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    )}
                                     <button
                                       className="btn btn-dark w-100 py-3 fw-semibold page-title-main-name"
                                       onClick={(e) => {
@@ -1317,14 +1387,13 @@ const PaymentProcess = () => {
                         )}
 
                         {/* Extra COD handling fee row */}
-                        {activeTab === "cod" && (
-                          <div className="summary-row p-0 cod-charge-row">
+                        {activeTab === "cod" && Number(livePriceDetails.codCharge || 0) > 0 && (
+                          <div className="summary-row p-0 cod-charge-row" data-testid="summary-cod-fee">
                             <span className="summary-header-left fw-normal d-flex align-items-center">
                               Cash on Delivery Fee
-                              <span className="badge-cod-fee ms-2">+₹50</span>
                             </span>
                             <span className="summary-value" style={{ color: "#d97706" }}>
-                              Rs 50/-
+                              Rs {livePriceDetails.codCharge}/-
                             </span>
                           </div>
                         )}
@@ -1336,7 +1405,7 @@ const PaymentProcess = () => {
                             </span>
                             <span className="summary-value">Rs {livePriceDetails.gstAmount}/-</span>
                           </div>
-                          <div className="summary-row p-0">
+                          <div className="summary-row p-0" data-testid="summary-shipping">
                             <span className="summary-header-left fw-normal">Shipping</span>
                             <span className="summary-value">
                               {livePriceDetails.shipping > 0
@@ -1344,6 +1413,18 @@ const PaymentProcess = () => {
                                 : "Free"}
                             </span>
                           </div>
+                          {livePriceDetails.shipping > 0 && brandCharges.length > 1 && brandCharges.map((g) => (
+                            <div key={`ship-${g.brand || g.brandId || g.brandName}`} className="summary-row p-0 summary-brand-row">
+                              <span className="summary-header-left fw-normal">{g.brandName}</span>
+                              <span className="summary-value">{g.shippingCharge > 0 ? `Rs ${g.shippingCharge}/-` : "Free"}</span>
+                            </div>
+                          ))}
+                          {Number(livePriceDetails.convenienceFee || 0) > 0 && (
+                            <div className="summary-row p-0" data-testid="summary-convenience">
+                              <span className="summary-header-left fw-normal">Convenience Fee</span>
+                              <span className="summary-value">Rs {livePriceDetails.convenienceFee}/-</span>
+                            </div>
+                          )}
                         </div>
                       </div>
 

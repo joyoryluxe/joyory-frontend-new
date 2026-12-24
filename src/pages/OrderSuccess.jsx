@@ -517,6 +517,18 @@ const OrderSuccess = () => {
                     : `₹${(currentOrder?.amount?.shipping || 0).toFixed(2)}`}
                 </span>
               </div>
+              {Number(currentOrder?.amount?.convenienceFee || 0) > 0 && (
+                <div className="price-detail-item" data-testid="success-convenience">
+                  <span>Convenience Fee:</span>
+                  <span>₹{Number(currentOrder.amount.convenienceFee).toFixed(2)}</span>
+                </div>
+              )}
+              {Number(currentOrder?.amount?.codCharge || 0) > 0 && (
+                <div className="price-detail-item" data-testid="success-cod-fee">
+                  <span>COD Fee:</span>
+                  <span>₹{Number(currentOrder.amount.codCharge).toFixed(2)}</span>
+                </div>
+              )}
             </div>
           )}
 
@@ -537,6 +549,24 @@ const OrderSuccess = () => {
               ₹{(currentOrder?.amount?.grandTotal || 0).toFixed(2)}
             </div>
           </div>
+
+          {/* COD: each brand delivers separately and its courier collects its own part */}
+          {String(currentOrder?.payment?.method || "").toUpperCase() === "COD" &&
+            (currentOrder?.amount?.brandCharges || []).length > 0 && (
+              <div className="cod-pay-split-success" data-testid="success-cod-split">
+                <div className="cod-pay-split-success-title">
+                  {currentOrder.amount.brandCharges.length > 1
+                    ? `Arrives in ${currentOrder.amount.brandCharges.length} deliveries. Pay each one at the door:`
+                    : "Pay at the door:"}
+                </div>
+                {currentOrder.amount.brandCharges.map((g) => (
+                  <div key={g.brand || g.brandName} className="cod-pay-split-success-row">
+                    <span>{g.brandName} delivery</span>
+                    <strong>₹{Math.round((g.subtotal || 0) + (g.shippingCharge || 0) + (g.codFee || 0) + (g.convenienceFee || 0))}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
         </div>
 
         {/* Tracking */}

@@ -1582,3 +1582,41 @@
     }
 }
 
+
+/* COD: each brand delivers separately and its courier collects its own part */
+.cod-pay-split {
+  border: 1px solid #e5e5ea;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fafafa;
+  font-size: 13px;
+}
+
+.cod-pay-split-title {
+  color: #1c1c1e;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.cod-pay-split-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-top: 1px dashed #e5e5ea;
+}
+
+.cod-pay-split-row:first-of-type {
+  border-top: none;
+}
+
+/* Per-brand shipping lines under "Shipping" in the order summary */
+.summary-brand-row .summary-header-left,
+.summary-brand-row .summary-value {
+  font-size: 12px !important;
+  color: #8c8c8c !important;
+}
+
+.summary-brand-row .summary-header-left {
+  padding-left: 10px;
+}

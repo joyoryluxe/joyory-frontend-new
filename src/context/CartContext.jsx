@@ -152,7 +152,7 @@ const CartProvider = ({ children }) => {
           price,
           originalPrice,
           discountPercent,
-          brand: item.brand || (item.product && typeof item.product === "object" ? item.product.brand?.name || item.product.brand : "") || "JOYORY",
+          brand: (item.brand && typeof item.brand === "object" ? item.brand.name : item.brand) || (item.product && typeof item.product === "object" ? item.product.brand?.name || item.product.brand : "") || "JOYORY",
           selectedVariant: variant,
         };
       });
@@ -172,6 +172,8 @@ const CartProvider = ({ children }) => {
         shipping,
         payable,
         grandTotal: payable,
+        // Per-brand delivery charges (each brand ships separately)
+        brandCharges: data.brandCharges || p.brandCharges || [],
       });
     } catch (err) {
       console.error("Failed to sync cart", err);

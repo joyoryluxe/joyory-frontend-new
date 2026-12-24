@@ -1149,6 +1149,42 @@ const CartPage = () => {
     }
   };
 
+  // Items grouped by brand, in the order brands first appear in the cart.
+  // Each brand ships its own items, with its own delivery charge.
+  const brandSections = useMemo(() => {
+    const map = new Map();
+    for (const item of cartData?.cart || []) {
+      const key = item.brandId || `name:${item.brand || "Joyory"}`;
+      if (!map.has(key)) map.set(key, { key, brandId: item.brandId, name: item.brand || "Joyory", items: [] });
+      map.get(key).items.push(item);
+    }
+    return [...map.values()];
+  }, [cartData?.cart]);
+
+  const brandChargeById = useMemo(
+    () => new Map((cartData?.brandCharges || []).map((g) => [g.brandId || "", g])),
+    [cartData?.brandCharges]
+  );
+
+  const handleToggleSelectBrand = (section) => {
+    const ids = section.items
+      .filter((i) => i.stockStatus !== "out_of_stock" && i.canCheckout !== false)
+      .map((i) => i.cartItemId);
+    if (!ids.length) return;
+    const current = new Set(selectedCartItems.map((i) => i.cartItemId));
+    if (ids.every((id) => current.has(id))) {
+      const next = [...current].filter((id) => !ids.includes(id));
+      if (!next.length) {
+        toast.info("By default, the last item added to cart remains selected.", { toastId: "default-last-item", autoClose: 2000 });
+        setSelectedCartItemIds(lastAddedSelectableItem ? [lastAddedSelectableItem.cartItemId] : []);
+        return;
+      }
+      setSelectedCartItemIds(next);
+    } else {
+      setSelectedCartItemIds([...new Set([...current, ...ids])]);
+    }
+  };
+
   // Check if any SELECTED item has stock issues
   const selectedStockOffender = useMemo(() => {
     return selectedCartItems.find((i) => !i.canCheckout || i.stockStatus === "out_of_stock");
@@ -1207,7 +1243,10 @@ const CartPage = () => {
 
     const bagDiscount = Math.max(0, bagMrp - subTotal);
 
-    const shipping = 0;
+    // Delivery charges come from the server, per brand, for the selected items.
+    const brandCharges = cartData.brandCharges || [];
+    const shipping = brandCharges.reduce((sum, g) => sum + (Number(g.shippingCharge) || 0), 0);
+    const convenienceFee = brandCharges.reduce((sum, g) => sum + (Number(g.convenienceFee) || 0), 0);
 
     let couponDiscount = 0;
     if (cartData.couponDiscount > 0) {
@@ -1250,14 +1289,17 @@ const CartPage = () => {
       gstAmount = Math.round((baseAfterDiscount * (gstPct / 100)) * 100) / 100;
     }
 
-    const payable = Math.max(0, Math.round((taxableAmount + gstAmount + shipping) * 100) / 100);
+    taxableAmount = Math.round((taxableAmount + shipping + convenienceFee) * 100) / 100;
+    const payable = Math.max(0, Math.round((taxableAmount + gstAmount) * 100) / 100);
     const totalSavings = (bagDiscount + couponDiscount + pointsDiscount);
 
     return {
       bagMrp: isAllSelected && cartData.bagMrp ? cartData.bagMrp : bagMrp,
       bagDiscount: isAllSelected && cartData.bagDiscount !== undefined ? cartData.bagDiscount : bagDiscount,
       subTotal,
-      shipping: 0,
+      shipping,
+      convenienceFee,
+      brandCharges,
       couponDiscount: isAllSelected ? cartData.couponDiscount : couponDiscount,
       pointsDiscount: pointsDiscount,
       taxableAmount: isAllSelected ? cartData.taxableAmount : taxableAmount,
@@ -1268,7 +1310,11 @@ const CartPage = () => {
       totalSavings: isAllSelected ? cartData.totalSavings : totalSavings,
       savingsMessage: totalSavings > 0 ? `You will save ₹${totalSavings.toFixed(2)} on this order` : "",
       itemCount: selectedCartItems.reduce((sum, i) => sum + i.quantity, 0),
-      shippingMessage: subTotal > 0 ? "Free shipping on your order!" : "",
+      shippingMessage: subTotal > 0
+        ? (shipping > 0
+          ? (brandCharges.find((g) => g.nextShipping)?.message || "")
+          : "Free delivery on your order!")
+        : "",
     };
   }, [cartData, selectedCartItems, usePoints]);
 
@@ -1410,7 +1456,9 @@ const CartPage = () => {
           productSlug: item.slug || (item.product && typeof item.product === 'object' ? item.product.slugs?.[0] || item.product.slug : null) || null,
           name: item.name || "Unnamed Product",
           image: variant.image || "/placeholder.png",
-          brand: item.brand || "",
+          // Each brand ships its own items; the cart is grouped by brand.
+          brand: (item.brand && typeof item.brand === "object" ? item.brand.name : item.brand) || "",
+          brandId: (item.brand && typeof item.brand === "object" ? item.brand._id : null) || null,
           selectedVariant: variant,
           quantity: item.quantity || 1,
           price,
@@ -1457,6 +1505,9 @@ const CartPage = () => {
         multiBuyOffers: data.multiBuyOffers || [],
         savingsMessage: p.savingsMessage || "", grandTotal: data.grandTotal || p.payable || 0,
         shippingMessage: p.shippingMessage || "",
+        // Per-brand delivery charges for the items being bought (from the server)
+        brandCharges: data.brandCharges || p.brandCharges || [],
+        convenienceFee: p.convenienceFee || 0,
         wallet: mappedWallet,
       });
 
@@ -1847,6 +1898,9 @@ const CartPage = () => {
               pointsUsed: summaryPricing.pointsDiscount > 0 ? (cartData?.wallet?.pointsUsed || Math.round(summaryPricing.pointsDiscount / (cartData?.wallet?.pointsRate || 0.1))) : 0,
               referralPointsUsed: summaryPricing.pointsDiscount > 0 ? (cartData?.wallet?.pointsUsed || Math.round(summaryPricing.pointsDiscount / (cartData?.wallet?.pointsRate || 0.1))) : 0,
               shipping: summaryPricing.shipping,
+              shippingMessage: summaryPricing.shippingMessage,
+              convenienceFee: summaryPricing.convenienceFee,
+              brandCharges: summaryPricing.brandCharges,
               taxableAmount: summaryPricing.taxableAmount,
               gstRate: summaryPricing.gstRate,
               gstAmount: summaryPricing.gstAmount,
@@ -2121,8 +2175,48 @@ const CartPage = () => {
               </div>
             )}
 
+            {brandSections.map((section) => {
+              const sectionSelectable = section.items.filter((i) => i.stockStatus !== "out_of_stock" && i.canCheckout !== false);
+              const sectionSelectedCount = sectionSelectable.filter((i) => selectedCartItems.some((si) => si.cartItemId === i.cartItemId)).length;
+              const charges = sectionSelectedCount > 0 ? brandChargeById.get(section.brandId || "") : null;
+              const next = charges?.nextShipping;
+              const progress = next ? Math.min(100, Math.round((charges.subtotal / next.minSubtotal) * 100)) : 100;
+              return (
+            <div key={section.key} className="cart-brand-section mb-3" data-testid="cart-brand-section">
+              <div className="cart-brand-header">
+                <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                  <label className={`joyory-checkbox-container m-0 d-flex align-items-center gap-2 ${sectionSelectable.length === 0 ? "disabled" : ""}`} style={{ cursor: sectionSelectable.length ? "pointer" : "not-allowed" }}>
+                    <input
+                      type="checkbox"
+                      checked={sectionSelectable.length > 0 && sectionSelectedCount === sectionSelectable.length}
+                      disabled={sectionSelectable.length === 0}
+                      onChange={() => handleToggleSelectBrand(section)}
+                      aria-label={`Select all ${section.name} items for checkout`}
+                    />
+                    <span className="joyory-checkbox-checkmark"></span>
+                    <span className="cart-brand-name page-title-main-name">{section.name}</span>
+                  </label>
+                  {brandSections.length > 1 && (
+                    <span className="cart-brand-ships page-title-main-name">
+                      <i className="bi bi-box-seam me-1" aria-hidden="true"></i>Ships separately
+                    </span>
+                  )}
+                </div>
+                {charges && (charges.message || charges.shippingCharge > 0) && (
+                  <div className="cart-brand-delivery page-title-main-name">
+                    {next ? (
+                      <>
+                        <div className="cart-brand-nudge"><i className="bi bi-truck me-1" aria-hidden="true"></i>{charges.message}</div>
+                        <div className="cart-brand-progress" aria-hidden="true"><div className="cart-brand-progress-fill" style={{ width: `${progress}%` }}></div></div>
+                      </>
+                    ) : charges.shippingCharge === 0 ? (
+                      <div className="cart-brand-nudge cart-brand-nudge-done"><i className="bi bi-check-circle me-1" aria-hidden="true"></i>{charges.message}</div>
+                    ) : null}
+                  </div>
+                )}
+              </div>
             <ul className="list-group">
-              {cartData.cart.map((item) => {
+              {section.items.map((item) => {
                 const variant = item.selectedVariant || {};
                 const shadeName = variant.shadeName || variant.name;
                 const shadeHex = variant.hex;
@@ -2153,7 +2247,6 @@ const CartPage = () => {
                         <strong className="page-title-main-name">
                           {item.name}
                         </strong>
-                        {item.brand && <div className="text-muted small page-title-main-name">{item.brand}</div>}
                         {isOutOfStock && (
                           <div className="small text-danger fw-semibold page-title-main-name">{item.stockMessage || "Out of stock"}</div>
                         )}
@@ -2204,6 +2297,24 @@ const CartPage = () => {
                 );
               })}
             </ul>
+              {charges && (
+                <div className="cart-brand-footer page-title-main-name">
+                  <span>Delivery from {section.name}</span>
+                  <span className="d-inline-flex align-items-center gap-2">
+                    {charges.shippingCharge > 0 ? (
+                      <span className="fw-semibold">₹{charges.shippingCharge.toFixed(2)}</span>
+                    ) : (
+                      <span className="shipping-free-badge">FREE</span>
+                    )}
+                    {charges.convenienceFee > 0 && (
+                      <span className="text-muted">+ ₹{charges.convenienceFee.toFixed(2)} convenience fee</span>
+                    )}
+                  </span>
+                </div>
+              )}
+            </div>
+              );
+            })}
 
             {/* Free Gifts */}
             {cartData.freebies?.length > 0 && (
@@ -2448,7 +2559,7 @@ const CartPage = () => {
                     </div>
                   );
                 })}
-                <div className="d-flex justify-content-between align-items-start mb-1 shipping-margin-left-right">
+                <div className="d-flex justify-content-between align-items-start mb-1 shipping-margin-left-right" data-testid="summary-shipping">
                   <div className="d-block">
                     <span className="page-title-main-name">Shipping :</span>
                     {summaryPricing.shippingMessage && (
@@ -2458,9 +2569,10 @@ const CartPage = () => {
                     )}
                   </div>
                   <span className="d-inline-flex align-items-center gap-2 flex-shrink-0 shipping-price-group">
-                    {summaryPricing.itemCount > 0 ? (
+                    {summaryPricing.shipping > 0 ? (
+                      <span className="page-title-main-name fw-semibold">₹{summaryPricing.shipping.toFixed(2)}</span>
+                    ) : summaryPricing.itemCount > 0 ? (
                       <>
-                        <span className="shipping-original-strike">₹70.00</span>
                         <span className="shipping-free-zero">₹0.00</span>
                         <span className="shipping-free-badge">FREE</span>
                       </>
@@ -2469,6 +2581,22 @@ const CartPage = () => {
                     )}
                   </span>
                 </div>
+                {summaryPricing.brandCharges?.length > 1 && summaryPricing.shipping > 0 && (
+                  <div className="summary-brand-breakdown shipping-margin-left-right mb-2 page-title-main-name" data-testid="summary-brand-breakdown">
+                    {summaryPricing.brandCharges.map((g) => (
+                      <div key={g.brandId || g.brandName} className="d-flex justify-content-between">
+                        <span>{g.brandName}</span>
+                        <span>{g.shippingCharge > 0 ? `₹${g.shippingCharge.toFixed(2)}` : "Free"}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {summaryPricing.convenienceFee > 0 && (
+                  <div className="d-flex justify-content-between mb-1 margin-left-right-repert page-title-main-name" data-testid="summary-convenience">
+                    <span>Convenience fee :</span>
+                    <span>₹{summaryPricing.convenienceFee.toFixed(2)}</span>
+                  </div>
+                )}
                 {summaryPricing.couponDiscount > 0 && (
                   <div className="d-flex justify-content-between mb-1 text-success margin-left-right-repert pb-2 page-title-main-name">
                     <span>Coupon Discount:</span>
