@@ -363,6 +363,9 @@ const OrderDetails = () => {
   const trackingTimeline = shipmentData.trackingTimeline || [];
   const returns = shipmentData.returns || [];
   const otherItems = shipmentData.otherItems || [];
+  const orderBrandCharges = shipmentData.brandCharges || [];
+  const shipmentBrands = shipmentData.shipmentBrandCharges || [];
+  const showPayAtDoor = shipmentData.isCod && !shipmentData.isCancelled && !/delivered/i.test(shipmentData.shipmentStatus || "");
   const invoice = shipmentData.invoice || {};
 
   // Get effective status (prioritizing return status over shipment status)
@@ -765,12 +768,29 @@ const OrderDetails = () => {
                 {/* Shipping Charge */}
                 {priceDetails.breakdown?.shippingCharge !== undefined && Number(priceDetails.breakdown?.shippingCharge) >= 0 && (
                   <div className="price-row-item">
-                    <span>Shipping</span>
+                    <span>
+                      Shipping
+                      {shipmentBrands.length === 1 && <span className="od-brand-hint"> (by {shipmentBrands[0].brandName})</span>}
+                    </span>
                     {priceDetails.isFreeShipping || Number(priceDetails.breakdown?.shippingCharge) === 0 ? (
                       <span className="text-success fw-bold">FREE</span>
                     ) : (
                       <span className="text-info">+₹{formatCurrency(priceDetails.breakdown.shippingCharge)}</span>
                     )}
+                  </div>
+                )}
+
+                {Number(priceDetails.breakdown?.convenienceFee) > 0 && (
+                  <div className="price-row-item">
+                    <span>Convenience Fee</span>
+                    <span>+₹{formatCurrency(priceDetails.breakdown.convenienceFee)}</span>
+                  </div>
+                )}
+
+                {Number(priceDetails.breakdown?.codFee) > 0 && (
+                  <div className="price-row-item">
+                    <span>COD Fee</span>
+                    <span>+₹{formatCurrency(priceDetails.breakdown.codFee)}</span>
                   </div>
                 )}
 
@@ -811,6 +831,34 @@ const OrderDetails = () => {
                   <div className="price-row-item text-muted small mt-2">
                     <span>Order Total ({priceDetails.totalShipments} shipments)</span>
                     <span>₹{formatCurrency(priceDetails.orderTotal)}</span>
+                  </div>
+                )}
+
+                {orderBrandCharges.length > 0 && (
+                  <div className="od-brand-charges" data-testid="od-brand-charges">
+                    <div className="od-brand-charges-title">
+                      {orderBrandCharges.length > 1
+                        ? `Your order comes in ${orderBrandCharges.length} deliveries, one from each brand`
+                        : `Delivered by ${orderBrandCharges[0].brandName}`}
+                    </div>
+                    {orderBrandCharges.map((g) => (
+                      <div key={g.brand || g.brandName} className="od-brand-charges-row">
+                        <div>
+                          <div className="od-brand-charges-name">{g.brandName}</div>
+                          <div className="od-brand-charges-meta">
+                            {g.itemCount} {g.itemCount === 1 ? "item" : "items"} · ₹{formatCurrency(g.subtotal)}
+                            {" · "}
+                            {g.shippingCharge > 0 ? `₹${formatCurrency(g.shippingCharge)} delivery` : <span className="od-brand-charges-free">FREE delivery</span>}
+                            {g.convenienceFee > 0 && ` · ₹${formatCurrency(g.convenienceFee)} convenience fee`}
+                            {g.codFee > 0 && ` · ₹${formatCurrency(g.codFee)} COD fee`}
+                          </div>
+                        </div>
+                        <div className="od-brand-charges-total">
+                          {showPayAtDoor && <div className="od-brand-charges-label">Pay at door</div>}
+                          ₹{formatCurrency(g.total)}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
 
