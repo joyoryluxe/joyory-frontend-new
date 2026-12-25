@@ -38,7 +38,7 @@
     inset: 0 auto 0 0;
     width: var(--ot-fill, 0%);
     background: var(--ot-green);
-    transition: width 0.6s ease-out;
+    transition: width 0.45s linear var(--ot-delay, 0s);
 }
 
 .ot-truck {
@@ -56,8 +56,15 @@
     justify-content: center;
     font-size: 0.75rem;
     box-shadow: 0 2px 6px rgba(29, 155, 76, 0.3);
-    transition: left 0.6s ease-out;
     z-index: 2;
+    /* rolls from the dot to the middle of the stretch, in step with the line */
+    animation: ot-roll 0.45s linear var(--ot-delay, 0s) both;
+}
+
+@keyframes ot-roll {
+    from { left: 0%; opacity: 0; }
+    20% { opacity: 1; }
+    to { left: var(--ot-fill, 50%); opacity: 1; }
 }
 
 .ot-dot {
@@ -74,7 +81,21 @@
     justify-content: center;
     color: #fff;
     font-size: 0.95rem;
-    transition: background 0.3s ease, border-color 0.3s ease;
+    transition: background 0.2s ease var(--ot-delay, 0s), border-color 0.2s ease var(--ot-delay, 0s), box-shadow 0.2s ease var(--ot-delay, 0s);
+}
+
+/* tick / cross / pulse pop in when the sequence reaches the dot */
+.ot-icon {
+    animation: ot-pop 0.25s ease-out var(--ot-delay, 0s) both;
+}
+
+@keyframes ot-pop {
+    from { transform: scale(0.4); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.ot-pulse-wrap {
+    display: flex;
 }
 
 .ot-done .ot-dot {
@@ -115,6 +136,7 @@
     font-weight: 600;
     font-size: 0.95rem;
     color: #222;
+    transition: color 0.2s ease var(--ot-delay, 0s);
 }
 
 .ot-done .ot-title,
@@ -136,6 +158,16 @@
     color: #666;
     line-height: 1.45;
     overflow-wrap: anywhere;
+}
+
+.ot-time,
+.ot-courier {
+    animation: ot-fade 0.3s ease-out var(--ot-delay, 0s) both;
+}
+
+@keyframes ot-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .ot-time {
@@ -227,7 +259,7 @@
         inset: 0 0 auto 0;
         width: auto;
         height: var(--ot-fill, 0%);
-        transition: height 0.6s ease-out;
+        transition: height 0.45s linear var(--ot-delay, 0s);
     }
 
     /* the gap between steps is too short for the truck on phones */
@@ -252,12 +284,20 @@
 
 @media (prefers-reduced-motion: reduce) {
     .ot-fill,
-    .ot-truck,
-    .ot-dot {
+    .ot-dot,
+    .ot-title {
         transition: none;
     }
 
-    .ot-pulse {
+    .ot-pulse,
+    .ot-icon,
+    .ot-truck,
+    .ot-time,
+    .ot-courier {
         animation: none;
+    }
+
+    .ot-truck {
+        left: var(--ot-fill, 50%);
     }
 }

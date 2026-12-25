@@ -31,9 +31,15 @@ const STEP_OF = {
   "out for delivery": 3,
   delivered: 4,
   "partially delivered": 4,
+  // sent back: RTO happens after shipping; "Returned" after delivery
+  "rto initiated": 3,
+  "rto delivered": 3,
+  returned: 4,
 };
 
-const CANCELLED = ["cancelled", "cancelled by seller", "partially cancelled"];
+// A shipment is cancelled by its own status; an order only when the whole order is cancelled
+// ("Partially Cancelled" means another brand's items were cancelled).
+const CANCELLED = ["cancelled", "cancelled by seller"];
 const RETURNED = ["returned", "rto initiated", "rto delivered"];
 
 export const stepOfStatus = (status) => {
@@ -44,7 +50,11 @@ export const stepOfStatus = (status) => {
 // Messages saved automatically ("Status updated to: Shipped") aren't worth showing; a note
 // typed by the team is.
 const isAutoMessage = (text) =>
-  !text || /^status updated to/i.test(text) || /synced from order/i.test(text) || /^(admin confirmed|shipment created)$/i.test(text);
+  !text ||
+  /^status updated to/i.test(text) ||
+  /synced from order/i.test(text) ||
+  /^(admin confirmed|shipment created)/i.test(text) ||
+  /\badmin\b/i.test(text); // internal wording such as "Shipment created manually by admin"
 
 /**
  * @param {object} p
@@ -61,7 +71,7 @@ export function buildTracking({ status, orderStatus, placedAt, history = [], can
     .sort((a, b) => (a.time?.getTime() || 0) - (b.time?.getTime() || 0));
 
   const key = String(status || "").trim().toLowerCase();
-  const cancelled = CANCELLED.includes(key) || CANCELLED.includes(String(orderStatus || "").trim().toLowerCase());
+  const cancelled = CANCELLED.includes(key) || String(orderStatus || "").trim().toLowerCase() === "cancelled";
   const returned = !cancelled && RETURNED.includes(key);
 
   // How far it got. Once shipped, a shipment follows its own status (other brands may differ).
