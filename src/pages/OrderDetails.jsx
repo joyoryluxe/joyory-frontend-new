@@ -493,25 +493,11 @@ const OrderDetails = () => {
                 )}
               </div>
 
-              {/* Timeline nested in Shipment Card */}
-              {(trackingTimeline.length > 0 || returns.some(r => r.trackingTimeline?.length > 0)) && (
+              {/* Return / replacement tracking (the steps above cover the delivery itself) */}
+              {returns.some(r => r.trackingTimeline?.length > 0) && (
                 <div className="border-top pt-4 mt-3">
-                  <h6 className="fw-bold mb-3" style={{ fontSize: "0.95rem" }}>Tracking History</h6>
+                  <h6 className="fw-bold mb-3" style={{ fontSize: "0.95rem" }}>Return / Replacement Tracking</h6>
                   <div className="timeline" style={{ maxHeight: "350px", overflowY: "auto", paddingRight: "10px" }}>
-
-                    {/* Shipment tracking events - reversed to show newest first */}
-                    {trackingTimeline.slice().reverse().map((evt, i) => (
-                      <div key={`ship-${i}`} className="timeline-item">
-                        <div className="timeline-marker">{getTrackingStatusIcon(evt.status)}</div>
-                        <div className="timeline-content">
-                          <h6 className="text-capitalize">{evt.status}</h6>
-                          <p>{evt.description && !/^Status updated to/i.test(evt.description) ? evt.description : (evt.courierStatus || "")}</p>
-                          <span className="timestamp">
-                            {formatDateTime(evt.timestamp)} {evt.location && !/^admin/i.test(evt.location) ? `| ${evt.location}` : ""}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
 
                     {/* Return tracking events */}
                     {returns.map((ret, retIdx) => (
