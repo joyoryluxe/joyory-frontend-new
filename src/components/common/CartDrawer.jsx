@@ -170,9 +170,9 @@ export default function CartDrawer() {
               {firstNudge ? (
                 <span>
                   {firstNudge.nextShipping.charge === 0 ? (
-                    <>Add <strong>₹{firstNudge.nextShipping.addMore}</strong> more from <strong>{firstNudge.brandName}</strong> for <strong>FREE delivery</strong></>
+                    <>Add products worth <strong>₹{firstNudge.nextShipping.addMore}</strong> more from <strong>{firstNudge.brandName}</strong> for <strong>FREE delivery</strong></>
                   ) : (
-                    <>Add <strong>₹{firstNudge.nextShipping.addMore}</strong> more from <strong>{firstNudge.brandName}</strong> to bring delivery down to <strong>₹{firstNudge.nextShipping.charge}</strong></>
+                    <>Add products worth <strong>₹{firstNudge.nextShipping.addMore}</strong> more from <strong>{firstNudge.brandName}</strong> to bring delivery down to <strong>₹{firstNudge.nextShipping.charge}</strong></>
                   )}
                   {brandNudges.length > 1 && (
                     <span className="cart-drawer-more-brands"> · +{brandNudges.length - 1} more brand{brandNudges.length > 2 ? "s" : ""} in cart</span>
