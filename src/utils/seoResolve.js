@@ -50,7 +50,7 @@ export const FALLBACKS = {
   },
   product: {
     title: "Buy Premium Beauty Products Online | Joyory",
-    description: "Shop authentic cosmetics, luxury makeup, clean skincare, and haircare online at Joyory. 100% genuine products, free delivery over ₹499.",
+    description: "Shop authentic cosmetics, luxury makeup, clean skincare, and haircare online at Joyory. 100% genuine products, free delivery on eligible orders.",
     canonical: null, // the product's own URL (see selfCanonical below)
     image: "https://joyory.com/logo.png",
     type: "product"
@@ -208,11 +208,11 @@ export const resolveSeo = ({ type = "home", slug = "", page = "", data = {}, pat
     }
   } else if (type === "brand" && cleanSlug === "the-derma-co") {
     title = "Buy The Derma Co Products Online | 100% Authentic | Joyory";
-    description = "Shop 102+ authentic The Derma Co products online at Joyory. Serums, sunscreen, face wash & more with best prices and free shipping above ₹499.";
+    description = "Shop 102+ authentic The Derma Co products online at Joyory. Serums, sunscreen, face wash & more with best prices and free delivery on eligible orders.";
     canonical = "https://joyory.com/brand/the-derma-co";
   } else if (type === "brand" && cleanSlug === "asaya") {
     title = "Buy Asaya Skincare Online – Serums, Sunscreen | Joyory";
-    description = "Shop Asaya skincare online at Joyory: serums, sunscreen, moisturizers, face washes & more for dark spots and tan. 100% authentic. Free shipping above ₹499.";
+    description = "Shop Asaya skincare online at Joyory: serums, sunscreen, moisturizers, face washes & more for dark spots and tan. 100% authentic. Free delivery on every Asaya order.";
     canonical = "https://joyory.com/brand/asaya";
   }
 

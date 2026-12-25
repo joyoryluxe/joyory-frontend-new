@@ -916,3 +916,15 @@
         height: 12px;
     }
 }
+/* Per-brand shipping lines under "Shipping" (each brand ships separately) */
+.brand-charge-breakdown {
+  margin: -4px 0 8px 10px;
+  padding-left: 10px;
+  border-left: 2px solid #e5e5ea;
+}
+
+.brand-charge-breakdown .brand-charge-row {
+  font-size: 12px;
+  color: #8c8c8c;
+  margin-bottom: 2px;
+}

@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useRef } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { Modal, Button, Form, Alert, Spinner, Badge, Dropdown } from "react-bootstrap";
 import { CartContext } from "../context/CartContext";
 import "../styles/OrderSuccess.css";
+import OrderTrackingStepper from "../components/common/OrderTrackingStepper";
 
 /* -------------------- Success Popup -------------------- */
 const CancelSuccessPopup = ({ show, handleClose, onConfirm, order }) => (
@@ -248,16 +249,6 @@ const StatusBadge = ({ status }) => {
 };
 
 /* -------------------- Tracking Step -------------------- */
-const TrackingStep = ({ active, title, subtitle }) => (
-  <div className={`tracking-step ${active ? "active" : ""}`}>
-    <div className="tracking-dot">{active ? <i className="bi bi-check-lg" /> : ""}</div>
-    <div className="tracking-content">
-      <div className="tracking-title">{title}</div>
-      <div className="tracking-subtitle">{subtitle}</div>
-    </div>
-  </div>
-);
-
 /* -------------------- Main Component -------------------- */
 const OrderSuccess = () => {
   const location = useLocation();
@@ -273,6 +264,7 @@ const OrderSuccess = () => {
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const [cancelledOrder, setCancelledOrder] = useState(null);
   const [showPriceDetails, setShowPriceDetails] = useState(false);
+  const redirectingRef = useRef(false);
 
   const checkAuthAndRedirect = async () => {
     try {
@@ -336,6 +328,13 @@ const OrderSuccess = () => {
         throw new Error(data.message || "Failed to load order");
       }
 
+      // Once the team confirms the order it is tracked per shipment: open that page.
+      if (data?.redirectShipmentId) {
+        redirectingRef.current = true;
+        navigate(`/order-details/${data.redirectShipmentId}`, { replace: true });
+        return;
+      }
+
       let orderData = null;
       if (data && typeof data === "object") {
         if ("order" in data) {
@@ -386,6 +385,7 @@ const OrderSuccess = () => {
   }, [navigate]);
 
   useEffect(() => {
+    if (redirectingRef.current) return;
     if (!loading && isAuthenticated && (!order || error)) {
       navigate("/404", { replace: true });
     }
@@ -410,14 +410,6 @@ const OrderSuccess = () => {
 
   const products = currentOrder?.products || [];
   const firstProduct = products[0];
-
-  const trackingSteps = [
-    { title: "Order Confirmed", subtitle: "We received your order", active: true },
-    { title: "Processing", subtitle: "We’re preparing your order", active: false },
-    { title: "Packed", subtitle: "Your order is being packed", active: false },
-    { title: "Shipped", subtitle: "On its way to you", active: false },
-    { title: "Delivered", subtitle: "At your doorstep", active: false },
-  ];
 
   return (
     <div className="order-success-page">
@@ -517,6 +509,18 @@ const OrderSuccess = () => {
                     : `₹${(currentOrder?.amount?.shipping || 0).toFixed(2)}`}
                 </span>
               </div>
+              {Number(currentOrder?.amount?.convenienceFee || 0) > 0 && (
+                <div className="price-detail-item" data-testid="success-convenience">
+                  <span>Convenience Fee:</span>
+                  <span>₹{Number(currentOrder.amount.convenienceFee).toFixed(2)}</span>
+                </div>
+              )}
+              {Number(currentOrder?.amount?.codCharge || 0) > 0 && (
+                <div className="price-detail-item" data-testid="success-cod-fee">
+                  <span>COD Fee:</span>
+                  <span>₹{Number(currentOrder.amount.codCharge).toFixed(2)}</span>
+                </div>
+              )}
             </div>
           )}
 
@@ -537,6 +541,24 @@ const OrderSuccess = () => {
               ₹{(currentOrder?.amount?.grandTotal || 0).toFixed(2)}
             </div>
           </div>
+
+          {/* COD: each brand delivers separately and its courier collects its own part */}
+          {String(currentOrder?.payment?.method || "").toUpperCase() === "COD" &&
+            (currentOrder?.amount?.brandCharges || []).length > 0 && (
+              <div className="cod-pay-split-success" data-testid="success-cod-split">
+                <div className="cod-pay-split-success-title">
+                  {currentOrder.amount.brandCharges.length > 1
+                    ? `Arrives in ${currentOrder.amount.brandCharges.length} deliveries. Pay each one at the door:`
+                    : "Pay at the door:"}
+                </div>
+                {currentOrder.amount.brandCharges.map((g) => (
+                  <div key={g.brand || g.brandName} className="cod-pay-split-success-row">
+                    <span>{g.brandName} delivery</span>
+                    <strong>₹{Math.round((g.subtotal || 0) + (g.shippingCharge || 0) + (g.codFee || 0) + (g.convenienceFee || 0))}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
         </div>
 
         {/* Tracking */}
@@ -550,14 +572,11 @@ const OrderSuccess = () => {
             </div>
           </div>
 
-          <div className="tracking-line">
-            <div className="tracking-truck-icon">
-              <i className="bi bi-truck"></i>
-            </div>
-            {trackingSteps.map((step, index) => (
-              <TrackingStep key={index} {...step} />
-            ))}
-          </div>
+          <OrderTrackingStepper
+            status={currentOrder?.status || currentOrder?.orderStatus}
+            placedAt={currentOrder?.orderDate || currentOrder?.createdAt}
+            history={currentOrder?.trackingHistory || []}
+          />
 
           {/* <div className="text-center mt-4">
             <button className="btn btn-outline-secondary view-details-btn">

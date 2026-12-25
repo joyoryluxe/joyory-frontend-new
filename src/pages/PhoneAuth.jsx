@@ -201,9 +201,6 @@ const PhoneAuth = () => {
       } else if (data.status === "existing_user") {
         toast.success(data.message || "Welcome back!");
 
-        const expiryDate = new Date();
-        expiryDate.setDate(expiryDate.getDate() + 7);
-        document.cookie = `token=1; path=/; expires=${expiryDate.toUTCString()}; SameSite=Lax`;
 
         loginUser({ ...data.user, authenticated: true });
         navigate(redirectUrl, { replace: true });
@@ -291,9 +288,6 @@ const PhoneAuth = () => {
       if (data.success) {
         toast.success(data.message || "Profile completed and login successful!");
 
-        const expiryDate = new Date();
-        expiryDate.setDate(expiryDate.getDate() + 7);
-        document.cookie = `token=1; path=/; expires=${expiryDate.toUTCString()}; SameSite=Lax`;
 
         loginUser({ ...data.user, authenticated: true });
         navigate(redirectUrl, { replace: true });

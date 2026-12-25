@@ -14,8 +14,6 @@ import {
 } from "lucide-react";
 import "../../styles/CartDrawer.css";
 
-const FREE_SHIPPING_THRESHOLD = 499;
-
 export default function CartDrawer() {
   const {
     isCartOpen,
@@ -99,16 +97,15 @@ export default function CartDrawer() {
     }
   };
 
-  // Calculate free shipping progress
-  const currentPayable = Number(cartSummary?.payable || 0);
-  const remainingForFreeShipping = Math.max(
-    0,
-    FREE_SHIPPING_THRESHOLD - currentPayable
-  );
-  const progressPercent = Math.min(
-    100,
-    Math.round((currentPayable / FREE_SHIPPING_THRESHOLD) * 100)
-  );
+  // Delivery is per brand (each brand ships separately): nudge on the brands
+  // that are still below their next cheaper delivery tier.
+  const brandCharges = cartSummary?.brandCharges || [];
+  const brandNudges = brandCharges.filter((g) => g.nextShipping);
+  const allDeliveryFree = brandCharges.length > 0 && brandCharges.every((g) => g.shippingCharge === 0);
+  const firstNudge = brandNudges[0];
+  const progressPercent = firstNudge
+    ? Math.min(100, Math.round((firstNudge.subtotal / firstNudge.nextShipping.minSubtotal) * 100))
+    : 100;
 
   const handleNavigateToCart = () => {
     closeCart();
@@ -167,23 +164,31 @@ export default function CartDrawer() {
         </div>
 
         {/* ── FREE SHIPPING PROGRESS BANNER (Compact) ── */}
-        {cartItems.length > 0 && (
-          <div className="cart-drawer-shipping-banner">
+        {cartItems.length > 0 && (firstNudge || allDeliveryFree) && (
+          <div className="cart-drawer-shipping-banner" data-testid="drawer-delivery-banner">
             <div className="cart-drawer-shipping-text">
-              {remainingForFreeShipping === 0 ? (
-                <span className="shipping-text-unlocked">
-                  <Sparkles size={12} className="sparkle-icon" />
-                  Yay! You unlocked <strong>FREE Shipping</strong>
+              {firstNudge ? (
+                <span>
+                  {firstNudge.nextShipping.charge === 0 ? (
+                    <>Add products worth <strong>₹{firstNudge.nextShipping.addMore}</strong> more from <strong>{firstNudge.brandName}</strong> for <strong>FREE delivery</strong></>
+                  ) : (
+                    <>Add products worth <strong>₹{firstNudge.nextShipping.addMore}</strong> more from <strong>{firstNudge.brandName}</strong> to bring delivery down to <strong>₹{firstNudge.nextShipping.charge}</strong></>
+                  )}
+                  {brandNudges.length > 1 && (
+                    <span className="cart-drawer-more-brands"> · +{brandNudges.length - 1} more brand{brandNudges.length > 2 ? "s" : ""} in cart</span>
+                  )}
                 </span>
               ) : (
-                <span>
-                  Add <strong>₹{remainingForFreeShipping}</strong> more for{" "}
-                  <strong>FREE Shipping</strong>
+                <span className="shipping-text-unlocked">
+                  <Sparkles size={12} className="sparkle-icon" />
+                  Yay! <strong>FREE delivery</strong> on your order
                 </span>
               )}
-              <span className="cart-drawer-shipping-percent">
-                {progressPercent}%
-              </span>
+              {firstNudge && (
+                <span className="cart-drawer-shipping-percent">
+                  {progressPercent}%
+                </span>
+              )}
             </div>
             <div className="cart-drawer-progress-track">
               <div

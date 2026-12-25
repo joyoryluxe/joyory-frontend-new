@@ -308,6 +308,28 @@ const Myorders = () => {
                   );
                 })}
 
+                {/* Delivery charges by brand (each brand ships its own items) */}
+                {order.brandCharges?.length > 0 && !isOrderCancelled(order) && (
+                  <div className="order-brand-charges" data-testid="order-brand-charges">
+                    <div className="order-brand-charges-title">Delivery by brand</div>
+                    {order.brandCharges.map((g) => (
+                      <div key={g.brand || g.brandName} className="order-brand-charges-row">
+                        <span className="order-brand-charges-name">
+                          {g.brandName}
+                          <span className="order-brand-charges-count"> · {g.itemCount} {g.itemCount === 1 ? "item" : "items"}</span>
+                        </span>
+                        <span className="order-brand-charges-fee">
+                          {g.shippingCharge > 0
+                            ? <>₹{g.shippingCharge} delivery</>
+                            : <span className="order-brand-charges-free">FREE delivery</span>}
+                          {g.convenienceFee > 0 && <span className="order-brand-charges-extra"> + ₹{g.convenienceFee} convenience fee</span>}
+                          {g.codFee > 0 && <span className="order-brand-charges-extra"> + ₹{g.codFee} COD fee</span>}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 {/* Footer */}
                 <div className="order-footer p-3 bg-white d-flex justify-content-between align-items-center position-sticky bottom-0">
                   <div>

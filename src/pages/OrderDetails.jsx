@@ -4,6 +4,7 @@ import Header from "../components/common/Header";
 import Footer from "../components/common/Footer";
 import Loader from "../components/common/Loader";
 import "../styles/OrderDetails.css";
+import OrderTrackingStepper from "../components/common/OrderTrackingStepper";
 import {
   FaCheckCircle, FaBox, FaTruck, FaTimesCircle, FaClock,
   FaArrowLeft, FaShippingFast, FaInfoCircle,
@@ -363,6 +364,9 @@ const OrderDetails = () => {
   const trackingTimeline = shipmentData.trackingTimeline || [];
   const returns = shipmentData.returns || [];
   const otherItems = shipmentData.otherItems || [];
+  const orderBrandCharges = shipmentData.brandCharges || [];
+  const shipmentBrands = shipmentData.shipmentBrandCharges || [];
+  const showPayAtDoor = shipmentData.isCod && !shipmentData.isCancelled && !/delivered/i.test(shipmentData.shipmentStatus || "");
   const invoice = shipmentData.invoice || {};
 
   // Get effective status (prioritizing return status over shipment status)
@@ -447,6 +451,19 @@ const OrderDetails = () => {
                 <FaTruck className="me-2" /> Shipment & Tracking Info
               </h5>
 
+              {/* Progress steps, updated as the team moves the order along */}
+              <div className="mb-4">
+                <OrderTrackingStepper
+                  status={shipmentData.isCancelled ? "Cancelled" : shipmentData.shipmentStatus}
+                  orderStatus={shipmentData.orderStatus}
+                  placedAt={shipmentData.orderPlacedAt || orderInfo.orderDate}
+                  history={[...(shipmentData.orderTrackingHistory || []), ...trackingTimeline]}
+                  cancellationReason={shipmentData.cancellationReason}
+                  courierName={courier.name}
+                  trackingUrl={courier.trackingUrl}
+                />
+              </div>
+
               <div className="metadata-grid mb-4">
                 <div className="metadata-item">
                   <strong>Shipment ID:</strong> <span>{shipmentData.shipmentId}</span>
@@ -479,25 +496,11 @@ const OrderDetails = () => {
                 )}
               </div>
 
-              {/* Timeline nested in Shipment Card */}
-              {(trackingTimeline.length > 0 || returns.some(r => r.trackingTimeline?.length > 0)) && (
+              {/* Return / replacement tracking (the steps above cover the delivery itself) */}
+              {returns.some(r => r.trackingTimeline?.length > 0) && (
                 <div className="border-top pt-4 mt-3">
-                  <h6 className="fw-bold mb-3" style={{ fontSize: "0.95rem" }}>Tracking Timeline</h6>
+                  <h6 className="fw-bold mb-3" style={{ fontSize: "0.95rem" }}>Return / Replacement Tracking</h6>
                   <div className="timeline" style={{ maxHeight: "350px", overflowY: "auto", paddingRight: "10px" }}>
-
-                    {/* Shipment tracking events - reversed to show newest first */}
-                    {trackingTimeline.slice().reverse().map((evt, i) => (
-                      <div key={`ship-${i}`} className="timeline-item">
-                        <div className="timeline-marker">{getTrackingStatusIcon(evt.status)}</div>
-                        <div className="timeline-content">
-                          <h6 className="text-capitalize">{evt.status}</h6>
-                          <p>{evt.description || evt.courierStatus}</p>
-                          <span className="timestamp">
-                            {formatDateTime(evt.timestamp)} {evt.location ? `| ${evt.location}` : ""}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
 
                     {/* Return tracking events */}
                     {returns.map((ret, retIdx) => (
@@ -515,7 +518,7 @@ const OrderDetails = () => {
                                 <h6 className="text-capitalize">{evt.status.replace(/_/g, ' ')}</h6>
                                 <p>{evt.description}</p>
                                 <span className="timestamp">
-                                  {formatDateTime(evt.timestamp)} {evt.location ? `| ${evt.location}` : ""}
+                                  {formatDateTime(evt.timestamp)} {evt.location && !/^admin/i.test(evt.location) ? `| ${evt.location}` : ""}
                                 </span>
                               </div>
                             </div>
@@ -765,12 +768,29 @@ const OrderDetails = () => {
                 {/* Shipping Charge */}
                 {priceDetails.breakdown?.shippingCharge !== undefined && Number(priceDetails.breakdown?.shippingCharge) >= 0 && (
                   <div className="price-row-item">
-                    <span>Shipping</span>
+                    <span>
+                      Shipping
+                      {shipmentBrands.length === 1 && <span className="od-brand-hint"> (by {shipmentBrands[0].brandName})</span>}
+                    </span>
                     {priceDetails.isFreeShipping || Number(priceDetails.breakdown?.shippingCharge) === 0 ? (
                       <span className="text-success fw-bold">FREE</span>
                     ) : (
                       <span className="text-info">+₹{formatCurrency(priceDetails.breakdown.shippingCharge)}</span>
                     )}
+                  </div>
+                )}
+
+                {Number(priceDetails.breakdown?.convenienceFee) > 0 && (
+                  <div className="price-row-item">
+                    <span>Convenience Fee</span>
+                    <span>+₹{formatCurrency(priceDetails.breakdown.convenienceFee)}</span>
+                  </div>
+                )}
+
+                {Number(priceDetails.breakdown?.codFee) > 0 && (
+                  <div className="price-row-item">
+                    <span>COD Fee</span>
+                    <span>+₹{formatCurrency(priceDetails.breakdown.codFee)}</span>
                   </div>
                 )}
 
@@ -811,6 +831,34 @@ const OrderDetails = () => {
                   <div className="price-row-item text-muted small mt-2">
                     <span>Order Total ({priceDetails.totalShipments} shipments)</span>
                     <span>₹{formatCurrency(priceDetails.orderTotal)}</span>
+                  </div>
+                )}
+
+                {orderBrandCharges.length > 0 && (
+                  <div className="od-brand-charges" data-testid="od-brand-charges">
+                    <div className="od-brand-charges-title">
+                      {orderBrandCharges.length > 1
+                        ? `Your order comes in ${orderBrandCharges.length} deliveries, one from each brand`
+                        : `Delivered by ${orderBrandCharges[0].brandName}`}
+                    </div>
+                    {orderBrandCharges.map((g) => (
+                      <div key={g.brand || g.brandName} className="od-brand-charges-row">
+                        <div>
+                          <div className="od-brand-charges-name">{g.brandName}</div>
+                          <div className="od-brand-charges-meta">
+                            {g.itemCount} {g.itemCount === 1 ? "item" : "items"} · ₹{formatCurrency(g.subtotal)}
+                            {" · "}
+                            {g.shippingCharge > 0 ? `₹${formatCurrency(g.shippingCharge)} delivery` : <span className="od-brand-charges-free">FREE delivery</span>}
+                            {g.convenienceFee > 0 && ` · ₹${formatCurrency(g.convenienceFee)} convenience fee`}
+                            {g.codFee > 0 && ` · ₹${formatCurrency(g.codFee)} COD fee`}
+                          </div>
+                        </div>
+                        <div className="od-brand-charges-total">
+                          {showPayAtDoor && <div className="od-brand-charges-label">Pay at door</div>}
+                          ₹{formatCurrency(g.total)}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
 

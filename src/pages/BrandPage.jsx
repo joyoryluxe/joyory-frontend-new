@@ -1639,7 +1639,7 @@ export default function BrandPage() {
               , masks &amp; peels, scrubs &amp; exfoliators, toners &amp; mists and bath &amp; body products.
             </p>
             <p className="mb-0">
-              Every Asaya product on Joyory shows the Joy Points you earn on your next order, and shipping is free above ₹499. Use the filters to narrow by category, skin type, formulation or ingredient.
+              Every Asaya product on Joyory shows the Joy Points you earn on your next order, and delivery from Asaya is free on every order. Use the filters to narrow by category, skin type, formulation or ingredient.
             </p>
           </div>
         </div>
@@ -2170,7 +2170,7 @@ export default function BrandPage() {
                 },
                 {
                   q: "Is there free shipping on Asaya orders?",
-                  a: "Joyory offers free shipping above ₹499. Offer terms can change, so check the cart for the current offer."
+                  a: "Each brand ships its own items, and many brands deliver free above a set amount. Your cart shows each brand's delivery charge and how much more you need for free delivery."
                 }
               ].map((faq, idx) => {
                 const isOpen = openAsayaFaq === idx;
@@ -2234,7 +2234,7 @@ export default function BrandPage() {
                       : `${pageTitle || brandSlug} Products Online`,
                   description:
                     brandSlug === "the-derma-co"
-                      ? "Shop 102+ authentic The Derma Co products online at Joyory. Serums, sunscreen, face wash & more with best prices and free shipping above ₹499."
+                      ? "Shop 102+ authentic The Derma Co products online at Joyory. Serums, sunscreen, face wash & more with best prices and free delivery on eligible orders."
                       : brandSlug === "asaya"
                         ? "Shop Asaya skincare online at Joyory: serums, sunscreen, moisturizers, face washes and more."
                         : `Shop authentic ${pageTitle || brandSlug} products online at Joyory.`,

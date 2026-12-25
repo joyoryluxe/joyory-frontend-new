@@ -63,6 +63,8 @@ const AddressSelection = () => {
     totalSavings: 0,
     savingsMessage: "",
     shippingMessage: "",
+    convenienceFee: 0,
+    brandCharges: [],
     appliedCoupon: null,
   });
 
@@ -99,6 +101,8 @@ const AddressSelection = () => {
         totalSavings: location.state.priceDetails.totalSavings || 0,
         savingsMessage: location.state.priceDetails.savingsMessage || "",
         shippingMessage: location.state.priceDetails.shippingMessage || "",
+        convenienceFee: location.state.priceDetails.convenienceFee || 0,
+        brandCharges: location.state.priceDetails.brandCharges || [],
         appliedCoupon: location.state.priceDetails.appliedCoupon || null,
       });
       setCartData(location.state.cartItems || []);
@@ -221,6 +225,8 @@ const AddressSelection = () => {
         totalSavings: priceDetailsData.totalSavings || priceDetailsData.bagDiscount || 0,
         savingsMessage: priceDetailsData.savingsMessage || "",
         shippingMessage: priceDetailsData.shippingMessage || "",
+        convenienceFee: priceDetailsData.convenienceFee || 0,
+        brandCharges: data.brandCharges || priceDetailsData.brandCharges || [],
         appliedCoupon: data.appliedCoupon || null,
       });
     } catch (err) {
@@ -438,6 +444,9 @@ const AddressSelection = () => {
         throw new Error(initiateData.message || "Failed to initiate order");
       }
 
+      // The server's own totals for this order (per-brand delivery charges included)
+      const serverPrices = initiateData.priceBreakdown || {};
+
       console.log("✅ Using orderId:", orderId);
       console.log("💰 Final Payable Amount:", priceDetails?.payable);
 
@@ -465,7 +474,10 @@ const AddressSelection = () => {
               pointsDiscount: priceDetails?.pointsDiscount || 0,
               pointsUsed: priceDetails?.pointsUsed || 0,
               referralPointsUsed: priceDetails?.referralPointsUsed || 0,
-              shipping: priceDetails?.shipping || 0,
+              shipping: serverPrices.shippingCharge ?? priceDetails?.shipping ?? 0,
+              convenienceFee: serverPrices.convenienceFee ?? priceDetails?.convenienceFee ?? 0,
+              codFeeIfCod: serverPrices.codFeeIfCod ?? 0,
+              brandCharges: serverPrices.brandCharges || priceDetails?.brandCharges || [],
               totalSavings: priceDetails?.totalSavings || 0,
               savingsMessage: priceDetails?.savingsMessage || "",
               appliedCoupon: priceDetails?.appliedCoupon || null,
@@ -817,17 +829,29 @@ const AddressSelection = () => {
                 {priceDetails.shipping === 0 ? (
                   <span className="free-shipping">Free Shipping</span>
                 ) : (
-                  <>
-                    ₹{formatCurrency(priceDetails.shipping)}
-                    {priceDetails.shippingMessage && (
-                      <span style={{ color: "#1976d2", fontSize: 12, marginLeft: 6 }}>
-                        ({priceDetails.shippingMessage})
-                      </span>
-                    )}
-                  </>
+                  <>₹{formatCurrency(priceDetails.shipping)}</>
                 )}
               </span>
             </div>
+
+            {/* Each brand ships separately: show who charges what */}
+            {priceDetails.shipping > 0 && priceDetails.brandCharges?.length > 1 && (
+              <div className="brand-charge-breakdown" data-testid="address-brand-breakdown">
+                {priceDetails.brandCharges.map((g) => (
+                  <div key={g.brandId || g.brandName} className="price-row brand-charge-row">
+                    <span>{g.brandName}</span>
+                    <span>{g.shippingCharge > 0 ? `₹${formatCurrency(g.shippingCharge)}` : "Free"}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {priceDetails.convenienceFee > 0 && (
+              <div className="price-row" data-testid="address-convenience">
+                <span>Convenience Fee:</span>
+                <span>₹{formatCurrency(priceDetails.convenienceFee)}</span>
+              </div>
+            )}
 
             {priceDetails.couponDiscount > 0 && (
               <div className="price-row">

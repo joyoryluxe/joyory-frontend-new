@@ -967,3 +967,68 @@
         min-height: 55vh;
     }
 }
+
+/* Delivery charges by brand */
+.od-brand-hint {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+.od-brand-charges {
+    margin-top: 16px;
+    border: 1px solid #eeeeee;
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fafafa;
+}
+
+.od-brand-charges-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #111;
+    margin-bottom: 8px;
+}
+
+.od-brand-charges-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-top: 1px dashed #e5e5e5;
+}
+
+.od-brand-charges-row:first-of-type {
+    border-top: 0;
+}
+
+.od-brand-charges-name {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: #111;
+}
+
+.od-brand-charges-meta {
+    font-size: 0.8rem;
+    color: #777;
+}
+
+.od-brand-charges-free {
+    color: #15803d;
+    font-weight: 600;
+}
+
+.od-brand-charges-total {
+    text-align: right;
+    font-weight: 700;
+    white-space: nowrap;
+    color: #111;
+}
+
+.od-brand-charges-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #888;
+}
