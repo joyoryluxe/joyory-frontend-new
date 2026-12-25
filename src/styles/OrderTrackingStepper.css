@@ -1,0 +1,263 @@
+/* Track Your Order steps (same look as the order success page) */
+.ot-wrap {
+    --ot-green: #1d9b4c;
+    --ot-grey: #e8e8e8;
+    --ot-red: #d92d20;
+    --ot-dot: 42px;
+}
+
+.ot-steps {
+    list-style: none;
+    margin: 0;
+    padding: 20px 0 8px;
+    display: flex;
+    align-items: flex-start;
+}
+
+.ot-step {
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+    text-align: center;
+    padding: 0 6px;
+}
+
+/* line from this dot to the next one */
+.ot-line {
+    position: absolute;
+    top: calc(var(--ot-dot) / 2 - 1px);
+    left: calc(50% + var(--ot-dot) / 2);
+    width: calc(100% - var(--ot-dot));
+    height: 2px;
+    background: var(--ot-grey);
+    z-index: 0;
+}
+
+.ot-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--ot-fill, 0%);
+    background: var(--ot-green);
+    transition: width 0.6s ease-out;
+}
+
+.ot-truck {
+    position: absolute;
+    top: 50%;
+    left: var(--ot-fill, 0%);
+    transform: translate(-50%, -50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ot-green);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    box-shadow: 0 2px 6px rgba(29, 155, 76, 0.3);
+    transition: left 0.6s ease-out;
+    z-index: 2;
+}
+
+.ot-dot {
+    position: relative;
+    z-index: 1;
+    width: var(--ot-dot);
+    height: var(--ot-dot);
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    border: 2px solid #d8d8d8;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.95rem;
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.ot-done .ot-dot {
+    background: var(--ot-green);
+    border-color: var(--ot-green);
+}
+
+.ot-current .ot-dot {
+    border-color: var(--ot-green);
+    box-shadow: 0 0 0 5px rgba(29, 155, 76, 0.12);
+}
+
+.ot-pulse {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ot-green);
+    animation: ot-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes ot-pulse {
+    0%, 100% { transform: scale(0.8); opacity: 0.7; }
+    50% { transform: scale(1.15); opacity: 1; }
+}
+
+.ot-stopped .ot-dot {
+    background: var(--ot-red);
+    border-color: var(--ot-red);
+}
+
+.ot-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ot-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #222;
+}
+
+.ot-done .ot-title,
+.ot-current .ot-title {
+    color: var(--ot-green);
+}
+
+.ot-stopped .ot-title {
+    color: var(--ot-red);
+}
+
+.ot-upcoming .ot-title {
+    color: #222;
+}
+
+.ot-subtitle {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: #666;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.ot-time {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: #999;
+}
+
+.ot-courier {
+    margin-top: 4px;
+    font-size: 0.78rem;
+    color: #444;
+}
+
+.ot-courier a {
+    color: var(--ot-green);
+    font-weight: 600;
+}
+
+.ot-ended .ot-done .ot-dot {
+    background: #9ca3af;
+    border-color: #9ca3af;
+}
+
+.ot-ended .ot-done .ot-title {
+    color: #6b7280;
+}
+
+.ot-ended .ot-fill {
+    background: #9ca3af;
+}
+
+.ot-ended-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    background: #fef3f2;
+    color: var(--ot-red);
+    font-size: 0.9rem;
+}
+
+.ot-ended-banner svg {
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.ot-ended-time {
+    color: #9a3412;
+    font-size: 0.8rem;
+}
+
+.ot-ended-reason {
+    color: #444;
+    font-size: 0.85rem;
+    margin-top: 2px;
+}
+
+/* Phones and small tablets: steps go top to bottom */
+@media (max-width: 991px) {
+    .ot-steps {
+        flex-direction: column;
+        padding: 12px 0 0;
+    }
+
+    .ot-step {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        text-align: left;
+        padding: 0 0 28px;
+        width: 100%;
+    }
+
+    .ot-step:last-child {
+        padding-bottom: 0;
+    }
+
+    .ot-line {
+        top: var(--ot-dot);
+        left: calc(var(--ot-dot) / 2 - 1px);
+        width: 2px;
+        height: calc(100% - var(--ot-dot));
+    }
+
+    .ot-fill {
+        inset: 0 0 auto 0;
+        width: auto;
+        height: var(--ot-fill, 0%);
+        transition: height 0.6s ease-out;
+    }
+
+    /* the gap between steps is too short for the truck on phones */
+    .ot-truck {
+        display: none;
+    }
+
+    .ot-dot {
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .ot-text {
+        align-items: flex-start;
+        padding-top: 2px;
+    }
+
+    .ot-subtitle {
+        margin-top: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ot-fill,
+    .ot-truck,
+    .ot-dot {
+        transition: none;
+    }
+
+    .ot-pulse {
+        animation: none;
+    }
+}
