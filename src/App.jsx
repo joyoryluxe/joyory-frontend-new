@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { PRODUCT_REDIRECTS } from "./data/urlRedirects";
 import ScrollToTop from "./components/common/ScrollToTop";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -213,6 +214,11 @@ function App() {
               <Route path="/about-us" element={<Navigate to="/aboutus" replace />} />
               <Route path="/product/forever-matte-lipstick-cherry-love-56-g-lakme-makeup" element={<Navigate to="/category/makeup/lips" replace />} />
               <Route path="/product/beyond-matte-lip-liquid-brown-souvenir-24-ml-lakme-makeup" element={<Navigate to="/category/makeup/lips" replace />} />
+              <Route path="/Allsaleproduct" element={<Navigate to="/all-sale-products" replace />} />
+              <Route path="/Virtualtryonhome" element={<Navigate to="/virtual-try-on-home" replace />} />
+              {Object.entries(PRODUCT_REDIRECTS).map(([oldPath, newPath]) => (
+                <Route key={oldPath} path={oldPath} element={<Navigate to={newPath} replace />} />
+              ))}
 
               {/* Category & Product Routes */}
               <Route path="/category/*" element={<ProductPage />} />
@@ -263,7 +269,7 @@ function App() {
               <Route path="/Virtualtryon" element={<Virtualtryon />} />
               <Route path="/virtualtryon" element={<Virtualtryon />} />
               <Route path="/virtual-try-on" element={<Virtualtryon />} />
-              <Route path="/Virtualtryonhome" element={<Virtualtryonhome />} />
+              <Route path="/virtual-try-on-home" element={<Virtualtryonhome />} />
               <Route path="/vto-products" element={<VtoProducts />} />
 
               {/* Recommendations & Sales */}
@@ -271,7 +277,7 @@ function App() {
               <Route path="/recommendations" element={<Recommendations />} />
               <Route path="/Skintypes" element={<Skintypes />} />
               <Route path="/productpage/:slug" element={<PromotionProductsPage />} />
-              <Route path="/Allsaleproduct" element={<Allsaleproduct />} />
+              <Route path="/all-sale-products" element={<Allsaleproduct />} />
               <Route path="/Referral" element={<Referral />} />
               <Route path="/Sidebarcomon" element={<Sidebarcomon />} />
               <Route path="/Gifting" element={<Gifting />} />
