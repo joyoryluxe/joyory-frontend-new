@@ -5,13 +5,16 @@ import { FaCheck, FaTimes, FaTruck } from "react-icons/fa";
 import { buildTracking, formatTrackingTime } from "../../utils/orderTracking";
 import "../../styles/OrderTrackingStepper.css";
 
+const STEP = 0.45; // seconds per stretch of the animation
+
 export default function OrderTrackingStepper({ status, orderStatus, placedAt, history, cancellationReason, courierName, trackingUrl }) {
   const t = useMemo(
     () => buildTracking({ status, orderStatus, placedAt, history, cancellationReason }),
     [status, orderStatus, placedAt, history, cancellationReason],
   );
 
-  // Fill the line after the first paint so the progress slides in.
+  // One continuous sequence after the first paint: each dot lights up, then the line to the
+  // next dot fills, then that dot lights up, and so on; the truck rolls out on the last stretch.
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const id = requestAnimationFrame(() => setReady(true));
@@ -46,29 +49,37 @@ export default function OrderTrackingStepper({ status, orderStatus, placedAt, hi
             else if (s.state === "current" || (s.state === "done" && t.steps[i + 1].state === "upcoming")) fill = 50;
           } else if (ended && !isLast && i < t.currentIndex) fill = 100;
           const showTruck = !ended && !t.delivered && !isLast && fill === 50;
+          // Until the sequence reaches this step it looks like an upcoming one.
+          const shown = ready || i === 0 ? state : "upcoming";
+          const delay = `${i * STEP}s`;
 
           return (
-            <li key={s.key} className={`ot-step ot-${state}`} aria-current={s.state === "current" ? "step" : undefined}>
+            <li
+              key={s.key}
+              className={`ot-step ot-${shown}`}
+              style={{ "--ot-delay": delay }}
+              aria-current={s.state === "current" ? "step" : undefined}
+            >
               {!isLast && (
                 <span className="ot-line" aria-hidden="true">
-                  <span className="ot-fill" style={{ "--ot-fill": `${ready ? fill : 0}%`, transitionDelay: `${i * 0.25}s` }} />
-                  {showTruck && (
-                    <span className="ot-truck" style={{ "--ot-fill": `${ready ? fill : 0}%`, transitionDelay: `${i * 0.25}s` }}>
+                  <span className="ot-fill" style={{ "--ot-fill": `${ready ? fill : 0}%` }} />
+                  {showTruck && ready && (
+                    <span className="ot-truck" style={{ "--ot-fill": `${fill}%` }}>
                       <FaTruck />
                     </span>
                   )}
                 </span>
               )}
               <span className="ot-dot">
-                {state === "done" && <FaCheck />}
-                {state === "stopped" && <FaTimes />}
-                {state === "current" && <span className="ot-pulse" />}
+                {shown === "done" && <FaCheck className="ot-icon" />}
+                {shown === "stopped" && <FaTimes className="ot-icon" />}
+                {shown === "current" && <span className="ot-icon ot-pulse-wrap"><span className="ot-pulse" /></span>}
               </span>
               <span className="ot-text">
                 <span className="ot-title">{stopped ? (t.cancelled ? "Cancelled" : "Returned") : s.title}</span>
                 <span className="ot-subtitle">{stopped ? (t.cancelled ? "Order cancelled" : "Sent back to the brand") : s.subtitle}</span>
-                {(stopped ? t.endedAt : s.at) && <span className="ot-time">{formatTrackingTime(stopped ? t.endedAt : s.at)}</span>}
-                {s.key === "shipped" && s.state !== "upcoming" && !ended && (courierName || trackingUrl) && (
+                {shown !== "upcoming" && (stopped ? t.endedAt : s.at) && <span className="ot-time">{formatTrackingTime(stopped ? t.endedAt : s.at)}</span>}
+                {s.key === "shipped" && shown !== "upcoming" && !ended && (courierName || trackingUrl) && (
                   <span className="ot-courier">
                     {courierName}
                     {trackingUrl && (
