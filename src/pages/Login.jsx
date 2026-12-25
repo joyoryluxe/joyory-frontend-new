@@ -496,10 +496,6 @@ const Login = () => {
         loginUser(res.data.user);
         toast.success("Welcome back! Redirecting...");
  
-        // Optional cookie for client-side fallback
-        const expiryDate = new Date();
-        expiryDate.setDate(expiryDate.getDate() + 7);
-        document.cookie = `token=1; path=/; expires=${expiryDate.toUTCString()}; SameSite=Lax`;
  
         const redirectTo = location.state?.from || "/";
         setTimeout(() => {

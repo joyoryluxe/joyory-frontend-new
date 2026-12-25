@@ -29,9 +29,17 @@ const writeLocal = (expiry, data) => {
   try {
     localStorage.setItem(SESSION_EXPIRY_KEY, String(expiry));
     localStorage.setItem(USER_DATA_KEY, JSON.stringify(data || {}));
-    // Marker cookie for other scripts; it does not decide anything.
-    document.cookie = `token=1; path=/; expires=${new Date(expiry).toUTCString()}; SameSite=Lax`;
   } catch { /* storage, cookies or network unavailable: nothing to do */ }
+};
+
+// The shop used to write its own "token=1" cookie. On localhost (and any setup where the
+// shop and the API share a host) the browser sent it to the API next to the real login
+// cookie, the API read "1" and logged the customer out. Remove any leftover copy. This
+// cannot touch the real login cookie, which the browser keeps out of reach of scripts.
+const removeLegacyTokenMarker = () => {
+  try {
+    document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  } catch { /* cookies unavailable */ }
 };
 
 const clearLocal = () => {
@@ -154,6 +162,8 @@ export const UserProvider = ({ children }) => {
   }, [logoutUser, setUserIfChanged, verifySession]);
 
   useEffect(() => {
+    removeLegacyTokenMarker();
+
     // 1. Show the stored state instantly, then let the server confirm or correct it
     //    (this also restores a login when the browser wiped its storage).
     const { expiry, data } = readLocal();
