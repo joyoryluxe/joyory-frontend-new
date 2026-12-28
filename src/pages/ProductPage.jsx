@@ -1769,7 +1769,7 @@ export default function ProductPage() {
             {bannerImages?.length > 0 &&
                 !location.pathname.toLowerCase().includes("/skintype") &&
                 !(filters.skinTypes && filters.skinTypes.length > 0) ? (
-                <section className="hero-slider text-center mt-0 pt-xl-4 padding-left-rightss">
+                <section className="hero-slider text-center margin-padding-brabdpage-responsive padding-left-rightss category-hero-banner">
                     <Swiper
                         ref={swiperRef}
                         modules={[Autoplay, Pagination, Navigation]}
@@ -1799,7 +1799,7 @@ export default function ProductPage() {
                             return (
                                 <SwiperSlide key={index}>
                                     <div
-                                        className="position-relative w-100 h-100 mt-0 pt-0 hero-slider-image-responsive"
+                                        className="position-relative w-100 h-100 hero-slider-image-responsive mt-lg-0 mt-md-0"
                                         style={{ cursor: targetLink ? "pointer" : "default" }}
                                         onClick={() => {
                                             if (!targetLink) return;
@@ -1810,8 +1810,8 @@ export default function ProductPage() {
                                         <img
                                             src={imgUrl}
                                             alt={pageTitle || `Banner ${index + 1}`}
-                                            className="w-100 h-100"
-                                            style={{ maxHeight: "100%" }}
+                                            loading="eager"
+                                            className="w-100 category-hero-banner-img"
                                             onError={(e) => { e.currentTarget.src = "/banner-placeholder.jpg"; }}
                                         />
                                     </div>
