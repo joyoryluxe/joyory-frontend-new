@@ -237,6 +237,29 @@ aside .btn {
     border-radius: 4px;
 }
 
+.category-hero-banner {
+    margin-top: 45px;
+    margin-bottom: 32px;
+}
+
+.category-hero-banner-img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+@media (max-width: 768px) {
+    .category-hero-banner {
+        margin-top: 0px;
+        margin-bottom: 20px;
+    }
+
+    .category-hero-banner .swiper-button-prev,
+    .category-hero-banner .swiper-button-next {
+        display: none;
+    }
+}
+
 
 /* Filters container */
 
