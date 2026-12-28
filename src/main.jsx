@@ -7,10 +7,13 @@ import ReactDOM from "react-dom/client";
 import './index.css'
 import App from './App.jsx'
 import { initImageFadeIn } from './utils/imageFadeIn';
+import { initImageFallbackGuard } from './utils/imageFallbackGuard';
 import './styles/SectionSkeleton.css';
 
 // Homepage photos sharpen in as they load (only inside .jy-fade sections).
 initImageFadeIn();
+// A missing fallback image must not retry forever (see imageFallbackGuard.js).
+initImageFallbackGuard();
 
 import axios from "axios";
 
