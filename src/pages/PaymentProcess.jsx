@@ -12,15 +12,16 @@ import BhimUPI from "../assets/BhimUPI.svg";
 import cash from "../assets/cash.svg";
 import reminder from "../assets/reminder.svg";
 import giftcard from "../assets/gift-card.svg";
-import { RAZORPAY_KEY_ID, RAZORPAY_CHECKOUT_CONFIG, loadRazorpayScript } from "../utils/razorpayCheckout";
+import { RAZORPAY_KEY_ID, razorpayConfigFor, loadRazorpayScript } from "../utils/razorpayCheckout";
 
 // Payment options built into the shop. The server's list can hide one, but if it
 // can't be loaded (or comes back empty) checkout still offers these.
 const DEFAULT_PAYMENT_METHODS = [
-  { key: "online", name: "Online Payment (UPI / Cards / NetBanking)" },
-  { key: "cod", name: "Cash on Delivery" },
-  { key: "wallet", name: "Joyory Wallet" },
-  { key: "giftcard", name: "Gift Card" },
+  { key: "card", name: "Credit/Debit Card", description: "Pay securely using your credit or debit card" },
+  { key: "upi", name: "UPI", description: "Pay instantly using your UPI app" },
+  { key: "cod", name: "Cash on Delivery", description: "Pay with cash when your order is delivered." },
+  { key: "wallet", name: "Wallet", description: "Pay using your digital wallet balance." },
+  { key: "giftcard", name: "Gift Card", description: "Redeem using gift cards." },
 ];
 // Keys that all mean "pay online through Razorpay"
 const ONLINE_METHOD_KEYS = ["online", "razorpay", "card", "upi", "netbanking"];
@@ -678,7 +679,7 @@ const PaymentProcess = () => {
           address: `${selectedAddress?.addressLine1}, ${selectedAddress?.city}, ${selectedAddress?.state} - ${selectedAddress?.pincode}`,
         },
         theme: { color: "#F37254" },
-        config: RAZORPAY_CHECKOUT_CONFIG, // no Pay Later
+        config: razorpayConfigFor(activeTab), // opens on Card or UPI as chosen; no Pay Later
         handler: async (response) => {
           const payload = {
             razorpay_order_id: response.razorpay_order_id,
@@ -970,7 +971,7 @@ const PaymentProcess = () => {
                                 ) : ONLINE_METHOD_KEYS.includes(m.key) ? (
                                   <img
                                     src={creditcard}
-                                    alt="Online payment"
+                                    alt={m.key === "card" ? "Credit/Debit Card" : "Online payment"}
                                     className="img-fluid"
                                     style={{ width: "45px", height: "auto" }}
                                   />
@@ -1009,6 +1010,17 @@ const PaymentProcess = () => {
                                   >
                                     {m.name}
                                   </h5>
+
+                                  {m.key === "card" && (
+                                    <span className="badge rounded-pill" style={{ background: "#e7f1fb", color: "#2b6cb0", fontWeight: 500, fontSize: "11px" }}>
+                                      Secure
+                                    </span>
+                                  )}
+                                  {m.key === "upi" && (
+                                    <span className="badge rounded-pill" style={{ background: "#f6f0d8", color: "#8a6d1f", fontWeight: 500, fontSize: "11px" }}>
+                                      Pay Instantly
+                                    </span>
+                                  )}
 
                                   {isCodMethod && hasCouponApplied && (
                                     <span className="badge-cod-disabled">

@@ -15,6 +15,26 @@ export const RAZORPAY_CHECKOUT_CONFIG = {
   },
 };
 
+// Opens Razorpay straight on the method the customer picked on our page
+// ("card" or "upi"; UPI includes the QR code and UPI apps). Anything else gets
+// the normal window. Pay Later stays hidden either way.
+const METHOD_BLOCKS = {
+  card: { name: "Pay with Card", instruments: [{ method: "card" }] },
+  upi: { name: "Pay with UPI", instruments: [{ method: "upi" }] },
+};
+export const razorpayConfigFor = (methodKey) => {
+  const block = METHOD_BLOCKS[methodKey];
+  if (!block) return RAZORPAY_CHECKOUT_CONFIG;
+  return {
+    display: {
+      blocks: { chosen: block },
+      sequence: ["block.chosen"],
+      hide: [{ method: "paylater" }],
+      preferences: { show_default_blocks: false },
+    },
+  };
+};
+
 // Loads checkout.js once; resolves true when window.Razorpay is ready.
 export const loadRazorpayScript = () =>
   new Promise((resolve) => {
