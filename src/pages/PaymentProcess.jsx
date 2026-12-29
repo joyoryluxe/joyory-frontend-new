@@ -14,6 +14,17 @@ import reminder from "../assets/reminder.svg";
 import giftcard from "../assets/gift-card.svg";
 import { RAZORPAY_KEY_ID, RAZORPAY_CHECKOUT_CONFIG, loadRazorpayScript } from "../utils/razorpayCheckout";
 
+// Payment options built into the shop. The server's list can hide one, but if it
+// can't be loaded (or comes back empty) checkout still offers these.
+const DEFAULT_PAYMENT_METHODS = [
+  { key: "online", name: "Online Payment (UPI / Cards / NetBanking)" },
+  { key: "cod", name: "Cash on Delivery" },
+  { key: "wallet", name: "Joyory Wallet" },
+  { key: "giftcard", name: "Gift Card" },
+];
+// Keys that all mean "pay online through Razorpay"
+const ONLINE_METHOD_KEYS = ["online", "razorpay", "card", "upi", "netbanking"];
+
 const PAYMENT_METHODS_API =
   "https://beauty.joyory.com/api/payment/methods";
 const RAZORPAY_ORDER_API =
@@ -269,7 +280,13 @@ const PaymentProcess = () => {
         const res = await axios.get(PAYMENT_METHODS_API, {
           withCredentials: true,
         });
-        const backendMethods = res.data.methods || [];
+        const backendMethods = (res.data.methods || []).filter(
+          (m) => m && m.key && m.isActive !== false
+        );
+        if (!backendMethods.length) {
+          setMethods(DEFAULT_PAYMENT_METHODS);
+          return;
+        }
         const hasCOD = backendMethods.some((m) => m.key === "cod");
         setMethods(
           hasCOD
@@ -277,13 +294,7 @@ const PaymentProcess = () => {
             : [...backendMethods, { key: "cod", name: "Cash on Delivery" }]
         );
       } catch {
-        setMethods([
-          { key: "card", name: "Credit / Debit Card" },
-          { key: "upi", name: "UPI" },
-          { key: "cod", name: "Cash on Delivery" },
-          { key: "wallet", name: "Wallet" },
-          { key: "giftcard", name: "Gift Card" },
-        ]);
+        setMethods(DEFAULT_PAYMENT_METHODS);
       } finally {
         setLoading(false);
         loadRazorpayScript();
@@ -480,10 +491,9 @@ const PaymentProcess = () => {
 
     if (!orderId) return;
     try {
-      const normalizedMethod =
-        methodKey === "card" || methodKey === "upi"
-          ? "ONLINE"
-          : methodKey.toUpperCase();
+      const normalizedMethod = ONLINE_METHOD_KEYS.includes(methodKey)
+        ? "ONLINE"
+        : methodKey.toUpperCase();
 
       const res = await fetch(SET_PAYMENT_METHOD_API, {
         method: "POST",
@@ -957,10 +967,10 @@ const PaymentProcess = () => {
                                     className="img-fluid"
                                     style={{ width: "45px", height: "auto" }}
                                   />
-                                ) : m.key === "card" ? (
+                                ) : ONLINE_METHOD_KEYS.includes(m.key) ? (
                                   <img
                                     src={creditcard}
-                                    alt="Credit/Debit Card"
+                                    alt="Online payment"
                                     className="img-fluid"
                                     style={{ width: "45px", height: "auto" }}
                                   />
