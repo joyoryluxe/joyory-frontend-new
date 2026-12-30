@@ -2,26 +2,59 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://joyory.com/</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://joyory.com/blog</loc>
   </url>
   <url>
     <loc>https://joyory.com/aboutus</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://joyory.com/vto-products</loc>
   </url>
   <url>
     <loc>https://joyory.com/ai-beauty-lab</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://joyory.com/offerlanding</loc>
+  </url>
+  <url>
+    <loc>https://joyory.com/virtual-try-on</loc>
+  </url>
+  <url>
+    <loc>https://joyory.com/virtual-try-on-home</loc>
+  </url>
+  <url>
+    <loc>https://joyory.com/all-sale-products</loc>
+  </url>
+  <url>
+    <loc>https://joyory.com/main-virtual-try-on</loc>
+  </url>
+  <url>
+    <loc>https://joyory.com/shade-finder</loc>
+  </url>
+  <url>
+    <loc>https://joyory.com/foundation-shade-finder</loc>
+  </url>
+  <url>
+    <loc>https://joyory.com/beauty-quiz</loc>
+  </url>
+  <url>
+    <loc>https://joyory.com/routine-builder</loc>
+  </url>
+  <url>
+    <loc>https://joyory.com/return-policy</loc>
+  </url>
+  <url>
+    <loc>https://joyory.com/recommendations</loc>
   </url>
   <url>
     <loc>https://joyory.com/help</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://joyory.com/terms</loc>
+  </url>
+  <url>
+    <loc>https://joyory.com/privacy-policy</loc>
   </url>
 </urlset>

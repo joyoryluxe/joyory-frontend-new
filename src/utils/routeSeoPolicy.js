@@ -96,6 +96,8 @@ export const PUBLIC_PAGES = [
       "Explore current makeup and skincare offers at Joyory. Review eligible products, coupon conditions, validity dates and offer exclusions before checkout.",
   },
   { paths: ["/virtualtryon", "/virtual-try-on"], canonical: "/virtual-try-on" },
+  { paths: ["/virtual-try-on-home"], canonical: "/virtual-try-on-home" },
+  { paths: ["/all-sale-products"], canonical: "/all-sale-products" },
   { paths: ["/mainvirtualtryon", "/main-virtual-try-on"], canonical: "/main-virtual-try-on" },
   { paths: ["/shadefinder", "/shade-finder"], canonical: "/shade-finder" },
   { paths: ["/foundationshadefinder", "/foundation-shade-finder"], canonical: "/foundation-shade-finder" },

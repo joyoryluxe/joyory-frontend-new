@@ -203,16 +203,35 @@ const slugFor = (type, urlPath) => {
   return "";
 };
 
+// Exclude corrupted/copy-pasted product slugs (e.g. >200 chars or scraper/error text) from sitemaps.
+const CORRUPTED_PRODUCT_SLUG =
+  /skip-to-product-information|cant-create-edit-or-upload|turn-on-screen-reader-support|previous-slidenext-slide|image-2-.*image-3/i;
+const isCleanSitemapPath = (type, urlPath) => {
+  if (type !== "product") return true;
+  if (urlPath.length > 200) return false;
+  if (CORRUPTED_PRODUCT_SLUG.test(urlPath)) return false;
+  return true;
+};
+
 const renderCollection = async (type) => {
   const items = await fetchAll(type);
   const inSitemap = [];
+  let skipped = 0;
   for (const item of items) {
+    // Skip corrupted/oversized product slugs before writing files (avoids NTFS ENAMETOOLONG/ENOENT crashes).
+    if (!isCleanSitemapPath(type, item.path)) {
+      skipped++;
+      log(`skipping corrupted ${type} path (${item.path.length} chars): ${item.path.slice(0, 80)}...`);
+      continue;
+    }
     const tags = seoTags(type, slugFor(type, item.path), item.seo || {}, item.path);
     writePage(item.path, tags);
     // Sitemap: only URLs that are their own canonical.
-    if (item.sitemap && sameUrl(tags.canonical, `${SITE_ORIGIN}${item.path}`)) inSitemap.push(item);
+    if (item.sitemap && sameUrl(tags.canonical, `${SITE_ORIGIN}${item.path}`)) {
+      inSitemap.push(item);
+    }
   }
-  log(`${type}: ${items.length} pages`);
+  log(`${type}: ${items.length} pages (${inSitemap.length} in sitemap${skipped ? `, ${skipped} skipped` : ""})`);
   return inSitemap;
 };
 
