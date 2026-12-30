@@ -1,57 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://joyory.com/blog</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://joyory.com/blog/10-essential-skincare-tips-for-glowing-skin</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://joyory.com/blog/10-eye-makeup-tips-to-make-your-eyes-look-bigger-and-brighter</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://joyory.com/blog/complete-makeup-guide-for-a-flawless-everyday-look</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://res.cloudinary.com/dekngswix/image/upload/v1774586210/blogs/qul6kycr5qprtlz8f2mh.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://joyory.com/blog/how-to-find-your-perfect-foundation-shade</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-29</lastmod>
+    <image:image><image:loc>https://res.cloudinary.com/dekngswix/image/upload/v1774588062/blogs/vkj1ajgikmjqi03na3t5.png</image:loc></image:image>
   </url>
   <url>
-    <loc>https://joyory.com/blog/makeup-mistakes-to-avoid-for-a-perfect-looks</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <loc>https://joyory.com/blog/10-eye-makeup-tips-to-make-your-eyes-look-bigger-and-brighter</loc>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://res.cloudinary.com/dekngswix/image/upload/v1797924119/blogs/hkdqwacojtid4ynnsdab.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://joyory.com/blog/party-makeup-look-how-to-achieve-a-glamorous-finish</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <loc>https://joyory.com/blog/complete-makeup-guide-for-a-flawless-everyday-look</loc>
+    <lastmod>2026-12-29</lastmod>
+    <image:image><image:loc>https://res.cloudinary.com/dekngswix/image/upload/v1797924181/blogs/ihvfbityhxmizx0byqrf.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://joyory.com/blog/perfect-lip-care-and-lipstick-tips-for-soft-and-plump-lips</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-28</lastmod>
+    <image:image><image:loc>https://res.cloudinary.com/dekngswix/image/upload/v1797924255/blogs/tfjb40d53umqj7fl2b2e.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://joyory.com/blog/step-by-step-guide-for-a-flawless-everyday-makeup-look</loc>
-    <lastmod>2026-10-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-28</lastmod>
+    <image:image><image:loc>https://res.cloudinary.com/dekngswix/image/upload/v1797924575/blogs/ljzhypd120rzq3cjgyba.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://joyory.com/blog/party-makeup-look-how-to-achieve-a-glamorous-finish</loc>
+    <lastmod>2026-12-29</lastmod>
+    <image:image><image:loc>https://res.cloudinary.com/dekngswix/image/upload/v1797924506/blogs/bruanqjf6xf6konryk2t.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://joyory.com/blog/makeup-mistakes-to-avoid-for-a-perfect-looks</loc>
+    <lastmod>2026-12-28</lastmod>
+    <image:image><image:loc>https://res.cloudinary.com/dekngswix/image/upload/v1797924431/blogs/vsdwlj2f3lkgbuxiamru.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://joyory.com/blog/skincare-routine-for-beginners</loc>
+    <lastmod>2026-12-30</lastmod>
+    <image:image><image:loc>https://res.cloudinary.com/dekngswix/image/upload/v1798030446/blogs/qjciu9wa5fsnxyn6mve5.jpg</image:loc></image:image>
   </url>
 </urlset>
