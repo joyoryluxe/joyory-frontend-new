@@ -1119,7 +1119,7 @@ export default function CategoryLandingPage() {
 
             {/* Hero Banner Slider */}
             {category.bannerImage?.length > 0 ? (
-                <section className="hero-slider cat-banner">
+                <section className="hero-slider cat-banner uniform-hero-banner">
                     <Swiper
                         ref={swiperRef}
                         modules={[Autoplay, Pagination, Navigation]}
@@ -1143,7 +1143,7 @@ export default function CategoryLandingPage() {
                             return (
                                 <SwiperSlide key={index} className="">
                                     <div
-                                        className="cat-banner__slide"
+                                        className="cat-banner__slide uniform-hero-banner__slide"
                                         style={{ cursor: targetLink ? "pointer" : "default" }}
                                         onClick={() =>
                                             targetLink && handleLinkNavigation(targetLink)
@@ -1153,7 +1153,7 @@ export default function CategoryLandingPage() {
                                             src={imgUrl}
                                             // alt={`${category.name} banner ${index + 1}`}
                                             alt={`Shop Premium ${category.name} Products Online - Joyory`}
-                                            className="cat-banner__img"
+                                            className="cat-banner__img uniform-hero-banner__img"
                                             loading={index === 0 ? "eager" : "lazy"}
                                             decoding="async"
                                         />

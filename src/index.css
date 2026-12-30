@@ -348,3 +348,60 @@ body.modal-open,
         display: block !important;
     }
 }
+
+/* Shared uniform hero banner for Category, Subcategory, and Brand pages */
+.uniform-hero-banner {
+    padding: 45px 53px 0 !important;
+    margin-top: 0 !important;
+}
+
+.uniform-hero-banner__slide {
+    position: relative !important;
+    width: 100% !important;
+    height: min(45vw, 80vh) !important;
+    min-height: 150px;
+    margin-top: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+.uniform-hero-banner__img {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    margin: 0 !important;
+}
+
+/* Large TV / 4K / Ultrawide screens */
+@media (min-width: 1920px) {
+    .uniform-hero-banner {
+        padding: 45px 60px 0 !important;
+    }
+}
+
+/* Tablets */
+@media (max-width: 1024px) {
+    .uniform-hero-banner {
+        padding: 16px 16px 0 !important;
+    }
+}
+
+/* Mobile & small devices */
+@media (max-width: 767px) {
+    .uniform-hero-banner {
+        padding: 12px 12px 0 !important;
+    }
+
+    .uniform-hero-banner .swiper-button-prev,
+    .uniform-hero-banner .swiper-button-next {
+        display: none;
+    }
+
+    .uniform-hero-banner .swiper-pagination {
+        bottom: 4px;
+    }
+}

@@ -1544,7 +1544,7 @@ export default function BrandPage() {
 
       {/* Banner Slider */}
       {bannerImages?.length > 0 ? (
-        <section className="hero-slider text-center margin-padding-brabdpage-responsive padding-left-rightss">
+        <section className="hero-slider text-center margin-padding-brabdpage-responsive padding-left-rightss uniform-hero-banner">
           <Swiper
             ref={swiperRef}
             modules={[Autoplay, Pagination, Navigation]}
@@ -1578,7 +1578,7 @@ export default function BrandPage() {
               return (
                 <SwiperSlide key={index}>
                   <div
-                    className="position-relative w-100 h-100 hero-slider-image-responsive mt-lg-0 mt-md-0"
+                    className="position-relative w-100 hero-slider-image-responsive mt-lg-0 mt-md-0 uniform-hero-banner__slide"
                     style={{ cursor: targetLink ? "pointer" : "default" }}
                     onClick={() => {
                       if (!targetLink) return;
@@ -1595,8 +1595,8 @@ export default function BrandPage() {
                           : `${pageTitle || "Brand"} science-backed solutions for skin and hair at Joyory`
                       }
                       loading="eager"
-                      className="w-100 h-100"
-                      style={{ Height: "100%", objectFit: "cover" }}
+                      className="w-100 h-100 uniform-hero-banner__img"
+                      style={{ objectFit: "cover" }}
                       onError={(e) => {
                         e.currentTarget.src = "/banner-placeholder.jpg";
                       }}

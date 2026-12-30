@@ -31,8 +31,9 @@ import "swiper/css/navigation";
 import Certificate from "../components/sections/home/Certificate.jsx";
 import SliderNavButtons from "../components/common/SliderNavButtons";
 import useSwiperNav from "../hooks/useSwiperNav";
+import { getBackendUrl } from "../api/axios";
 
-const API_BASE = "https://beauty.joyory.com/api/user";
+const API_BASE = `${getBackendUrl()}/api/user`;
 const CART_API_BASE = `${API_BASE}/cart`;
 const WISHLIST_API_BASE = `${API_BASE}/wishlist`;
 
@@ -947,13 +948,55 @@ export default function OffersPage() {
             <style>{`
         .cursor-pointer { cursor: pointer; }
         .hover-lift { transition: transform 0.3s ease; }
-        .ticket-card { background: #E6EEF2; }
-        .ticket-card:hover { background: #E6EEF2; }
+        .ticket-card {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(135deg, #dce9f0 0%, #c8dde8 100%);
+          border: 1px solid #9ab9ca;
+          border-left: 4px solid #1e3a4c;
+          border-radius: 8px;
+          box-shadow: 0 4px 12px rgba(30, 58, 76, 0.10);
+          transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+        }
+        .ticket-card::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 60%;
+          height: 100%;
+          background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+          transform: skewX(-20deg);
+          transition: left 0.55s ease;
+          pointer-events: none;
+        }
+        .ticket-card:hover {
+          transform: translateY(-5px);
+          background: linear-gradient(135deg, #1e3a4c 0%, #2c526b 100%);
+          border-color: #1e3a4c;
+          box-shadow: 0 12px 26px rgba(30, 58, 76, 0.25);
+        }
+        .ticket-card:hover::before {
+          left: 140%;
+        }
+        .ticket-card span,
+        .ticket-card h4 {
+          position: relative;
+          z-index: 1;
+          color: #122633 !important;
+          font-weight: 600 !important;
+          transition: color 0.3s ease, letter-spacing 0.3s ease;
+        }
+        .ticket-card:hover span,
+        .ticket-card:hover h4 {
+          color: #ffffff !important;
+          letter-spacing: 1.5px !important;
+        }
       `}</style>
 
             {/* 1. Main Top Banner - Now a slider with multiple images */}
             {banner?.image?.length > 0 && (
-                <section className="hero-slider w-100 mt-lg-0 pt-lg-4 pt-0">
+                <section className="hero-slider w-100 mt-lg-0 pt-lg-4 pt-0 uniform-hero-banner">
                     <Swiper
                         modules={[Autoplay, Pagination, Navigation]}
                         loop
@@ -972,14 +1015,14 @@ export default function OffersPage() {
                         {banner.image.map((bannerItem, index) => (
                             <SwiperSlide key={bannerItem._id || index} className="mt-0">
                                 <div
-                                    className="position-relative w-100 h-100 cursor-pointer offerces-banner-sections"
+                                    className="position-relative w-100 cursor-pointer offerces-banner-sections uniform-hero-banner__slide"
                                     style={{ cursor: bannerItem.link ? "pointer" : "default" }}
                                     onClick={() => handleLinkNavigation(bannerItem.link)}
                                 >
                                     <img
                                         src={bannerItem.url}
                                         alt={banner.title || "banner"}
-                                        className="w-100 img-fluid"
+                                        className="w-100 img-fluid uniform-hero-banner__img"
                                         style={{ objectFit: "cover" }}
                                     />
                                 </div>
@@ -1026,12 +1069,18 @@ export default function OffersPage() {
                 {/* 3. Brand Promotions */}
                 {brandPromotions?.items?.length > 0 && (
                     <section className="page-title-main-name">
-                        <h3 className="top-categories-title mb-0 p-1 ms-md-0 page-title-main-name fw-normal">
-                            {brandPromotions.title}
-                        </h3>
                         <SectionSlider
                             slidesPerView={4}
                             spaceBetween={20}
+                            headerLabel={brandPromotions.title || "brand offers"}
+                            renderHeader={(navButtons) => (
+                                <div className="d-flex justify-content-between align-items-center mb-0 gap-2">
+                                    <h3 className="top-categories-title mb-0 p-1 ms-md-0 page-title-main-name fw-normal">
+                                        {brandPromotions.title}
+                                    </h3>
+                                    {navButtons}
+                                </div>
+                            )}
                             breakpoints={{
                                 320: { slidesPerView: 1.2, spaceBetween: 15 },
                                 576: { slidesPerView: 2, spaceBetween: 15 },
@@ -1067,13 +1116,18 @@ export default function OffersPage() {
 
                 {discountRanges?.items?.length > 0 && (
                     <section className="mb-lg-5 mb-4" style={{ height: "auto" }}>
-                        <h3 className="top-categories-title mb-0 p-1 ms-md-0 page-title-main-name fw-normal mt-lg-4 mt-3">
-                            {discountRanges.title}
-                        </h3>
-
                         <SectionSlider
                             slidesPerView={3}
                             spaceBetween={15}
+                            headerLabel={discountRanges.title || "offers in focus"}
+                            renderHeader={(navButtons) => (
+                                <div className="d-flex justify-content-between align-items-center mt-lg-4 mt-3 gap-2">
+                                    <h3 className="top-categories-title mb-0 p-1 ms-md-0 page-title-main-name fw-normal">
+                                        {discountRanges.title}
+                                    </h3>
+                                    {navButtons}
+                                </div>
+                            )}
                             breakpoints={{
                                 320: { slidesPerView: 2, spaceBetween: 10 },
                                 576: { slidesPerView: 2.5, spaceBetween: 12 },
@@ -1087,8 +1141,7 @@ export default function OffersPage() {
                                     <div
                                         className="mt-lg-3 mt-1 ticket-card p-4 text-center cursor-pointer hover-lift d-lg-flex flex-row justify-content-center gap-2 page-title-main-name align-items-center"
                                         style={{
-                                            height: "120px",
-                                            borderRadius: "0"
+                                            height: "120px"
                                         }}
 
                                         onClick={() => {
@@ -1122,12 +1175,18 @@ export default function OffersPage() {
                 {/* 5. Category Promotions */}
                 {categoryPromotions?.items?.length > 0 && (
                     <section className="mb-4 mt-lg-5">
-                        <h3 className="top-categories-title mb-0 ms-lg-1 ms-1 ms-md-0 page-title-main-name fw-normal">
-                            {categoryPromotions.title}
-                        </h3>
                         <SectionSlider
                             slidesPerView={4}
                             spaceBetween={20}
+                            headerLabel={categoryPromotions.title || "category offers"}
+                            renderHeader={(navButtons) => (
+                                <div className="d-flex justify-content-between align-items-center gap-2">
+                                    <h3 className="top-categories-title mb-0 ms-lg-1 ms-1 ms-md-0 page-title-main-name fw-normal">
+                                        {categoryPromotions.title}
+                                    </h3>
+                                    {navButtons}
+                                </div>
+                            )}
                             breakpoints={{
                                 320: { slidesPerView: 2, spaceBetween: 15 },
                                 576: { slidesPerView: 2, spaceBetween: 15 },
@@ -1238,12 +1297,18 @@ export default function OffersPage() {
 
                 {cantMissThis?.items?.length > 0 && (
                     <section className="mb-5">
-                        <h3 className="top-categories-title mb-0 p-1 ms-md-0 mb-lg-3 mb-2 page-title-main-name fw-normal">
-                            {cantMissThis.title}
-                        </h3>
                         <SectionSlider
                             slidesPerView={3}
                             spaceBetween={15}
+                            headerLabel={cantMissThis.title || "deals"}
+                            renderHeader={(navButtons) => (
+                                <div className="d-flex justify-content-between align-items-center mb-lg-3 mb-2 gap-2">
+                                    <h3 className="top-categories-title mb-0 p-1 ms-md-0 page-title-main-name fw-normal">
+                                        {cantMissThis.title}
+                                    </h3>
+                                    {navButtons}
+                                </div>
+                            )}
                             breakpoints={{
                                 320: { slidesPerView: 2, spaceBetween: 10 },
                                 576: { slidesPerView: 3, spaceBetween: 15 },
