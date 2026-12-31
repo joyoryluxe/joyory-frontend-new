@@ -15,7 +15,7 @@ import {
   useLocation,
   useSearchParams,
 } from "react-router-dom";
-import { FaStar, FaHeart, FaRegHeart, FaChevronDown, FaTimes, FaCheck } from "react-icons/fa";
+import { FaStar, FaHeart, FaRegHeart, FaChevronDown, FaChevronUp, FaTimes, FaCheck } from "react-icons/fa";
 import Header from "../components/common/Header";
 import SEOMeta from "../components/common/SEOMeta";
 import Footer from "../components/common/Footer";
@@ -28,6 +28,7 @@ import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import "../styles/BrandPage.css";
 import "../styles/BestSellers.css";
 import "../styles/CrawlablePagination.css";
+import "../styles/CategorySeoContentBlock.css";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
 import { ToastContainer, toast } from "react-toastify";
@@ -120,6 +121,8 @@ export default function BrandPage() {
   const [addingToCart, setAddingToCart] = useState({});
   const [loading, setLoading] = useState(true);
   const [openAsayaFaq, setOpenAsayaFaq] = useState(0);
+  const [isDotKeyExpanded, setIsDotKeyExpanded] = useState(false);
+  const [openDotKeyFaqs, setOpenDotKeyFaqs] = useState({});
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [nextCursor, setNextCursor] = useState(null);
@@ -1645,6 +1648,19 @@ export default function BrandPage() {
         </div>
       )}
 
+      {/* Dot & Key SEO H1 & Intro block (aligned with CategorySeoHeaderBlock) */}
+      {brandSlug === "dot-key" && (
+        <div className="container-lg mt-4 mb-2 text-center category-seo-header-block">
+          <h1 className="category-seo-h1">Dot &amp; Key Products Online</h1>
+          <p
+            className="category-intro-text mx-auto"
+            style={{ maxWidth: "780px" }}
+          >
+            Shop Dot &amp; Key at Joyory, from face sunscreens and moisturisers to serums, face washes and lip balms. Check each product's skin type, size and price before you buy, with free shipping on orders above ₹499.
+          </p>
+        </div>
+      )}
+
       {/* Trending Category Pills */}
       {trendingCategories.length > 0 && (
         <div className="container-lg mt-4">
@@ -1683,7 +1699,7 @@ export default function BrandPage() {
 
       <div className="padding-left-rightss brand-page-responsive-code">
         {/* Visually hidden: the page needs one H1 for SEO, the design doesn't show it */}
-        {brandSlug !== "asaya" && (
+        {brandSlug !== "asaya" && brandSlug !== "dot-key" && (
           <h1 className="visually-hidden">
             {pageTitle} Products Online
           </h1>
@@ -2217,6 +2233,149 @@ export default function BrandPage() {
           </section>
         )}
 
+        {brandSlug === "dot-key" && (
+          <section className="category-seo-container" aria-label="Dot & Key Brand Guide and FAQs">
+            <div className="container-lg category-seo-inner">
+              <div className="category-seo-section">
+                <h2 className="category-seo-title">Dot &amp; Key Sunscreens</h2>
+                <p className="category-seo-intro mb-0">
+                  Choose a Dot &amp; Key sunscreen by your skin type and the finish you like. Check the SPF and PA rating on each product. Apply it as the last step of your morning skincare and reapply as the label directs.
+                </p>
+              </div>
+
+              {/* Expandable Section */}
+              <div
+                className="category-seo-expandable-content"
+                style={{
+                  display: isDotKeyExpanded ? "block" : "-webkit-box",
+                  WebkitLineClamp: isDotKeyExpanded ? "unset" : 3,
+                  WebkitBoxOrient: "vertical",
+                  overflow: isDotKeyExpanded ? "visible" : "hidden"
+                }}
+              >
+                <div className="category-seo-section">
+                  <h2 className="category-seo-subtitle">Dot &amp; Key Moisturisers</h2>
+                  <p>
+                    Oily and combination skin often feels comfortable with a light gel moisturiser. Dry skin often suits a richer cream. Check the key ingredients and skin type on the product page.
+                  </p>
+                </div>
+
+                <div className="category-seo-section">
+                  <h2 className="category-seo-subtitle">Dot &amp; Key Face Serums and Face Washes</h2>
+                  <p>
+                    Pick a serum for your main skin concern, such as dullness or dryness. Choose a face wash that suits your skin type and does not leave it feeling tight.
+                  </p>
+                </div>
+
+                <div className="category-seo-section">
+                  <h2 className="category-seo-subtitle">Dot &amp; Key Lip Care</h2>
+                  <p>
+                    Compare{" "}
+                    <a href="https://joyory.com/product/vitamin-c-e-gloss-boss-lip-balm-in-vivo-tested-spf-50-pa-strawberry-crush-high-tinted-dot-key-lips-makeup-lip-balm">
+                      Dot &amp; Key Vitamin C + E Gloss Boss Lip Balm
+                    </a>{" "}
+                    and{" "}
+                    <a href="https://joyory.com/product/lip-plumping-mask-15-ml-dot-key-skin">
+                      Dot &amp; Key Lip Plumping Mask
+                    </a>{" "}
+                    by use, size and price. Explore more{" "}
+                    <a href="https://joyory.com/category/skin">skincare products</a> at Joyory.
+                  </p>
+                </div>
+              </div>
+
+              {/* Read More / Read Less Toggle */}
+              <div className="category-seo-toggle-wrap">
+                <button
+                  type="button"
+                  className="category-seo-toggle-btn"
+                  onClick={() => setIsDotKeyExpanded(!isDotKeyExpanded)}
+                >
+                  {isDotKeyExpanded ? (
+                    <>
+                      Read Less <FaChevronUp size={11} />
+                    </>
+                  ) : (
+                    <>
+                      Read More About Dot &amp; Key <FaChevronDown size={11} />
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* FAQs Accordion (all answers visible by default per SEO team requirement) */}
+              <div className="category-faq-wrap">
+                <h2 className="category-seo-subtitle">Frequently Asked Questions About Dot &amp; Key</h2>
+                {[
+                  {
+                    q: "Are Dot & Key products on Joyory authentic?",
+                    a: "Joyory states that its Dot & Key products are 100% authentic."
+                  },
+                  {
+                    q: "Is there free shipping on Dot & Key products?",
+                    a: "Yes, Joyory offers free shipping on orders above ₹499."
+                  },
+                  {
+                    q: "Which Dot & Key products can I buy at Joyory?",
+                    a: "The range includes sunscreens, moisturisers, face serums, face washes and lip care. Check the product grid for current availability."
+                  },
+                  {
+                    q: "Which Dot & Key sunscreen is suitable for oily skin?",
+                    a: "Look for a gel or matte-finish sunscreen labelled for oily skin, and check its SPF and PA rating."
+                  },
+                  {
+                    q: "Which Dot & Key moisturiser is suitable for dry skin?",
+                    a: "Look for a moisturiser labelled for dry skin, often a cream with ceramides or hyaluronic acid."
+                  },
+                  {
+                    q: "Can I use Dot & Key products on sensitive skin?",
+                    a: "It depends on the product and your skin. Read the ingredient list and do a patch test before using it on your face."
+                  },
+                  {
+                    q: "In what order should I use Dot & Key skincare products?",
+                    a: "In the morning, use face wash, serum, moisturiser and then sunscreen. At night, cleanse, then apply serum and moisturiser."
+                  },
+                  {
+                    q: "How can I check the price of a Dot & Key product?",
+                    a: "The current price and any offer are shown on each product card and product page."
+                  }
+                ].map((faq, idx) => {
+                  const isOpen = openDotKeyFaqs[idx] ?? idx === 0;
+                  return (
+                    <div key={idx} className={`category-faq-item ${isOpen ? "open" : ""}`}>
+                      <button
+                        type="button"
+                        className={`category-faq-question ${isOpen ? "active" : ""}`}
+                        onClick={() =>
+                          setOpenDotKeyFaqs((prev) => ({
+                            ...prev,
+                            [idx]: !isOpen
+                          }))
+                        }
+                        aria-expanded={isOpen}
+                      >
+                        <h3 className="m-0" style={{ fontSize: "15px", fontWeight: 600, color: "inherit" }}>
+                          {faq.q}
+                        </h3>
+                        <span className={`category-faq-icon ${isOpen ? "open" : ""}`}>
+                          <FaChevronDown />
+                        </span>
+                      </button>
+                      <div className={`category-faq-answer-wrap ${isOpen ? "open" : ""}`}>
+                        <div className="category-faq-answer-inner">
+                          <div className="category-faq-answer">
+                            <p className="mb-0">{faq.a}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -2231,13 +2390,17 @@ export default function BrandPage() {
                   name:
                     brandSlug === "asaya"
                       ? "Asaya Skincare Products Online"
-                      : `${pageTitle || brandSlug} Products Online`,
+                      : brandSlug === "dot-key"
+                        ? "Dot & Key Products Online"
+                        : `${pageTitle || brandSlug} Products Online`,
                   description:
                     brandSlug === "the-derma-co"
                       ? "Shop 102+ authentic The Derma Co products online at Joyory. Serums, sunscreen, face wash & more with best prices and free delivery on eligible orders."
                       : brandSlug === "asaya"
                         ? "Shop Asaya skincare online at Joyory: serums, sunscreen, moisturizers, face washes and more."
-                        : `Shop authentic ${pageTitle || brandSlug} products online at Joyory.`,
+                        : brandSlug === "dot-key"
+                          ? "Shop Dot & Key sunscreens, moisturisers, face serums, face washes and lip balms at Joyory. 100% authentic, with free shipping above ₹499."
+                          : `Shop authentic ${pageTitle || brandSlug} products online at Joyory.`,
                   isPartOf: { "@type": "WebSite", name: "Joyory", url: "https://joyory.com/" },
                   about: { "@type": "Brand", name: pageTitle || brandSlug },
                   mainEntity: {
@@ -2285,6 +2448,79 @@ export default function BrandPage() {
                             acceptedAnswer: {
                               "@type": "Answer",
                               text: "Match the active ingredient to your concern, introduce one product at a time and patch test first. For ongoing concerns, ask a dermatologist."
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  : []),
+                ...(brandSlug === "dot-key"
+                  ? [
+                      {
+                        "@type": "FAQPage",
+                        mainEntity: [
+                          {
+                            "@type": "Question",
+                            name: "Are Dot & Key products on Joyory authentic?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "Joyory states that its Dot & Key products are 100% authentic."
+                            }
+                          },
+                          {
+                            "@type": "Question",
+                            name: "Is there free shipping on Dot & Key products?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "Yes, Joyory offers free shipping on orders above ₹499."
+                            }
+                          },
+                          {
+                            "@type": "Question",
+                            name: "Which Dot & Key products can I buy at Joyory?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "The range includes sunscreens, moisturisers, face serums, face washes and lip care. Check the product grid for current availability."
+                            }
+                          },
+                          {
+                            "@type": "Question",
+                            name: "Which Dot & Key sunscreen is suitable for oily skin?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "Look for a gel or matte-finish sunscreen labelled for oily skin, and check its SPF and PA rating."
+                            }
+                          },
+                          {
+                            "@type": "Question",
+                            name: "Which Dot & Key moisturiser is suitable for dry skin?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "Look for a moisturiser labelled for dry skin, often a cream with ceramides or hyaluronic acid."
+                            }
+                          },
+                          {
+                            "@type": "Question",
+                            name: "Can I use Dot & Key products on sensitive skin?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "It depends on the product and your skin. Read the ingredient list and do a patch test before using it on your face."
+                            }
+                          },
+                          {
+                            "@type": "Question",
+                            name: "In what order should I use Dot & Key skincare products?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "In the morning, use face wash, serum, moisturiser and then sunscreen. At night, cleanse, then apply serum and moisturiser."
+                            }
+                          },
+                          {
+                            "@type": "Question",
+                            name: "How can I check the price of a Dot & Key product?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "The current price and any offer are shown on each product card and product page."
                             }
                           }
                         ]

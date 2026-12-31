@@ -214,6 +214,10 @@ export const resolveSeo = ({ type = "home", slug = "", page = "", data = {}, pat
     title = "Buy Asaya Skincare Online – Serums, Sunscreen | Joyory";
     description = "Shop Asaya skincare online at Joyory: serums, sunscreen, moisturizers, face washes & more for dark spots and tan. 100% authentic. Free delivery on every Asaya order.";
     canonical = "https://joyory.com/brand/asaya";
+  } else if (type === "brand" && cleanSlug === "dot-key") {
+    title = "Dot & Key Products Online: Sunscreen & Skincare | Joyory";
+    description = "Shop Dot & Key sunscreens, moisturisers, face serums, face washes and lip balms at Joyory. 100% authentic, with free shipping above ₹499.";
+    canonical = data.canonical || "https://joyory.com/brand/dot-key";
   }
 
   // Handle Paginated Canonical & Title (Document 1 requirements)
@@ -238,7 +242,10 @@ export const resolveSeo = ({ type = "home", slug = "", page = "", data = {}, pat
   }
 
   // Pages whose title/description are set here: keep og/twitter text the same.
-  const useOwnText = type === "home" || (type === "category" && ["makeup", "skin", "skincare"].includes(cleanSlug));
+  const useOwnText =
+    type === "home" ||
+    (type === "category" && ["makeup", "skin", "skincare"].includes(cleanSlug)) ||
+    (type === "brand" && cleanSlug === "dot-key");
   const ogTitle = useOwnText ? title : (data.openGraph?.title || title);
   const ogDescription = useOwnText ? description : (data.openGraph?.description || description);
   const ogImage = data.openGraph?.image || fallback.image;
