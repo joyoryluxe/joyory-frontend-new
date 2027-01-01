@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { PRODUCT_REDIRECTS } from "./data/urlRedirects";
 import ScrollToTop from "./components/common/ScrollToTop";
@@ -105,8 +105,42 @@ import DiscountPopup from "./components/common/DiscountPopup";
 import CartDrawer from "./components/common/CartDrawer";
 
 import CookieConsentBanner from "./components/common/CookieConsentBanner";
+import Maintenance from "./pages/Maintenance";
+import { getBackendUrl } from "./api/axios";
 
 function App() {
+  // null = checking backend, true = Maintenance page, false = Joyory live website
+  const [maintenanceMode, setMaintenanceMode] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+    const checkMaintenanceStatus = async () => {
+      try {
+        const res = await fetch(
+          `${getBackendUrl()}/api/store/maintenance-status?_t=${Date.now()}`,
+          { cache: "no-store", signal: controller.signal }
+        );
+        if (!res.ok) throw new Error("Failed to fetch status");
+        const data = await res.json();
+        if (isMounted) setMaintenanceMode(Boolean(data?.maintenanceMode));
+      } catch {
+        // Ignore cleanup aborts (e.g. React StrictMode); fail open on real errors/timeouts
+        if (isMounted) setMaintenanceMode(false);
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    };
+
+    checkMaintenanceStatus();
+    return () => {
+      isMounted = false;
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, []);
   useEffect(() => {
     let isDown = false;
     let startX;
@@ -180,6 +214,37 @@ function App() {
       document.removeEventListener('click', handleClickCapture, true);
     };
   }, []);
+
+  if (maintenanceMode === null) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "#fafcfd",
+        }}
+        aria-label="Loading Joyory"
+      >
+        <div
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: "50%",
+            border: "3px solid rgba(0, 119, 182, 0.16)",
+            borderTopColor: "#0077b6",
+            animation: "spin 0.8s linear infinite",
+          }}
+        />
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      </div>
+    );
+  }
+
+  if (maintenanceMode) {
+    return <Maintenance />;
+  }
 
   return (
     <UserProvider>

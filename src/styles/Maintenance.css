@@ -1,0 +1,264 @@
+.jm-root {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 520px at 12% 10%, rgba(0, 119, 182, 0.09), transparent 60%),
+    radial-gradient(760px 460px at 88% 90%, rgba(50, 118, 155, 0.1), transparent 60%),
+    linear-gradient(180deg, #fafcfd 0%, #f1f6f9 55%, #ffffff 100%);
+  color: #14121a;
+  font-family: "Montserrat", sans-serif;
+}
+
+/* Soft decorative glass orbs */
+.jm-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(48px);
+  opacity: 0.55;
+}
+
+.jm-orb--one {
+  width: 340px;
+  height: 340px;
+  top: -110px;
+  right: -90px;
+  background: rgba(0, 119, 182, 0.16);
+}
+
+.jm-orb--two {
+  width: 280px;
+  height: 280px;
+  bottom: -90px;
+  left: -80px;
+  background: rgba(50, 118, 155, 0.14);
+}
+
+.jm-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 620px;
+  padding: 56px 48px 44px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(0, 119, 182, 0.14);
+  box-shadow: 0 24px 64px rgba(20, 46, 66, 0.08);
+  text-align: center;
+  animation: jmFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes jmFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.jm-logoWrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.jm-logo {
+  height: 76px;
+  width: auto;
+  object-fit: contain;
+  user-select: none;
+}
+
+.jm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #ebf2f5;
+  border: 1px solid rgba(0, 119, 182, 0.18);
+  color: #0077b6;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+
+.jm-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0077b6;
+  animation: jmPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes jmPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(0, 119, 182, 0.45);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(0.92);
+    box-shadow: 0 0 0 6px rgba(0, 119, 182, 0);
+  }
+}
+
+.jm-title {
+  margin: 0 0 16px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(2rem, 4.2vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: #14121a;
+}
+
+.jm-subtitle {
+  margin: 0 auto 30px;
+  max-width: 46ch;
+  font-family: "Montserrat", sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.75;
+  color: rgba(20, 18, 26, 0.68);
+}
+
+/* Subtle animated shimmer line */
+.jm-loaderTrack {
+  position: relative;
+  width: 160px;
+  height: 2px;
+  margin: 0 auto 32px;
+  border-radius: 999px;
+  background: rgba(0, 119, 182, 0.14);
+  overflow: hidden;
+}
+
+.jm-loaderBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 42%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #0077b6, transparent);
+  animation: jmSlide 1.9s ease-in-out infinite;
+}
+
+@keyframes jmSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}
+
+.jm-contact {
+  margin: 0 0 22px;
+  font-size: 13.5px;
+  color: rgba(20, 18, 26, 0.64);
+}
+
+.jm-contactLink {
+  color: #0077b6;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(0, 119, 182, 0.3);
+  padding-bottom: 1px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.jm-contactLink:hover {
+  color: #005b8e;
+  border-color: #005b8e;
+}
+
+.jm-social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.jm-socialBtn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0077b6;
+  background: #ffffff;
+  border: 1px solid rgba(0, 119, 182, 0.2);
+  text-decoration: none;
+  font-size: 15px;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.jm-socialBtn:hover {
+  transform: translateY(-2px);
+  background: #0077b6;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 119, 182, 0.22);
+}
+
+.jm-divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(20, 18, 26, 0.08);
+  margin-bottom: 18px;
+}
+
+.jm-footer {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(20, 18, 26, 0.48);
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 576px) {
+  .jm-root {
+    padding: 20px 14px;
+  }
+
+  .jm-card {
+    padding: 40px 24px 32px;
+    border-radius: 20px;
+  }
+
+  .jm-logo {
+    height: 60px;
+  }
+
+  .jm-logoWrap {
+    margin-bottom: 22px;
+  }
+
+  .jm-subtitle {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .jm-loaderTrack {
+    width: 130px;
+    margin-bottom: 26px;
+  }
+}
+
